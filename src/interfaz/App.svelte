@@ -4,6 +4,7 @@
 	import { FRASES, Juego } from '../juego/juego.svelte';
 	import { horaEscrita } from '../juego/aire';
 	import { VECINO } from '../nucleo/vecinos';
+	import { VIVIENDAS } from '../nucleo/casa';
 	import { NOMBRE } from '../nombre';
 	import type { Gesto } from '../motor/animar';
 	import Ajustes from './Ajustes.svelte';
@@ -40,7 +41,8 @@
 			<div class="esquina der"><button class="boton icono" aria-label="Gestos y frases" onclick={() => (j.panel = j.panel === 'gestos' ? '' : 'gestos')}><Icono n="corazon" t={26} a="#ff86ad" /></button><button class="boton icono" class:puesto={!!j.sala} aria-label="Amigos" onclick={() => (j.panel = 'amigos')}><Icono n="amigos" t={26} a="#35cfc4" /></button><button class="boton icono" aria-label="Ajustes" onclick={() => (j.panel = 'ajustes')}><Icono n="ajustes" t={26} /></button></div>
 			{#if j.panel === 'gestos'}<div class="gestos cuadro"><div class="fila">{#each GESTOS as [g, n] (g)}<button class="boton chico" onclick={() => { j.gestoDe(g); j.panel = ''; }}>{n}</button>{/each}</div>{#if j.sala}<div class="fila frases">{#each FRASES as f (f)}<button class="boton chico mar" onclick={() => j.frase(f)}>{f}</button>{/each}</div>{/if}</div>{/if}
 			{#if j.p.guia < 4 && !j.ajena}<div class="tarea cuadro"><Icono n="nota" t={22} /><p>{NOTAS[j.p.guia]}</p></div>
-			{:else if j.encargo && !j.ajena}{@const e = j.encargo}<div class="tarea cuadro"><Icono n="nota" t={22} /><p><b>{VECINO.get(e.de)!.nombre}:</b> {e.pide.t === 'lleva' ? `llévaselo a ${VECINO.get(e.pide.a)!.nombre}` : e.dice}{#if e.pide.t !== 'lleva'}<span class="van">{j.avance![0] >= j.avance![1] ? 'Listo: ve a contarle' : j.avance![1] > 1 ? `${j.avance![0]} de ${j.avance![1]}` : ''}</span>{/if}</p></div>{/if}
+			{:else if j.encargo && !j.ajena}{@const e = j.encargo}<div class="tarea cuadro"><Icono n="nota" t={22} /><p><b>{VECINO.get(e.de)!.nombre}:</b> {e.pide.t === 'lleva' ? `llévaselo a ${VECINO.get(e.pide.a)!.nombre}` : e.dice}{#if e.pide.t !== 'lleva'}<span class="van">{j.avance![0] >= j.avance![1] ? 'Listo: ve a contarle' : j.avance![1] > 1 ? `${j.avance![0]} de ${j.avance![1]}` : ''}</span>{/if}</p></div>
+			{:else if !j.ajena && !j.p.otras.length && j.p.dinero >= VIVIENDAS.patio.precio}<div class="tarea cuadro"><Icono n="casa" t={22} a="#ff6b57" /><p>Ya te alcanza para la casa con patio. Mira el letrero al lado de tu casa.</p></div>{/if}
 			<div class="acciones">
 				{#if j.cerca}<button class="boton va usar" onclick={() => j.usar()}>{#if !j.tactil}<kbd>E</kbd>{/if}{j.cerca.texto}</button>{/if}
 				<div class="fila fin"><button class="boton" onclick={() => j.vestir()}><Icono n="percha" t={26} />Vestirme</button>{#if j.lugar === 'casa' && (!j.ajena || j.decoran)}<button class="boton mar" onclick={() => j.decorar()}><Icono n="casa" t={26} a="#ff6b57" />Decorar</button>{/if}</div>

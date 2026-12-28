@@ -24,6 +24,6 @@
 	header { display: flex; align-items: center; gap: 8px; } h2 { font-size: 36px; flex: 1; } h3 { font-size: 27px; } .plata { display: flex; gap: 6px; align-items: center; font: 400 26px/1 Jersey, monospace; }
 	.lista { display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 4px; } article { display: flex; gap: 12px; align-items: center; background: var(--papel2); padding: 6px 10px 8px; box-shadow: 0 0 0 2px #e2c796; flex: none; } .aqui { background: #d9f6f1; }
 	.foto { width: 150px; flex: none; } .dice { flex: 1; } .dice p { margin: 3px 0 6px; font-size: 15px; line-height: 1.25; } .vive { display: inline-flex; gap: 6px; align-items: center; font: 400 23px/1 Jersey, monospace; color: var(--mar2); min-height: 40px; }
-	@media (max-width: 440px) { .foto { width: 104px; } article { padding: 6px 7px 8px; gap: 8px; } }
+	@media (max-width: 440px) { .foto { width: 92px; } article { padding: 6px 7px 8px; gap: 8px; } .dice .boton { font-size: 20px; padding-inline: 9px; gap: 6px; } } @media (max-width: 345px) { .foto { width: 70px; } h3 { font-size: 24px; } }
 	@media (max-height: 480px) { .foto { width: 104px; } h2 { font-size: 27px; } section { padding: 8px 12px; } }
 </style>
