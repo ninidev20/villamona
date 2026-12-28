@@ -20,7 +20,7 @@
 		<div class="fila"><button class="boton chico" onclick={copiar}><Icono n="copiar" t={20} />Copiar mi partida</button></div>{#if copiado}<p class="nota">{copiado}</p>{/if}{#if verCodigo}<textarea readonly rows="3" value={verCodigo} onfocus={(e) => e.currentTarget.select()}></textarea>{/if}
 		<div class="fila pegar"><input id="pegar" type="text" placeholder="Pega aquí una partida" bind:value={pega} /><button class="boton chico" disabled={pega.length < 40} onclick={() => { if (j.pegarPartida(pega)) { pega = ''; j.cerrar(); j.decir('Partida cargada'); } else copiado = 'Ese texto no es una partida.'; }}>Cargar</button></div>
 		<div class="fila borrar">{#if seguro}<span>Se borra todo: casa, ropa y monedas.</span><button class="boton chico peligro" onclick={() => { seguro = false; j.empezarDeNuevo(); }}>Sí, empezar de nuevo</button><button class="boton chico" onclick={() => (seguro = false)}>No</button>{:else}<button class="boton chico" onclick={() => (seguro = true)}>Empezar de nuevo</button>{/if}</div>
-		<p class="nota">{NOMBRE} 0.1 · NiniDev20 · código libre, AGPL</p>
+		<p class="nota">{NOMBRE} 0.3 · NiniDev20 · código libre, AGPL</p>
 	</div>
 </section></div>
 <style>

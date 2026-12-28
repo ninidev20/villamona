@@ -13,7 +13,7 @@ const arma = (l: Fila[], pared: number, pared2: number, papel: Casa['cuartos'][0
 	const objetos: Objeto[] = l.map(([id, x, z, g = 0, a, b, y, d], n) => { const m = MUEBLE.get(id)!; return { n: n + 1, id, x, z, g, a: a ?? m.a, b: b ?? m.b, d: (d ?? m.disenoA ?? 'liso') as Objeto['d'], ...(y === undefined ? (m.va === 'pared' ? { y: m.alto } : {}) : { y }), ...(m.luz ? { on: true } : {}) }; });
 	// Lo pequeño se sube solo a la mesa que tenga debajo.
 	for (const o of objetos) if (MUEBLE.get(o.id)!.va === 'encima') { const t = objetos.find((q) => MUEBLE.get(q.id)!.tapa !== undefined && Math.abs(q.x - o.x) < MUEBLE.get(q.id)!.w / 2 && Math.abs(q.z - o.z) < MUEBLE.get(q.id)!.d / 2); if (t) o.en = t.n; }
-	return { dueno: 'tienda', sigue: 999, almacen: [], fachada: { pared: 0, techo: 0, puerta: 0 }, cuartos: [{ pared, pared2, papel, piso, tono }], objetos };
+	return { dueno: 'tienda', tipo: 'mar', sigue: 999, almacen: [], fachada: { pared: 0, techo: 0, puerta: 0 }, cuartos: [{ pared, pared2, papel, piso, tono }], objetos };
 };
 export const TIENDAS: Record<'muebleria' | 'ropa', Casa> = {
 	muebleria: arma([

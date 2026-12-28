@@ -2,6 +2,7 @@
 import { Forma, P, type Color } from './forma';
 import { T } from './losas';
 import { MATAS } from '../nucleo/vecinos';
+import type { Vivienda } from '../nucleo/casa';
 
 const CR = 0xfff6e6, DO = 0xffcf5a, OS = 0x3a2c48, HO = 0x3f9d57, HO2 = 0x86cf5b, MA = 0xb97a45;
 /** Letras de cinco puntos para los letreros. */
@@ -58,7 +59,7 @@ function banca(f: Forma, x: number, z: number, g: number, c: number) { f.en(x, 0
 
 /** Lo que estorba al caminar: cajas x0 z0 x1 z1, y redondos x z radio. */
 export const CAJAS: number[][] = [[-11.4, -5, -5.6, 0.55], [-3, -5, 3, 0.35], [5.6, -5, 11.4, 0.55], [-3, 0.2, -0.75, 1.35], [0.75, 0.2, 3, 1.35], [10.7, 2.3, 12.5, 4.0], [-3.0, 6.6, -1.4, 7.2], [-15, 13.7, -9.9, 20], [-8.3, 13.7, 15, 20]];
-export const REDONDOS: number[][] = [[3.4, 6.2, 1.05], [-4.6, 5.3, 0.2], [9.4, 7.6, 0.2], [-12.8, 5.2, 0.25], [6.6, 8.7, 0.25], [-2.6, 10.1, 0.25], [12.9, 9.4, 0.25], [-4.35, 1.9, 0.12], [4.35, 1.9, 0.12], [-6.4, 8.6, 0.12], [8.35, 5.15, 0.3], ...MATAS.map(([x, z]) => [x, z, 0.34])];
+export const REDONDOS: number[][] = [[3.4, 6.2, 1.05], [-4.6, 5.3, 0.2], [9.4, 7.6, 0.2], [-12.8, 5.2, 0.25], [6.6, 8.7, 0.25], [-2.6, 10.1, 0.25], [12.9, 9.4, 0.25], [-4.35, 1.9, 0.12], [4.35, 1.9, 0.12], [-6.4, 8.6, 0.12], [8.35, 5.15, 0.3], [-3.45, 1.5, 0.14], ...MATAS.map(([x, z]) => [x, z, 0.34])];
 export const LIMITE = { x0: -14, x1: 14, z0: 0.2, z1: 19.2 };
 export const MUELLE = { x0: -9.8, x1: -8.4, z0: 12.2, z1: 19.2 };
 /** Altura del piso en la calle: la playa baja hacia el mar y el muelle va derecho. */
@@ -108,6 +109,8 @@ export function barrio(): Forma {
 	f.en(11.6, 0, 3.15, 0, -0.25, 0, () => { f.tela(T.listones, 32, () => f.caja(0, 0.42, 0, 1.4, 0.66, 0.7, 0xff7fa4, 0.03)); f.cojin(0, 0.78, 0, 1.55, 0.08, 0.82, CR, 0.03, 2); for (const s of [-1, 1]) f.en(s * 0.5, 0.2, 0.38, Math.PI / 2, 0, 0, () => f.torno([[0.2, -0.03], [0.2, 0.03], [0.05, 0.04], [0, 0.04]], 0x283a86, 14, false)); f.palo([0, 0.8, -0.1], [0, 2.1, -0.1], 0.03, CR, 8); for (let k = 0; k < 8; k++) f.en(0, 1.88, -0.1, 0, 0, 0, () => f.torno([[1.05, 0], [0.6, 0.24], [0, 0.4]], k % 2 ? CR : 0xef3f6b, 3, true, 1, 1, k / 8, 1 / 8)); for (const [x, c] of [[-0.5, 0xef3f6b], [-0.32, 0xffb52e], [-0.14, 0x86cf5b], [0.04, 0x57a8f0]] as const) f.en(x, 0.82, 0.1, 0, 0, 0, () => { f.torno([[0, 0], [0.06, 0], [0.06, 0.2], [0.025, 0.26], [0.025, 0.31]], c, 10); f.torno([[0.03, 0.31], [0.03, 0.34], [0, 0.34]], CR, 8); }); f.en(0.46, 0.82, 0.05, 0, 0, 0, () => { f.torno([[0.05, 0], [0.1, 0.17], [0, 0.17]], CR, 12); f.tela(T.corcho, 64, () => f.bola(0, 0.2, 0, 0.11, 0xff8aa8, 0.9, 1, 12)); }); });
 	// Buzón de la casa.
 	f.en(3.35, 0, 1.45, 0, 0, 0, () => { f.tela(T.madera, 32, () => f.palo([0, 0, 0], [0, 0.72, 0], 0.035, MA, 7)); f.cojin(0, 0.84, 0, 0.24, 0.24, 0.36, 0xef3f6b, 0.09, 3); f.caja(0.135, 0.92, 0.05, 0.02, 0.14, 0.04, DO, 0.005); });
+	// Letrero de las casas.
+	f.en(-3.45, 0, 1.5, 0, 0.25, 0, () => { f.tela(T.madera, 32, () => { f.palo([0, 0, 0], [0, 1.28, 0], 0.04, MA, 7); f.caja(0.02, 0.98, 0.05, 0.66, 0.52, 0.05, CR, 0.02); }); f.tabla(0.02, 0.9, 0.083, 0.26, 0.2, 0.02, 0xffb52e); f.tabla(0.02, 0.87, 0.096, 0.08, 0.13, 0.01, 0x148a94); for (let k = 0; k < 4; k++) f.tabla(0.02, 1.02 + k * 0.035, 0.083, 0.36 - k * 0.1, 0.035, 0.025, 0xe8543a); f.bola(0, 1.31, 0, 0.055, DO, 1, 1, 8); });
 	// ── Muelle y cayuco ──
 	f.tela(T.tablas, 24, () => { f.en(-9.1, 0.06, 15.7, 0, Math.PI / 2, 0, () => f.tabla(0, 0, 0, 7.1, 0.12, 1.5, 0xdba869)); });
 	f.tela(T.madera, 24, () => { for (let k = 0; k < 5; k++) for (const s of [-1, 1]) { const z = 12.6 + k * 1.6; f.palo([-9.1 + s * 0.75, -1.3, z], [-9.1 + s * 0.75, 0.62, z], 0.08, 0x8a5233, 8); f.bola(-9.1 + s * 0.75, 0.64, z, 0.09, CR, 0.5, 1, 8); } for (const s of [-1, 1]) for (let k = 0; k < 4; k++) for (let e = 0; e < 5; e++) { const q = (v: number) => [-9.1 + s * 0.75, 0.52 - Math.sin((v / 5) * Math.PI) * 0.16, 12.6 + (k + v / 5) * 1.6]; if (!(s === -1 && k === 3)) f.palo(q(e), q(e + 1), 0.022, 0xf2e3c4, 6); } });
@@ -123,10 +126,17 @@ export function barrio(): Forma {
 	return f;
 }
 /** La casa de quien juega: sus colores se cambian (tintas 1, 2 y 3). */
-export function miCasa(): Forma {
-	const f = new Forma(), t: Traje = { pared: P(1), techo: P(2), puerta: P(3), borde: CR, persiana: P(3) };
-	casita(f, 0, 5.4, 2.5, t, true);
-	ventana(f, -1.65, 1.62, t); ventana(f, 1.65, 1.62, t);
+export function miCasa(tipo: Vivienda = 'mar'): Forma {
+	const f = new Forma(), t: Traje = { pared: P(1), techo: P(2), puerta: P(3), borde: CR, persiana: P(3) }, alta = tipo === 'altos';
+	casita(f, 0, 5.4, alta ? 4.5 : 2.5, t, true);
+	for (const x of [-1.65, 1.65]) ventana(f, x, 1.62, t);
+	if (alta) { for (const x of [-1.65, 0, 1.65]) ventana(f, x, 3.85, t); f.tela(T.madera, 32, () => f.caja(0, 2.78, 0.02, 5.4, 0.12, 0.08, CR, 0.012)); }
+	// El patio se asoma por los lados.
+	if (tipo !== 'mar') for (const s of [-1, 1]) {
+		f.tela(T.madera, 32, () => { for (let k = 0; k < 9; k++) f.caja(s * (2.95 + k * 0.27), 0.42, -0.32, 0.17, 0.84, 0.05, CR, 0.03); for (const y of [0.26, 0.62]) f.caja(s * 4.05, y, -0.35, 2.4, 0.08, 0.04, CR, 0.008); });
+		for (let k = 0; k < 3; k++) f.tela(T.grama, 32, () => f.bola(s * (3.2 + k * 0.75), 0.7, -0.95, 0.42, [HO, HO2, 0x5fb457][k], 1.1, 1, 11));
+		for (let k = 0; k < 7; k++) f.bola(s * (3.0 + k * 0.3), 0.85 + (k % 3) * 0.13, -0.6, 0.07, [0xff7fa4, 0xffd98a, 0xfff6e6][k % 3], 0.9, 1, 7);
+	}
 	return f;
 }
 /** Las matas de la calle: tristes o recién regadas. */

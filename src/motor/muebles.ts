@@ -2,12 +2,13 @@
 // espalda en z = 0. Las tintas 1 y 2 son los dos colores que escoge quien juega.
 import { Forma, P, type Color } from './forma';
 import { T } from './losas';
+import { COLECCIONES } from './colecciones';
 const A = P(1), B = P(2), A2 = P(1, 0.82), B2 = P(2, 0.82), CR = 0xfff6e6, OS = 0x3a2c48, HO = 0x3f9d57, DO = 0xffcf5a;
 /** Tinta 3: el color del cielo, para ventanas y espejos. */
 const CI = P(3);
-type Hace = (f: Forma) => void;
-const mad = (f: Forma, g: () => void) => f.tela(T.madera, 32, g), tel = (f: Forma, g: () => void) => f.tela(T.tejido, 32, g);
-const patas = (f: Forma, x: number, z: number, h: number, c: Color, r = 0.03) => { for (const a of [-1, 1]) for (const b of [-1, 1]) f.palo([a * x, h, b * z], [a * (x + 0.02), 0, b * (z + 0.02)], r, c, 8, r * 0.75); };
+export type Hace = (f: Forma) => void;
+export const mad = (f: Forma, g: () => void) => f.tela(T.madera, 32, g), tel = (f: Forma, g: () => void) => f.tela(T.tejido, 32, g);
+export const patas = (f: Forma, x: number, z: number, h: number, c: Color, r = 0.03) => { for (const a of [-1, 1]) for (const b of [-1, 1]) f.palo([a * x, h, b * z], [a * (x + 0.02), 0, b * (z + 0.02)], r, c, 8, r * 0.75); };
 const tirador = (f: Forma, x: number, y: number, z: number, c: Color = B) => f.bola(x, y, z, 0.022, c, 1, 1, 7);
 
 export const HACE: Record<string, Hace> = {
@@ -75,9 +76,9 @@ function cama(f: Forma, w: number, l: number, dosel: boolean) {
 }
 function marco(f: Forma, w: number, h: number, losa: number) { mad(f, () => { for (const s of [-1, 1]) { f.caja(s * (w / 2 - 0.025), 0, 0.025, 0.05, h, 0.05, 0xb97a45, 0.012); f.caja(0, s * (h / 2 - 0.025), 0.025, w, 0.05, 0.05, 0xb97a45, 0.012); } }); f.tela(losa, 0, () => f.cara(0, 0, 0.022, w - 0.08, h - 0.08, A)); }
 function gabinete(f: Forma, w: number) { mad(f, () => { f.caja(0, 0.38, 0, w, 0.62, 0.56, A, 0.015); f.caja(0, 0.04, -0.02, w - 0.04, 0.08, 0.5, A2, 0.006); const n = w > 0.9 ? 2 : 1; for (let k = 0; k < n; k++) { const x = (k - (n - 1) / 2) * (w / n), q = w / n - 0.06; f.caja(x, 0.6, 0.285, q, 0.13, 0.025, P(1, 1.1), 0.008); f.caja(x, 0.31, 0.285, q, 0.4, 0.025, P(1, 1.1), 0.008); tirador(f, x, 0.6, 0.305); tirador(f, x + q / 2 - 0.06, 0.44, 0.305); } }); }
-function maceta(f: Forma, r: number, h: number) { f.torno([[0, 0], [r * 0.7, 0], [r * 0.95, h * 0.8]], A, 16); f.torno([[r * 0.95, h * 0.78], [r * 1.12, h * 0.8], [r * 1.12, h], [r * 0.95, h]], P(1, 1.12), 16, false); f.torno([[r * 0.98, h * 0.93], [0, h * 0.95]], 0x54302a, 14, false); }
-function hojitas(f: Forma, y: number, n: number, l: number, c: number) { for (let k = 0; k < n; k++) f.en(0, y, 0, -0.7 + (k % 3) * 0.3, k * 2.4, 0, () => f.hoja(l, l * 0.42, c, 0.25)); }
-function florecita(f: Forma, x: number, y: number, z: number, c: number, r: number, otro?: number) { const col = otro ?? (c === 2 ? B : c); for (let e = 0; e < 5; e++) { const q = (e / 5) * Math.PI * 2; f.bola(x + Math.cos(q) * r * 0.75, y, z + Math.sin(q) * r * 0.75, r * 0.56, col, 0.55, 1, 7); } f.bola(x, y + r * 0.2, z, r * 0.4, 0xffcf5a, 0.8, 1, 7); }
+export function maceta(f: Forma, r: number, h: number) { f.torno([[0, 0], [r * 0.7, 0], [r * 0.95, h * 0.8]], A, 16); f.torno([[r * 0.95, h * 0.78], [r * 1.12, h * 0.8], [r * 1.12, h], [r * 0.95, h]], P(1, 1.12), 16, false); f.torno([[r * 0.98, h * 0.93], [0, h * 0.95]], 0x54302a, 14, false); }
+export function hojitas(f: Forma, y: number, n: number, l: number, c: number) { for (let k = 0; k < n; k++) f.en(0, y, 0, -0.7 + (k % 3) * 0.3, k * 2.4, 0, () => f.hoja(l, l * 0.42, c, 0.25)); }
+export function florecita(f: Forma, x: number, y: number, z: number, c: number, r: number, otro?: number) { const col = otro ?? (c === 2 ? B : c); for (let e = 0; e < 5; e++) { const q = (e / 5) * Math.PI * 2; f.bola(x + Math.cos(q) * r * 0.75, y, z + Math.sin(q) * r * 0.75, r * 0.56, col, 0.55, 1, 7); } f.bola(x, y + r * 0.2, z, r * 0.4, 0xffcf5a, 0.8, 1, 7); }
 const hornilla = (f: Forma, x: number, z: number) => f.en(x, 0.73, z, 0, 0, 0, () => f.torno([[0.09, 0], [0.09, 0.012], [0.065, 0.014], [0.06, 0.004], [0.04, 0.004], [0.035, 0.013], [0, 0.013]], 0x6a5a78, 14, false));
 
-export function mueble(id: string): Forma { const f = new Forma(); (HACE[id] ?? HACE.banqueta)(f); return f; }
+export function mueble(id: string): Forma { const f = new Forma(); (HACE[id] ?? COLECCIONES[id] ?? HACE.banqueta)(f); return f; }

@@ -11,7 +11,7 @@ Quien paga recibe, sin compras dentro del juego y sin anuncios:
 |---|---|---|
 | Barrios | La calle del mar | 3: la calle del mar, el centro y el cerro |
 | Viviendas | 1 | 6, y cada una guarda su decoración |
-| Muebles | 54 básicos y la colección del mar | 200, con 12 colecciones |
+| Muebles | 55 básicos y la colección del mar | 200, con 12 colecciones |
 | Ropa | 35 prendas y 12 peinados | 120 prendas y 28 peinados |
 | Vecinos | 5 | 12, cada uno con su historia |
 | Encargos | 17 | 80 |
@@ -53,17 +53,19 @@ Una calle con plaza, playa y muelle, día y noche, casa de dos cuartos, 48 muebl
 ## Etapa 2. Trabajos ✓
 Cinco trabajos con minijuego, uno por vecino, con niveles, estrellas y récord: raspados, pesca, mudanza, estilista y pintura.
 
-## Etapa 3. Mudarse
+## Etapa 3. Mudarse ✓
+Versión 0.3, 28 dic 2026.
+
 **Entra**
 - Tres viviendas en la calle del mar: la casa del mar, la casa con patio y la casa de altos. Se compran con monedas, cada una guarda su decoración y los muebles guardados se van contigo.
 - Patios y terrazas de verdad: sin paredes, con cerca y piso de grama.
 - Amistad con los vecinos: sube con encargos, trabajos y visitas.
 - Cinco colecciones de ocho piezas, una por vecino. La amistad las abre y completar una da un trofeo.
-- Seis muebles de patio.
+- Siete muebles de patio. Con lo de antes, hay 95 muebles para comprar.
 
 **Está lista cuando** se puede comprar cada casa, decorarla, volver a la anterior y encontrarla igual, y las cinco colecciones se pueden completar.
 
-## Etapa 4. Ropa a lo grande
+## Etapa 4. Ropa a lo grande (sigue)
 **Entra**
 - De 35 a 80 prendas, y de 12 a 22 peinados.
 - Peluquería en la calle, con tinte de dos colores, maquillaje y accesorios de mano.
