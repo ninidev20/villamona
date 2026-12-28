@@ -1,8 +1,9 @@
 // La partida guardada: quién eres, qué tienes y tu casa. Se guarda en este aparato, sin cuenta.
-import { casaInicial, leerCasa, nuevoObjeto, type Casa } from './casa';
-import { MUEBLE } from './muebles';
+import { casaInicial, leerCasa, llevarCajas, nuevoObjeto, VIVIENDAS, type Casa, type Vivienda } from './casa';
+import { COLECCIONES, MUEBLE, type Coleccion } from './muebles';
+import { abierto } from './amistad';
 import { ASPECTO, leerAspecto, PRENDA, type Aspecto } from './ropa';
-import { ENCARGO } from './vecinos';
+import { ENCARGO, VECINOS } from './vecinos';
 import { PEZ } from './oficios/pesca';
 import { marcaVacia, OFICIOS, type Marca, type Oficio } from './oficios/comun';
 
@@ -17,7 +18,16 @@ export interface Partida {
 	ropa: string[];
 	/** Conjuntos guardados. */
 	conjuntos: (Aspecto | null)[];
+	/** Donde vive ahora. Sus cajas guardadas siempre están aquí. */
 	casa: Casa;
+	/** Las otras viviendas compradas, como las dejó. */
+	otras: Casa[];
+	/** Puntos de amistad con cada vecino. */
+	amistad: Record<string, number>;
+	/** Último día en que saludó a cada vecino. */
+	saludo: Record<string, number>;
+	/** Piezas de colección que ha tenido, y colecciones completas. */
+	tuvo: string[]; trofeos: Coleccion[];
 	encargo: { id: string; regadas: number[] } | null;
 	hechos: string[];
 	/** Pasos del principio ya vistos. */
@@ -33,7 +43,7 @@ export interface Partida {
 }
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), encargo: null, hechos: [], guia: 0, hora: 9, dia: 0, trabajos: trabajosVacios(), peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], guia: 0, hora: 9, dia: 0, trabajos: trabajosVacios(), peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
@@ -54,6 +64,12 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.dia = ent(o.dia, 1e6);
 	for (const q of OFICIOS) { const m = o.trabajos?.[q.id]; if (m && typeof m === 'object') p.trabajos[q.id] = { veces: ent(m.veces, 1e6), estrellas: ent(m.estrellas, 1e6), mejor: typeof m.mejor === 'number' && m.mejor >= 0 && m.mejor <= 1 ? m.mejor : 0, dia: typeof m.dia === 'number' && isFinite(m.dia) ? Math.floor(m.dia) : -1 }; }
 	if (o.peces && typeof o.peces === 'object') for (const [k, v] of Object.entries(o.peces)) if (PEZ.has(k) && typeof v === 'number' && v > 0 && v < 1000) p.peces[k] = Math.round(v);
+	if (Array.isArray(o.otras)) for (const c of o.otras.slice(0, 8)) { if (!c || typeof c !== 'object' || !(c.tipo in VIVIENDAS)) continue; const q = leerCasa(c, p.yo); if (q.tipo === p.casa.tipo || p.otras.some((e) => e.tipo === q.tipo)) continue; llevarCajas(q, p.casa); p.otras.push(q); }
+	// Quien viene de antes de la amistad la empieza con lo que ya hizo por cada vecino.
+	for (const v of VECINOS) p.amistad[v.id] = o.amistad && typeof o.amistad === 'object' ? ent(o.amistad[v.id], 999) : p.hechos.filter((e) => ENCARGO.get(e)!.de === v.id).length * 10;
+	if (o.saludo && typeof o.saludo === 'object') for (const v of VECINOS) if (Number.isInteger(o.saludo[v.id])) p.saludo[v.id] = o.saludo[v.id];
+	p.tuvo = Array.isArray(o.tuvo) ? [...new Set(o.tuvo.filter((e) => MUEBLE.get(e)?.col))] : [];
+	p.trofeos = Array.isArray(o.trofeos) ? COLECCIONES.map((c) => c.id).filter((c) => o.trofeos.includes(c)) : [];
 	const a = o.ajustes ?? p.ajustes, u = (v: unknown, si: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : si);
 	p.ajustes = { sonido: u(a.sonido, 0.7), musica: u(a.musica, 0.5), calidad: ['auto', 'alta', 'baja'].includes(a.calidad) ? a.calidad : 'auto', decoran: a.decoran !== false };
 	return p;
@@ -71,7 +87,7 @@ export function comprarRopa(p: Partida, id: string): boolean {
 /** Compra un mueble: queda guardado en la casa, listo para ponerlo. */
 export function comprarMueble(p: Partida, id: string): boolean {
 	const q = MUEBLE.get(id);
-	if (!q || q.fijo || p.dinero < q.precio) return false;
+	if (!q || q.fijo || q.regalo || !abierto(p, q) || p.dinero < q.precio) return false;
 	p.dinero -= q.precio; p.casa.almacen.unshift(nuevoObjeto(p.casa, id));
 	return true;
 }
@@ -79,8 +95,24 @@ export function comprarMueble(p: Partida, id: string): boolean {
 export const valeUsado = (id: string) => Math.floor((MUEBLE.get(id)?.precio ?? 0) / 2);
 export function vender(p: Partida, n: number): boolean {
 	const i = p.casa.almacen.findIndex((o) => o.n === n);
-	if (i < 0) return false;
+	if (i < 0 || MUEBLE.get(p.casa.almacen[i].id)!.regalo) return false;
 	p.dinero += valeUsado(p.casa.almacen[i].id); p.casa.almacen.splice(i, 1);
+	return true;
+}
+// ── Viviendas ──
+export const tieneCasa = (p: Partida, t: Vivienda) => p.casa.tipo === t || p.otras.some((c) => c.tipo === t);
+/** Compra una vivienda y se muda. Devuelve si alcanzó. */
+export function comprarCasa(p: Partida, t: Vivienda): boolean {
+	if (tieneCasa(p, t) || p.dinero < VIVIENDAS[t].precio) return false;
+	p.dinero -= VIVIENDAS[t].precio; p.otras.push(casaInicial(p.yo, t));
+	return mudarse(p, t);
+}
+/** Cambia de vivienda. La que deja queda tal cual y lo guardado se va con quien juega. */
+export function mudarse(p: Partida, t: Vivienda): boolean {
+	const i = p.otras.findIndex((c) => c.tipo === t);
+	if (i < 0) return false;
+	const nueva = p.otras[i], vieja = p.casa;
+	llevarCajas(vieja, nueva); p.otras[i] = vieja; p.casa = nueva;
 	return true;
 }
 // ── Llevarse la partida: un texto que se copia y se pega en otro aparato ──

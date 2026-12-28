@@ -8,6 +8,10 @@
 	import type { Gesto } from '../motor/animar';
 	import Ajustes from './Ajustes.svelte';
 	import Amigos from './Amigos.svelte';
+	import Casas from './Casas.svelte';
+	import Corazones from './Corazones.svelte';
+	import Fiesta from './Fiesta.svelte';
+	import { hacia } from '../nucleo/amistad';
 	import Decorar from './Decorar.svelte';
 	import Icono from './Icono.svelte';
 	import Tienda from './Tienda.svelte';
@@ -43,9 +47,10 @@
 			</div>
 			{#if j.tactil}<div class="palanca" class:viva={!!j.palanca} style:left={j.palanca ? `${j.palanca.x}px` : ''} style:top={j.palanca ? `${j.palanca.y}px` : ''}><i style:transform="translate({j.palanca?.dx ?? 0}px, {j.palanca?.dy ?? 0}px)"></i></div>{/if}
 		{/if}
-		{#if j.panel === 'trabajo' && j.turno}<Turno {j} />{:else if j.panel === 'decorar'}<Decorar {j} />{:else if j.panel === 'muebleria'}<Tienda {j} />{:else if j.panel === 'ajustes'}<Ajustes {j} />{:else if j.panel === 'amigos'}<Amigos {j} />
-		{:else if j.panel === 'charla' && j.charla}{@const q = j.charla}<div class="charla cuadro" role="dialog" aria-label={q.nombre}><b class="quien">{q.nombre}</b><p>{q.texto}</p><div class="fila">{#each q.botones as b (b.t)}<button class="boton" class:va={b.principal} onclick={() => b.hace()}>{b.t}</button>{/each}</div></div>{/if}
+		{#if j.panel === 'trabajo' && j.turno}<Turno {j} />{:else if j.panel === 'decorar'}<Decorar {j} />{:else if j.panel === 'muebleria'}<Tienda {j} />{:else if j.panel === 'ajustes'}<Ajustes {j} />{:else if j.panel === 'amigos'}<Amigos {j} />{:else if j.panel === 'casas'}<Casas {j} />
+		{:else if j.panel === 'charla' && j.charla}{@const q = j.charla}<div class="charla cuadro" role="dialog" aria-label={q.nombre}><b class="quien">{q.nombre}</b><div class="quiere"><Corazones n={j.corazonesDe(q.quien)} falta={hacia(j.p.amistad[q.quien])} /></div><p>{q.texto}</p><div class="fila">{#each q.botones as b (b.t)}<button class="boton" class:va={b.principal} onclick={() => b.hace()}>{b.t}</button>{/each}</div></div>{/if}
 	{/if}
+	<Fiesta {j} />
 	{#if aviso}<div class="aviso" role="status">{aviso}</div>{/if}
 {/if}
 <div class="negro" class:si={j.negro}></div>
@@ -61,6 +66,7 @@
 	.gestos { position: absolute; right: calc(10px + var(--d)); top: calc(70px + var(--a)); width: min(400px, calc(100vw - 26px)); padding: 9px; } .frases { margin-top: 6px; }
 	.acciones { position: absolute; right: calc(12px + var(--d)); bottom: calc(12px + var(--b)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; } .fin { justify-content: flex-end; } .usar { font-size: 27px; min-height: 58px; animation: salto 0.25s; } .usar kbd { font: inherit; background: var(--tinta); color: var(--mango); padding: 0 8px 3px; }
 	.charla { position: absolute; left: 50%; bottom: calc(18px + var(--b)); transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); padding: 26px 18px 12px; font-size: 19px; margin: 0; } .charla p { margin-bottom: 12px; } .quien { position: absolute; left: 14px; top: -19px; background: var(--coral); color: #fff; font: 400 27px/1 Jersey, monospace; padding: 5px 13px 7px; box-shadow: 0 0 0 3px var(--linea); }
+	.quiere { position: absolute; right: 14px; top: -15px; background: var(--papel); padding: 5px 9px 6px; box-shadow: 0 0 0 3px var(--linea); }
 	.burbuja { position: absolute; transform: translate(-50%, -100%); background: #fff; padding: 2px 9px 3px; font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 0 0 2px var(--linea); pointer-events: none; } .llama { background: var(--mango); font: 400 34px/0.9 Jersey, monospace; padding: 2px 12px 5px; }
 	.palanca { position: absolute; width: 104px; height: 104px; left: calc(86px + var(--i)); top: calc(100% - 94px - var(--b)); transform: translate(-50%, -50%); border-radius: 50%; background: rgb(255 247 230 / 0.28); box-shadow: 0 0 0 3px rgb(51 33 79 / 0.4); opacity: 0.75; pointer-events: none; } .palanca i { position: absolute; inset: 27px; border-radius: 50%; background: var(--papel); box-shadow: 0 0 0 3px var(--linea); } .viva { opacity: 1; }
 	.aviso { position: absolute; left: 50%; top: calc(74px + var(--a)); transform: translateX(-50%); background: var(--tinta); color: #fff; font: 400 25px/1.05 Jersey, monospace; padding: 9px 18px 12px; max-width: calc(100vw - 30px); text-align: center; pointer-events: none; animation: baja 0.25s; z-index: 5; } @keyframes baja { from { transform: translate(-50%, -20px); opacity: 0; } }

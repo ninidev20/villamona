@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
 	import { MADERAS, TELAS } from '../nucleo/colores';
-	import { PAPELES, PISOS, type Objeto } from '../nucleo/casa';
+	import { PAPELES, PISOS, VIVIENDAS, type Objeto } from '../nucleo/casa';
 	import { CLASES, MUEBLE, type Clase } from '../nucleo/muebles';
 	import { valeUsado } from '../nucleo/partida';
 	import { DISENOS } from '../motor/losas';
@@ -11,7 +11,8 @@
 	import Retrato from './Retrato.svelte';
 	let { j }: { j: Juego } = $props();
 	let hoja: 'guardado' | 'paredes' | 'fuera' = $state('guardado'), clase: Clase | '' = $state(''), cual = $state(0), que: 'a' | 'b' | 'd' = $state('a'), vendo = $state(false), deQue: 'papel' | 'color' | 'color2' | 'piso' | 'tono' = $state('papel'), fu: 'pared' | 'techo' | 'puerta' = $state('pared');
-	const o = $derived(j.elegido), m = $derived(o ? MUEBLE.get(o.id)! : null), c = $derived(j.hogar.cuartos[cual]);
+	const vi = $derived(VIVIENDAS[j.hogar.tipo]), alAire = (k: number) => !!vi.sitio.fuera && k === vi.cuartos.length - 1;
+	const o = $derived(j.elegido), m = $derived(o ? MUEBLE.get(o.id)! : null), c = $derived(j.hogar.cuartos[cual] ?? j.hogar.cuartos[0]);
 	const grupos = $derived.by(() => { const g = new Map<string, { o: Objeto; n: number }>(); for (const q of j.hogar.almacen) { if (clase && MUEBLE.get(q.id)!.clase !== clase) continue; const k = `${q.id}|${q.a}|${q.b}|${q.d}`, v = g.get(k); if (v) v.n++; else g.set(k, { o: q, n: 1 }); } return [...g.values()]; });
 	const clases = $derived(CLASES.filter((q) => j.hogar.almacen.some((e) => MUEBLE.get(e.id)!.clase === q.id)));
 	$effect(() => { if (que === 'd' && !m?.tela) que = 'a'; });
@@ -40,17 +41,17 @@
 		<div class="cuerpo rueda">{#if que === 'd'}<Disenos suelto l={DISENOS} v={o.d} a={o.a} b={o.b} pon={(d) => j.pintar({ d })} />{:else}<Colores suelto l={PAL} v={que === 'a' ? o.a : o.b} nombre={que === 'a' ? m.partes[0] : m.partes[1]} pon={(q) => j.pintar({ [que]: q })} />{/if}</div>
 	{:else}
 		<header><h2>Decorar</h2><button class="boton va" onclick={() => j.cerrar()}>Listo</button></header>
-		<nav class="tira"><button class="boton chico" class:puesto={hoja === 'guardado'} onclick={() => (hoja = 'guardado')}>Muebles</button><button class="boton chico" class:puesto={hoja === 'paredes'} onclick={() => { hoja = 'paredes'; cual = j.cuartoVisto(); }}>Paredes y piso</button><button class="boton chico" class:puesto={hoja === 'fuera'} onclick={() => (hoja = 'fuera')}>Por fuera</button></nav>
+		<nav class="tira"><button class="boton chico" class:puesto={hoja === 'guardado'} onclick={() => (hoja = 'guardado')}>Muebles</button><button class="boton chico" class:puesto={hoja === 'paredes'} onclick={() => { hoja = 'paredes'; cual = j.cuartoVisto(); deQue = alAire(cual) ? 'piso' : deQue; }}>Paredes y piso</button><button class="boton chico" class:puesto={hoja === 'fuera'} onclick={() => (hoja = 'fuera')}>Por fuera</button></nav>
 		<div class="cuerpo rueda">
 			{#if hoja === 'guardado'}
 				{#if clases.length > 1}<div class="tira filtros"><button class:puesto={clase === ''} onclick={() => (clase = '')}>Todo</button>{#each clases as q (q.id)}<button class:puesto={clase === q.id} onclick={() => (clase = q.id)}>{q.nombre}</button>{/each}</div>{/if}
 				{#if grupos.length}
-					<div class="rejilla">{#each grupos as g (`${g.o.id}|${g.o.a}|${g.o.b}|${g.o.d}`)}<div class="casilla"><button class="foto" onclick={() => j.sacar(g.o.n)}><Retrato pide={() => j.retratos.mueble($state.snapshot(g.o) as Objeto)} /><span>{MUEBLE.get(g.o.id)!.nombre}</span></button>{#if g.n > 1}<i>×{g.n}</i>{/if}{#if vendo && !j.ajena}<button class="boton chico" onclick={() => j.vender(g.o.n)}><Icono n="moneda" t={16} />{valeUsado(g.o.id)}</button>{/if}</div>{/each}</div>
+					<div class="rejilla">{#each grupos as g (`${g.o.id}|${g.o.a}|${g.o.b}|${g.o.d}`)}<div class="casilla"><button class="foto" onclick={() => j.sacar(g.o.n)}><Retrato pide={() => j.retratos.mueble($state.snapshot(g.o) as Objeto)} /><span>{MUEBLE.get(g.o.id)!.nombre}</span></button>{#if g.n > 1}<i>×{g.n}</i>{/if}{#if vendo && !j.ajena && !MUEBLE.get(g.o.id)!.regalo}<button class="boton chico" onclick={() => j.vender(g.o.n)}><Icono n="moneda" t={16} />{valeUsado(g.o.id)}</button>{/if}</div>{/each}</div>
 					{#if !j.ajena}<div class="fila pie"><button class="boton chico" class:puesto={vendo} aria-pressed={vendo} onclick={() => (vendo = !vendo)}>Vender guardados</button></div>{/if}
 				{:else}<p class="nota">{j.ajena ? 'Aquí no queda nada guardado. Puedes mover, girar y pintar lo que ya está puesto.' : 'No te queda nada guardado. En la mueblería hay más, y lo que quites de la casa vuelve aquí.'}</p>{/if}
 			{:else if hoja === 'paredes'}
-				<div class="fila"><button class="boton chico" class:puesto={cual === 0} onclick={() => (cual = 0)}>Sala</button><button class="boton chico" class:puesto={cual === 1} onclick={() => (cual = 1)}>Cuarto</button></div>
-				<div class="tira filtros">{#each [['papel', 'Papel'], ['color', 'Color'], ['color2', 'Dibujo'], ['piso', 'Piso'], ['tono', 'Color del piso']] as const as [k, n] (k)}<button class:puesto={deQue === k} onclick={() => (deQue = k)}>{n}</button>{/each}</div>
+				<div class="tira">{#each vi.cuartos as n, k (n)}<button class="boton chico" class:puesto={cual === k} onclick={() => { cual = k; if (alAire(k) && (deQue === 'papel' || deQue === 'color2')) deQue = 'piso'; }}>{n}</button>{/each}</div>
+				<div class="tira filtros">{#each alAire(cual) ? ([['piso', 'Piso'], ['tono', 'Color del piso'], ['color', 'Cerca']] as const) : ([['papel', 'Papel'], ['color', 'Color'], ['color2', 'Dibujo'], ['piso', 'Piso'], ['tono', 'Color del piso']] as const) as [k, n] (k)}<button class:puesto={deQue === k} onclick={() => (deQue = k)}>{n}</button>{/each}</div>
 				{#if deQue === 'papel'}<Disenos suelto l={PAPELES} v={c.papel} a={c.pared} b={c.pared2} pon={(d) => j.pintarCuarto(cual, { papel: d })} />
 				{:else if deQue === 'piso'}<Disenos suelto l={PISOS} v={c.piso} a={c.tono} b={0xfff6e6} pon={(d) => j.pintarCuarto(cual, { piso: d })} />
 				{:else if deQue === 'color'}<Colores suelto l={TELAS} v={c.pared} nombre="Pared" pon={(q) => j.pintarCuarto(cual, { pared: q })} />
