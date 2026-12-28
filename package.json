@@ -1,0 +1,27 @@
+{
+	"name": "villamona",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Vida urbana en 3D y pixel art: viste a tu personaje, decora tu casa e invita a tus amigos.",
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"packageManager": "bun@1.4.5",
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build && bun herramientas/pesar.ts",
+		"check": "svelte-check --tsconfig ./tsconfig.json --threshold warning",
+		"test": "bun test pruebas",
+		"sala": "bun servidor/local.ts"
+	},
+	"trustedDependencies": [],
+	"devDependencies": {
+		"@fontsource-variable/nunito": "^6.0.1",
+		"@fontsource/jersey-15": "^6.0.0",
+		"@sveltejs/vite-plugin-svelte": "^6",
+		"@types/bun": "^1.5.0",
+		"svelte": "^5",
+		"svelte-check": "^4.8.2",
+		"typescript": "^5.9",
+		"vite": "^7"
+	}
+}

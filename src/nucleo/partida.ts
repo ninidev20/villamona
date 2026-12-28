@@ -1,0 +1,92 @@
+// La partida guardada: quién eres, qué tienes y tu casa. Se guarda en este aparato, sin cuenta.
+import { casaInicial, leerCasa, nuevoObjeto, type Casa } from './casa';
+import { MUEBLE } from './muebles';
+import { ASPECTO, leerAspecto, PRENDA, type Aspecto } from './ropa';
+import { ENCARGO } from './vecinos';
+import { PEZ } from './oficios/pesca';
+import { marcaVacia, OFICIOS, type Marca, type Oficio } from './oficios/comun';
+
+export interface Partida {
+	v: 1;
+	/** Número propio de esta persona: firma lo suyo sin saber quién es. */
+	yo: string;
+	nombre: string;
+	dinero: number;
+	aspecto: Aspecto;
+	/** Ropa comprada. */
+	ropa: string[];
+	/** Conjuntos guardados. */
+	conjuntos: (Aspecto | null)[];
+	casa: Casa;
+	encargo: { id: string; regadas: number[] } | null;
+	hechos: string[];
+	/** Pasos del principio ya vistos. */
+	guia: number;
+	/** Hora del barrio, de 0 a 24. */
+	hora: number;
+	/** Días que han pasado en el barrio. */
+	dia: number;
+	trabajos: Record<Oficio, Marca>;
+	/** Peces sacados: el más grande de cada clase, en centímetros. */
+	peces: Record<string, number>;
+	ajustes: { sonido: number; musica: number; calidad: 'auto' | 'alta' | 'baja'; decoran: boolean };
+}
+export const DINERO_INICIAL = 500;
+const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), encargo: null, hechos: [], guia: 0, hora: 9, dia: 0, trabajos: trabajosVacios(), peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
+
+/** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
+export function leerPartida(q: unknown, yo: string): Partida {
+	const p = nuevaPartida(yo), o = q as Partida;
+	if (!o || typeof o !== 'object') return p;
+	if (typeof o.yo === 'string' && /^[a-z0-9]{6,24}$/.test(o.yo)) p.yo = o.yo;
+	p.nombre = nombreLimpio(o.nombre);
+	p.dinero = typeof o.dinero === 'number' && isFinite(o.dinero) ? Math.max(0, Math.min(9_999_999, Math.floor(o.dinero))) : p.dinero;
+	p.aspecto = leerAspecto(o.aspecto);
+	p.ropa = Array.isArray(o.ropa) ? [...new Set(o.ropa.filter((e) => PRENDA.has(e)))] : [];
+	p.conjuntos = [0, 1, 2, 3].map((k) => (o.conjuntos?.[k] ? leerAspecto(o.conjuntos[k]) : null));
+	p.casa = leerCasa(o.casa, p.yo);
+	if (o.encargo && ENCARGO.has(o.encargo.id)) p.encargo = { id: o.encargo.id, regadas: Array.isArray(o.encargo.regadas) ? o.encargo.regadas.filter((n) => Number.isInteger(n)) : [] };
+	p.hechos = Array.isArray(o.hechos) ? o.hechos.filter((e) => ENCARGO.has(e)).slice(-200) : [];
+	p.guia = Math.max(0, Math.floor(Number(o.guia) || 0));
+	p.hora = ((Number(o.hora) || 9) % 24 + 24) % 24;
+	const ent = (v: unknown, tope: number) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(tope, Math.floor(v))) : 0);
+	p.dia = ent(o.dia, 1e6);
+	for (const q of OFICIOS) { const m = o.trabajos?.[q.id]; if (m && typeof m === 'object') p.trabajos[q.id] = { veces: ent(m.veces, 1e6), estrellas: ent(m.estrellas, 1e6), mejor: typeof m.mejor === 'number' && m.mejor >= 0 && m.mejor <= 1 ? m.mejor : 0, dia: typeof m.dia === 'number' && isFinite(m.dia) ? Math.floor(m.dia) : -1 }; }
+	if (o.peces && typeof o.peces === 'object') for (const [k, v] of Object.entries(o.peces)) if (PEZ.has(k) && typeof v === 'number' && v > 0 && v < 1000) p.peces[k] = Math.round(v);
+	const a = o.ajustes ?? p.ajustes, u = (v: unknown, si: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : si);
+	p.ajustes = { sonido: u(a.sonido, 0.7), musica: u(a.musica, 0.5), calidad: ['auto', 'alta', 'baja'].includes(a.calidad) ? a.calidad : 'auto', decoran: a.decoran !== false };
+	return p;
+}
+export const nombreLimpio = (n: unknown) => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 14) : '');
+
+export const tieneRopa = (p: Partida, id: string) => !!PRENDA.get(id)?.gratis || p.ropa.includes(id);
+/** Compra una prenda. Devuelve si alcanzó. */
+export function comprarRopa(p: Partida, id: string): boolean {
+	const q = PRENDA.get(id);
+	if (!q || tieneRopa(p, id) || p.dinero < q.precio) return false;
+	p.dinero -= q.precio; p.ropa.push(id);
+	return true;
+}
+/** Compra un mueble: queda guardado en la casa, listo para ponerlo. */
+export function comprarMueble(p: Partida, id: string): boolean {
+	const q = MUEBLE.get(id);
+	if (!q || q.fijo || p.dinero < q.precio) return false;
+	p.dinero -= q.precio; p.casa.almacen.unshift(nuevoObjeto(p.casa, id));
+	return true;
+}
+/** Lo que devuelven por un mueble guardado: la mitad. */
+export const valeUsado = (id: string) => Math.floor((MUEBLE.get(id)?.precio ?? 0) / 2);
+export function vender(p: Partida, n: number): boolean {
+	const i = p.casa.almacen.findIndex((o) => o.n === n);
+	if (i < 0) return false;
+	p.dinero += valeUsado(p.casa.almacen[i].id); p.casa.almacen.splice(i, 1);
+	return true;
+}
+// ── Llevarse la partida: un texto que se copia y se pega en otro aparato ──
+export const empacar = (p: Partida) => btoa(Array.from(new TextEncoder().encode(JSON.stringify(p)), (b) => String.fromCharCode(b)).join(''));
+export function desempacar(t: string, yo: string): Partida | null {
+	try { const q = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)))); return q?.v === 1 && q.casa ? leerPartida(q, yo) : null; } catch { return null; }
+}
+const LETRAS = 'abcdefghjkmnpqrstuvwxyz23456789';
+export const codigoNuevo = (n = 8) => [...crypto.getRandomValues(new Uint8Array(n))].map((v) => LETRAS[v % LETRAS.length]).join('');

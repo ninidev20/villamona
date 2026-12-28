@@ -1,0 +1,148 @@
+# Villamona: roadmap hasta la versión que se vende
+
+Un juego pequeño y terminable de NiniDev20. Vistes a tu personaje, decoras tu casa junto al mar, trabajas con los vecinos y se la enseñas a tus amigos.
+
+Al final de este roadmap hay un juego completo de **US$4.99, pago único, con demo gratis**. Nada de lo que falte aquí se vende después como extra.
+
+## Por qué vale 4.99
+Quien paga recibe, sin compras dentro del juego y sin anuncios:
+
+| | Demo gratis | Juego completo |
+|---|---|---|
+| Barrios | La calle del mar | 3: la calle del mar, el centro y el cerro |
+| Viviendas | 1 | 6, y cada una guarda su decoración |
+| Muebles | 54 básicos y la colección del mar | 200, con 12 colecciones |
+| Ropa | 35 prendas y 12 peinados | 120 prendas y 28 peinados |
+| Vecinos | 5 | 12, cada uno con su historia |
+| Encargos | 17 | 80 |
+| Trabajos | 2, hasta el nivel 3 | 8, hasta el nivel 5 |
+| Vehículos | Ninguno | 5 |
+| Mascotas | Ninguna | 6, que también se visten |
+| Fotos | Tomarlas | Tomarlas y colgarlas en la casa |
+| Amigos | Visitar | Visitar y ser visitado, hasta 8 |
+
+Son unas 10 a 15 horas para verlo todo a ritmo tranquilo. Ese número es una meta y se mide en la etapa 10. Al pagar se sigue con la misma partida.
+
+## Reglas que no cambian
+- El dinero del juego no se compra con dinero real.
+- Ningún mueble se pierde: quitar es guardar. Vender devuelve la mitad.
+- Sin chat de texto libre, solo frases hechas: es para todas las edades.
+- Carga al instante. Lo primero que baja pesa menos de 300 KB con gzip; lo demás llega sin frenar el juego.
+- Se juega con teclado, ratón y dedos, desde 320 px de ancho.
+- Sin registro para probar la demo. Código AGPL-3.0-or-later.
+
+## Decisiones de diseño (28 dic 2026)
+- **Lo básico se vende desde el principio. Lo especial se abre haciéndose amigo de los vecinos.** Así hay algo que buscar sin que nadie se quede sin decorar.
+- **Los amigos que visitan pueden mover muebles**, porque entran con un código que da el dueño. Se apaga con un botón.
+- **La demo trae raspados y pesca**, porque se entienden sin explicación y se sienten muy distintos.
+- **Mascotas sí.** Van en la etapa 7, cuando la casa ya tenga sitio para ellas.
+- **Los cinco vecinos se quedan** con sus nombres y su forma de hablar.
+
+## Cuándo una etapa está lista
+1. Se puede jugar de principio a fin en la página de prueba.
+2. Pasan las pruebas, la revisión de tipos y el tope de peso.
+3. Se revisó a 320, 360 y 390 px, con el teléfono acostado y en computadora.
+4. Una partida de la etapa anterior abre sin perder nada.
+5. Lo que no se pudo probar queda escrito aquí.
+
+---
+
+## Etapa 1. Primera versión ✓
+Una calle con plaza, playa y muelle, día y noche, casa de dos cuartos, 48 muebles, 35 prendas, 12 peinados, dos tiendas, cinco vecinos con 17 encargos y visitas de amigos.
+
+## Etapa 2. Trabajos ✓
+Cinco trabajos con minijuego, uno por vecino, con niveles, estrellas y récord: raspados, pesca, mudanza, estilista y pintura.
+
+## Etapa 3. Mudarse
+**Entra**
+- Tres viviendas en la calle del mar: la casa del mar, la casa con patio y la casa de altos. Se compran con monedas, cada una guarda su decoración y los muebles guardados se van contigo.
+- Patios y terrazas de verdad: sin paredes, con cerca y piso de grama.
+- Amistad con los vecinos: sube con encargos, trabajos y visitas.
+- Cinco colecciones de ocho piezas, una por vecino. La amistad las abre y completar una da un trofeo.
+- Seis muebles de patio.
+
+**Está lista cuando** se puede comprar cada casa, decorarla, volver a la anterior y encontrarla igual, y las cinco colecciones se pueden completar.
+
+## Etapa 4. Ropa a lo grande
+**Entra**
+- De 35 a 80 prendas, y de 12 a 22 peinados.
+- Peluquería en la calle, con tinte de dos colores, maquillaje y accesorios de mano.
+- Cámara: poses, marcos y filtros. Las fotos se cuelgan en la casa como cuadros.
+- Pasarela de Fito: cada día un tema, y vestirse para él da monedas.
+
+**Está lista cuando** todas las prendas se ven bien juntas (ninguna atraviesa a otra) y una foto tomada aparece colgada en la pared.
+
+## Etapa 5. El centro
+**Entra**
+- Segundo barrio, al que se va caminando o en vehículo: mercado, vivero, café y parque.
+- Cuatro vecinos nuevos con encargos, casa y colección propias.
+- Dos trabajos nuevos: café (armar pedidos) y reparto (manejar por el barrio).
+- Vehículos: patines, bicicleta y moto.
+- El apartamento del centro, con vista.
+
+**Está lista cuando** cambiar de barrio tarda menos de un segundo y los siete trabajos pagan parecido por minuto.
+
+## Etapa 6. Historias y días especiales
+**Entra**
+- Una historia corta por vecino, en cinco capítulos que se abren con la amistad.
+- Vecinos con horario: se mueven, comen, se visitan y van a tu casa si los invitas.
+- Clima y calendario: lluvia, noche de estrellas, día de mercado y cuatro fiestas del año.
+- Diario con lo que has hecho y lo que falta.
+
+**Está lista cuando** las historias se pueden terminar sin trabarse, en cualquier orden.
+
+## Etapa 7. Mascotas y el cerro
+**Entra**
+- Seis mascotas que se adoptan, se visten, siguen al personaje y usan sus muebles.
+- Tercer barrio: el cerro, con mirador, cabaña y muelle de lanchas.
+- Tres vecinos más, el octavo trabajo, lancha y carrito.
+- La cabaña y el bote para vivir.
+
+**Está lista cuando** está todo el contenido de la tabla de arriba.
+
+## Etapa 8. Que se sienta terminado
+**Entra**
+- Principio guiado que enseña jugando, sin muros de texto.
+- Opciones completas: volumen por separado, tamaño de letra, menos movimiento, colores que se distinguen sin depender del color, zurdos y teclas que se cambian.
+- Música propia para cada barrio y hora, y sonido para cada cosa que se toca.
+- Rendimiento: 60 cuadros por segundo en computadora y 30 o más en un teléfono modesto.
+- Guardado a prueba de fallos: copia de respaldo, aviso si el navegador no deja guardar y partida que se lleva a otro aparato.
+
+**Está lista cuando** alguien que nunca lo ha visto llega solo a su primer encargo en menos de cinco minutos.
+
+## Etapa 9. Amigos en serio
+**Entra**
+- Salas en línea encendidas, con código e invitación por enlace.
+- Regalos entre amigos, fiestas en casa y trabajos en pareja.
+- Reglas de cuidado: sacar a alguien, cerrar la casa y no mostrar datos de nadie.
+
+**Está lista cuando** cuatro personas en cuatro aparatos juegan media hora sin que nadie se caiga.
+**Espera permiso:** encender las salas.
+
+## Etapa 10. Demo, idiomas y compra
+**Entra**
+- La demo separada del juego completo, con la misma partida.
+- Inglés completo, revisado por alguien que lo hable.
+- Cuenta NiniDev20 y compra única. Todo probado primero en modo de prueba.
+- Medir cuántas horas toma verlo todo y equilibrar precios y pagas con ese dato.
+
+**Está lista cuando** una compra de prueba abre el juego completo en dos aparatos y la demo nunca lo abre.
+**Espera permiso:** cobrar de verdad.
+
+## Etapa 11. A la venta
+**Entra**
+- Prueba completa en teléfonos reales, Firefox, Chrome y Safari.
+- Dos personas lo juegan de principio a fin y se arregla lo que encuentren.
+- Página de venta con lo que trae, requisitos, preguntas y condiciones claras. Las ventas son finales, salvo lo que la ley exija.
+- Reel vertical, imágenes y texto de lanzamiento.
+
+**Está lista cuando** no queda ningún error que pierda una partida o impida avanzar.
+**Espera permiso:** publicarlo.
+
+---
+
+## Lo que falta probar hasta hoy
+- Teléfono real, Firefox y Safari.
+- Sonido y música de oído.
+- Cuadros por segundo en un aparato real.
+- Dos personas reales en la misma sala.

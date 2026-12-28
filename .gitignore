@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-sala
+fotos
+__pycache__
+*.pyc
+.DS_Store

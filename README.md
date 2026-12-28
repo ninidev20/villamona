@@ -1,0 +1,31 @@
+# Villamona
+
+Vida junto al mar en 3D y pixel art: viste a tu personaje, decora tu casa e invita a tus amigos. Un juego de NiniDev20.
+
+```sh
+bun install
+bun run dev      # jugar en la propia máquina
+bun run test     # reglas del juego
+bun run build    # deja todo en dist/index.html y revisa el peso
+```
+
+## Dónde está cada cosa
+- `src/nucleo`: las reglas, sin pantalla. Casa, ropa, muebles, vecinos y partida guardada.
+- `src/motor`: el dibujo en WebGL 2, sin librerías. Cada mueble, prenda y casa se moldea con código, y las texturas son losas de 32 × 32.
+- `src/juego`: junta las reglas con el dibujo, la cámara, los controles, el sonido y los amigos.
+- `src/interfaz`: los menús, en Svelte 5.
+- `servidor/sala.ts`: el Worker con Durable Object que junta a los amigos. **No está encendido.** `bun run sala` levanta lo mismo en la propia máquina; el juego lo usa si se compila con `VITE_SALAS=http://localhost:8787`.
+- `herramientas/ver.py`: abre el juego en WebKit y toma fotos.
+- `docs/ROADMAP.md`: qué tendrá el juego terminado y en qué orden.
+
+## Agregar un mueble o una prenda
+Un mueble es una línea en `src/nucleo/muebles.ts` y su forma en `src/motor/muebles.ts`. Una prenda es una línea en `src/nucleo/ropa.ts` y su forma en `src/motor/persona.ts`. Las pruebas avisan si la forma queda mal.
+
+Licencia: AGPL-3.0-or-later.
+
+## Trabajos
+Las reglas de cada minijuego están en `src/nucleo/oficios/` (sin dibujo, con sus pruebas en `pruebas/oficios.test.ts`), su escena en `src/juego/oficios/` y sus botones en `src/interfaz/oficios/`. Para agregar uno: su ficha en `comun.ts`, una clase que extienda `Base`, su línea en `contratar()` y en `Turno.svelte`, y su nombre en `LISTOS`.
+Los peinados están en `src/motor/pelo.ts`; una prueba avisa si alguno tapa la cara o la barbilla.
+
+## Letras
+Jersey 15 y Nunito vienen de Fontsource, con licencia SIL Open Font License 1.1.
