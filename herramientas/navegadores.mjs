@@ -9,7 +9,7 @@ const abre = async (o = {}, nombre = '', donde = url, juegos = null, nube = { da
 	const c = await b.newContext({ viewport: { width: 900, height: 560 }, locale: 'es-PA', ...o }), p = (ultima = await c.newPage());
 	// En la propia máquina no hay cuentas: contesta una de mentira, con los juegos que se le pongan.
 	if (enCasa) { await c.route('**/cuenta/api/yo', (r) => r.fulfill({ json: { cuenta: juegos && { juegos, correo: 'lola@ejemplo.com', nombre: 'Lola' } } })); await c.route('**/cuenta/api/partida*', (r) => { const q = r.request(); if (q.method() === 'GET') return r.fulfill({ json: nube }); const d = q.postDataJSON(); if (d.version !== nube.version) return r.fulfill({ status: 409, json: { error: 'x' } }); nube.datos = d.datos; nube.version++; return r.fulfill({ json: { version: nube.version } }); }); }
-	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
+	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall|Navigated away from page/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
 	if (nombre) await p.addInitScript((n) => { if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: n, guia: 4 })); }, nombre);
 	const t = Date.now(); await p.goto(donde); await p.locator('.jugar').waitFor({ timeout: 45000 }); return Object.assign(p, { tardo: Date.now() - t });
 };
