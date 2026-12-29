@@ -8,6 +8,7 @@ import { traducir } from './herramientas/idioma';
 import EN from './src/idiomas/en.json';
 import IGUAL from './src/idiomas/igual.json';
 import { NOMBRE } from './src/nombre';
+import { pagina, RUTAS, type Lengua } from './src/venta/pagina';
 
 const titulo = (): Plugin => ({ name: 'casas:titulo', transformIndexHtml: (h) => h.replaceAll('%NOMBRE%', NOMBRE) });
 /** Todo tamaño de letra se multiplica por el que se escogió en los ajustes. */
@@ -43,6 +44,8 @@ function enUnaPagina(partida: boolean, idiomas: boolean): Plugin {
 		}
 	};
 }
+/** La página de venta, en los dos idiomas, con sus fotos y sus letras. */
+const paginaDeVenta = (): Plugin => ({ name: 'casas:venta', apply: 'build', applyToEnvironment: (e) => e.name === 'client', generateBundle() { for (const l of Object.keys(RUTAS) as Lengua[]) this.emitFile({ type: 'asset', fileName: RUTAS[l], source: pagina(l) }); for (const f of readdirSync('src/venta/tomas')) this.emitFile({ type: 'asset', fileName: `completo/${f}`, source: readFileSync(`src/venta/tomas/${f}`) }); for (const f of ['jersey', 'nunito']) this.emitFile({ type: 'asset', fileName: `completo/${f}.woff2`, source: readFileSync(`src/arte/${f}.woff2`) }); } });
 const RUTA = 'villamona', VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
 /** Cloudflare recibe /villamona/… y busca el archivo en esa misma ruta: se mueven a su subcarpeta (de Pumzaka). */
 function bajoLaRuta(): Plugin {
@@ -55,8 +58,10 @@ function bajoLaRuta(): Plugin {
 }
 /** ¿Lo publicado es la demo? Se enciende cuando quien ya juega el completo tenga su acceso. */
 const DEMO_EN_VIVO = false;
+/** ¿Se publica la página de venta? Se enciende cuando el autor lo diga. */
+const VENTA_EN_VIVO = false;
 // `bun run build` deja dist/index.html, sin nada en línea. `bun run build:cf` arma lo que iría en ninidev20.dev/villamona.
 export default defineConfig(({ mode }) => {
-	const nube = mode === 'cloudflare', idiomas = nube || !!process.env.VITE_IDIOMAS;
-	return { base: nube ? `/${RUTA}/` : './', define: { __VERSION__: JSON.stringify(VERSION), 'import.meta.env.VITE_IDIOMAS': JSON.stringify(idiomas ? '1' : ''), ...(nube ? { 'import.meta.env.VITE_SALAS': JSON.stringify(`/${RUTA}`), 'import.meta.env.VITE_DEMO': JSON.stringify(DEMO_EN_VIVO ? '1' : '') } : {}) }, plugins: [svelte(), titulo(), enUnaPagina(nube, idiomas), ...(nube ? [cloudflare(), bajoLaRuta()] : [])], build: { target: 'es2022', modulePreload: false, assetsInlineLimit: 100000, chunkSizeWarningLimit: 900 }, environments: { client: { build: { rollupOptions: { output: nube ? { format: 'cjs', chunkFileNames: 'assets/[name]-[hash].js' } : { format: 'cjs', inlineDynamicImports: true } } } } } };
+	const nube = mode === 'cloudflare', idiomas = nube || !!process.env.VITE_IDIOMAS, venta = !!process.env.VITE_VENTA || (nube && VENTA_EN_VIVO);
+	return { base: nube ? `/${RUTA}/` : './', define: { __VERSION__: JSON.stringify(VERSION), 'import.meta.env.VITE_IDIOMAS': JSON.stringify(idiomas ? '1' : ''), ...(nube ? { 'import.meta.env.VITE_SALAS': JSON.stringify(`/${RUTA}`), 'import.meta.env.VITE_DEMO': JSON.stringify(DEMO_EN_VIVO ? '1' : '') } : {}) }, plugins: [svelte(), titulo(), enUnaPagina(nube, idiomas), ...(venta ? [paginaDeVenta()] : []), ...(nube ? [cloudflare(), bajoLaRuta()] : [])], build: { target: 'es2022', modulePreload: false, assetsInlineLimit: 100000, chunkSizeWarningLimit: 900 }, environments: { client: { build: { rollupOptions: { output: nube ? { format: 'cjs', chunkFileNames: 'assets/[name]-[hash].js' } : { format: 'cjs', inlineDynamicImports: true } } } } } };
 });

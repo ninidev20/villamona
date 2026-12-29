@@ -246,7 +246,7 @@ Se adelantó para que en ninidev20.dev se juegue la demo antes de anunciar el ju
 **Entra**
 - Prueba completa en teléfonos reales, Firefox, Chrome y Safari.
 - Dos personas lo juegan de principio a fin y se arregla lo que encuentren.
-- Página de venta con lo que trae, requisitos, preguntas y condiciones claras. Las ventas son finales, salvo lo que la ley exija.
+- Página de venta con lo que trae, requisitos, preguntas y condiciones claras. Las ventas son finales, salvo lo que la ley exija. **Lista y apagada (0.18.1):** en español y en inglés, con las cantidades contadas del juego y el precio que diga la cuenta. Se enciende con `VENTA_EN_VIVO` en `vite.config.ts`.
 - Reel vertical, imágenes y texto de lanzamiento.
 
 **Está lista cuando** no queda ningún error que pierda una partida o impida avanzar.
