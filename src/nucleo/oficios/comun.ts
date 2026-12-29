@@ -21,10 +21,12 @@ export const nivelDe = (estrellas: number) => NIVELES.filter((n) => estrellas >=
 export const estrellasDe = (p: number) => (p >= 0.9 ? 3 : p >= 0.62 ? 2 : p >= 0.3 ? 1 : 0);
 /** El primer turno del día en cada trabajo trae propina: conviene variar. */
 export const PROPINA = 25;
-/** De 0 a 75 en el nivel 1 y hasta 105 en el 5: lo mismo que dan los encargos, sin dejarlos atrás. */
-export const pagaDe = (p: number, nivel: number, estreno: boolean) => { const q = Math.max(0, Math.min(1, p)); return Math.round(((q * 65 + (q >= 0.3 ? 10 : 0)) * (1 + (nivel - 1) * 0.1)) / 5) * 5 + (estreno && q >= 0.3 ? PROPINA : 0); };
+/** Cuánto sube la paga con cada nivel: en el 5 se gana el doble que en el 1. Sale de `herramientas/horas.ts`. */
+export const SUBE = 0.25;
+/** De 0 a 75 en el nivel 1 y hasta 150 en el 5. Al principio paga lo mismo que un encargo; después, cuando ya casi no quedan, alcanza para las casas grandes. */
+export const pagaDe = (p: number, nivel: number, estreno: boolean) => { const q = Math.max(0, Math.min(1, p)); return Math.round(((q * 65 + (q >= 0.3 ? 10 : 0)) * (1 + (nivel - 1) * SUBE)) / 5) * 5 + (estreno && q >= 0.3 ? PROPINA : 0); };
 /** Si se sale a la mitad se paga lo hecho, hacia abajo y sin el premio por terminar: entrar y salir nunca rinde más que quedarse. */
-export const pagaAlSalir = (p: number, nivel: number, estreno: boolean) => { const q = Math.max(0, Math.min(1, p)); return q >= 0.9 ? pagaDe(q, nivel, estreno) : Math.floor((q * 65 * (1 + (nivel - 1) * 0.1)) / 5) * 5 + (estreno && q >= 0.3 ? PROPINA : 0); };
+export const pagaAlSalir = (p: number, nivel: number, estreno: boolean) => { const q = Math.max(0, Math.min(1, p)); return q >= 0.9 ? pagaDe(q, nivel, estreno) : Math.floor((q * 65 * (1 + (nivel - 1) * SUBE)) / 5) * 5 + (estreno && q >= 0.3 ? PROPINA : 0); };
 /** Azar que se puede repetir en las pruebas. */
 export const azarDe = (s: number) => { s = (Math.abs(Math.floor(s)) % 2147483646) + 1; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; };
 export const uno = <T>(l: readonly T[], r: () => number): T => l[Math.min(l.length - 1, Math.floor(r() * l.length))];

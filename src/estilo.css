@@ -26,6 +26,7 @@ button:disabled { cursor: default; opacity: 0.45; }
 .boton.mar { --f: #35cfc4; --s: var(--mar2); }
 .boton.peligro { --f: #ff9a8a; --s: var(--coral2); }
 .boton.chico { min-height: 40px; font-size: 20px; padding: 5px 11px 8px; }
+@media (max-width: 340px) { .boton.chico { padding-inline: 8px; gap: 6px; font-size: 19px; } }
 .boton.icono { width: 48px; height: 48px; padding: 0 0 3px; flex: none; }
 .boton.puesto { --f: var(--mar); --s: var(--mar2); color: #fff; }
 .fila { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

@@ -7,9 +7,13 @@ export async function leerQuien(r: unknown): Promise<Quien | null | undefined> {
 	if (!r || typeof r !== 'object' || !('cuenta' in r)) return undefined; const c = (r as { cuenta: { correo?: unknown; nombre?: unknown; juegos?: unknown } | null }).cuenta; if (!c) return null; if (typeof c !== 'object') return undefined;
 	return { de: await huella(`villamona:${typeof c.correo === 'string' ? c.correo.toLowerCase() : ''}`), nombre: typeof c.nombre === 'string' ? c.nombre.slice(0, 40) : '', juegos: Array.isArray(c.juegos) ? c.juegos.filter((j): j is string => typeof j === 'string') : [] };
 }
-let una: Promise<Quien | null | undefined> | undefined;
+/** Si Villamona se puede comprar hoy, y por cuánto. Lo decide el catálogo de la cuenta: aquí no hay precio ni interruptor. */
+export function leerVenta(r: unknown): string | null { const v = (r as { ventas?: Record<string, { precio?: unknown; pronto?: unknown } | undefined> } | null | undefined)?.ventas?.villamona; return v && v.pronto === false && typeof v.precio === 'string' && v.precio ? v.precio.slice(0, 20) : null; }
+let una: Promise<unknown> | undefined;
 /** Se pregunta una sola vez por visita, y nadie espera la respuesta para jugar. */
-export const quienSoy = () => (una ??= (async () => { if (!import.meta.env?.VITE_SALAS && !import.meta.env?.VITE_DEMO) return undefined; try { const r = await fetch('/cuenta/api/yo', { signal: AbortSignal.timeout(8000) }); return r.ok ? await leerQuien(await r.json()) : undefined; } catch { return undefined; } })());
+const cuenta = () => (una ??= (async () => { if (!import.meta.env?.VITE_SALAS && !import.meta.env?.VITE_DEMO) return undefined; try { const r = await fetch('/cuenta/api/yo', { signal: AbortSignal.timeout(8000) }); return r.ok ? await r.json() : undefined; } catch { return undefined; } })());
+export const quienSoy = async () => leerQuien(await cuenta());
+export const precioHoy = async () => leerVenta(await cuenta());
 /** Donde vive la partida de la cuenta. Cada vez que se guarda sube su versión: así se nota si otro aparato guardó en el medio. */
 export interface Nube { lee(): Promise<{ datos: unknown; version: number } | null>; /** La versión nueva, 0 si otro aparato guardó antes, o `null` si no se pudo. */ guarda(datos: unknown, version: number): Promise<number | null> }
 export const nube: Nube = {

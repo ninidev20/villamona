@@ -15,7 +15,7 @@ const NV = [1, 2, 3, 4, 5];
 describe('paga', () => {
 	test('un trabajo bien hecho paga como un encargo, y uno malo no castiga', () => {
 		const m = ENCARGOS.map((e) => e.paga).sort((a, b) => a - b), medio = m[Math.floor(m.length / 2)];
-		expect(pagaDe(0, 1, true)).toBe(0); expect(pagaDe(1, 1, false)).toBeLessThanOrEqual(medio * 1.15); expect(pagaDe(0.7, 1, false)).toBeGreaterThanOrEqual(m[0]); expect(pagaDe(1, 5, false)).toBeLessThanOrEqual(m.at(-1)!);
+		expect(pagaDe(0, 1, true)).toBe(0); expect(pagaDe(1, 1, false)).toBeLessThanOrEqual(medio * 1.15); expect(pagaDe(0.7, 1, false)).toBeGreaterThanOrEqual(m[0]); expect(pagaDe(1, 5, false)).toBeLessThanOrEqual(m.at(-1)! * 1.2);
 		for (const n of NV) for (let p = 0; p < 1; p += 0.05) expect(pagaDe(p + 0.05, n, false)).toBeGreaterThanOrEqual(pagaDe(p, n, false)); expect(pagaDe(0.9, 2, true) - pagaDe(0.9, 2, false)).toBe(PROPINA);
 	});
 	test('estrellas y niveles', () => { expect([0, 0.3, 0.62, 0.9].map(estrellasDe)).toEqual([0, 1, 2, 3]); expect(NIVELES.map(nivelDe)).toEqual(NV); expect(nivelDe(999)).toBe(5); });
