@@ -12,7 +12,7 @@
 	$effect(() => { if (j.deClase) { clase = j.deClase; cual = ''; ver = ''; j.deClase = ''; } });
 	const col = $derived(COLECCIONES.find((q) => q.id === cual)), lista = $derived(cual ? piezasDe(cual) : VENTA.filter((m) => m.clase === clase && !m.col)), m = $derived(ver ? MUEBLE.get(ver) : undefined), tengo = $derived(m ? [...j.p.casa.objetos, ...j.p.casa.almacen].filter((o) => o.id === m.id).length : 0);
 	let hojas: HTMLElement | undefined = $state();
-	$effect(() => { void clase; hojas?.querySelector<HTMLElement>('.puesto')?.scrollIntoView({ block: 'nearest', inline: 'center' }); });
+	$effect(() => { const k = CLASES.findIndex((c) => c.id === clase), q = hojas?.children[k]; if (!hojas || !q) return; const a = hojas.getBoundingClientRect(), b = q.getBoundingClientRect(); hojas.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2; });
 	const foto = (id: string) => { const q = MUEBLE.get(id)!; return j.retratos.mueble({ id, a: q.a, b: q.b, d: q.disenoA ?? 'liso' }); };
 </script>
 <section class="panel cuadro" aria-label="Mueblería">
