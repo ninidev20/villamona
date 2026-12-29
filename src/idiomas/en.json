@@ -3217,5 +3217,6 @@
 	"Granja": "Farm",
 	"por unidad": "each",
 	"Cada cama da {}, que valen {}. Tarda {} min, o {} si la riegas.": "Each bed gives {0}, worth {1}. It takes {2} min, or {3} if you water it.",
-	"Mi granja": "My farm"
+	"Mi granja": "My farm",
+	"Se me fue la idea. Dame un momentito y me preguntas otra vez.": "I lost my train of thought. Give me a moment and ask me again."
 }

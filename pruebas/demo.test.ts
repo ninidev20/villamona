@@ -4,6 +4,7 @@ import { leerQuien, leerVenta } from '../src/juego/cuenta';
 import { BARRIOS } from '../src/juego/barrios';
 import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../src/nucleo/demo';
 import { HISTORIAS } from '../src/nucleo/historias';
+import '../src/nucleo/cuentos';
 import { VENTA } from '../src/nucleo/muebles';
 import { PEINADOS, PRENDA, PRENDAS } from '../src/nucleo/ropa';
 import { ENCARGOS, VECINO, type Pide } from '../src/nucleo/vecinos';

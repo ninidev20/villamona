@@ -10,6 +10,7 @@ import { COLECCIONES4 } from './colecciones4';
 import { TANDA5 } from './tanda5';
 import { LEJOS } from './muebles';
 import './prendasMas';
+import '../nucleo/cuentos';
 import { RECUERDOS } from './recuerdos';
 Object.assign(LEJOS, COLECCIONES, COLECCIONES2, COLECCIONES3, COLECCIONES4, TANDA5, RECUERDOS);
 export { Orilla } from '../juego/orilla';
