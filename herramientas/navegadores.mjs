@@ -84,8 +84,11 @@ try {
 	{
 		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola'), si = await p.getByText('Demo gratis').isVisible(); if (!si && enCasa) mal.push('la demo no se anuncia');
 		await p.getByRole('link', { name: 'Iniciar sesión' }).waitFor({ timeout: 10000 }).catch(() => mal.push('no sale «Iniciar sesión»'));
+		// Del juego se llega a los demás de NiniDev20: desde la portada y desde Ajustes, y con la sala abierta pregunta antes.
+		const van = async (nombre) => (await p.getByRole('link', { name: nombre }).getAttribute('href', { timeout: 10000 }).catch(() => null)) === '/recreo/' || mal.push(`«${nombre}» no lleva a los demás juegos`); await van('Más juegos');
 		if (si) {
 			await boton(p, 'Qué trae el completo').click(); await p.waitForTimeout(1500); await cabe(p, 'demo'); await foto(p, 'demo'); await boton(p, 'Seguir jugando').click(); await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 });
+			await boton(p, 'Ajustes').click(); await van('Salir a NiniDev20'); await cabe(p, 'ajustes con salida'); await foto(p, 'salida'); await boton(p, 'Cerrar').click();
 			await p.locator('button[aria-label="Abrir el mapa"]:visible').first().click(); await p.locator('nav').getByRole('button', { name: /^Centro/ }).click(); await boton(p, 'Ir al centro').click({ timeout: 30000 }); await p.getByText('El centro viene en el juego completo.').waitFor({ timeout: 15000 }); await foto(p, 'demo-centro');
 			cuenta('demo: el centro está cerrado');
 			// Una cuenta invitada juega el completo, con la partida que ya tenía en ese navegador.
@@ -147,6 +150,8 @@ try {
 		const abrir = (p) => p.getByRole('button', { name: /^Abrir (mi casa|el pueblito)$/ }).first();
 		const d = await abre({}, 'Lola'); await d.getByRole('button', { name: 'Con amigos' }).click(); if (await abrir(d).isVisible().catch(() => false) || !(await d.locator('.codigo').isVisible().catch(() => false))) { await abrir(d).waitFor({ timeout: 15000 }); await abrir(d).click(); }
 		const codigo = (await d.locator('.codigo').textContent({ timeout: 20000 })).trim(), v = await abre({}, 'Beto', `${url}#casa-${codigo}`); await v.locator('.jugar').click(); await d.locator('li', { hasText: 'Beto' }).waitFor({ timeout: 45000 }); await v.waitForTimeout(2500); await foto(v, 'visita'); await foto(d, 'casa-abierta'); cuenta('casa: Beto entró con el enlace y Lola lo ve en su lista');
+		// Con la sala abierta, salir a los demás juegos pregunta antes, y quedarse no cierra nada.
+		await boton(d, 'Cerrar').first().click(); await boton(d, 'Ajustes').click(); await boton(d, 'Salir a NiniDev20').click(); await d.getByText('Se cierra la sala para tus visitas').waitFor({ timeout: 10000 }); await d.getByRole('link', { name: 'Sí, salir' }).waitFor({ timeout: 5000 }); await foto(d, 'salida-sala'); await boton(d, 'Quedarme').click(); await boton(d, 'Cerrar').first().click(); cuenta('salir: con la sala abierta pregunta antes');
 		if (await v.evaluate(() => 'villa' in window)) {
 			await v.waitForFunction(() => villa.lugar === 'pueblito' && villa.pueblo.otros.size === 1, null, { timeout: 30000 }); await v.waitForTimeout(1500); await foto(v, 'pueblito'); await v.evaluate(() => villa.tocarPuerta([...villa.pueblo.otros.keys()][0])); await v.waitForFunction(() => villa.lugar === 'casa' && villa.anfitrion, null, { timeout: 20000 }); await foto(v, 'pueblito-casa');
 			await d.evaluate(() => villa.cerrarPuerta(true)); await v.waitForFunction(() => villa.lugar === 'pueblito' && !villa.ajena, null, { timeout: 20000 }); cuenta('pueblito: Beto entró a casa de Lola, y al cerrar ella la puerta salió');
