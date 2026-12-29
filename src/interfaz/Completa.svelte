@@ -15,7 +15,7 @@
 	onMount(async () => { precio = await precioHoy(); });
 	const TRAE = [
 		['mapa', 'El centro, el cerro y la playa', 'Tres barrios más, con café, mirador, faro y mar para nadar'], ['casa', `${TIPOS.length} casas para mudarte`, 'Con patio, de altos, apartamento, cabaña y un bote'],
-		['huella', 'Seis mascotas', 'Se adoptan, se visten y te siguen'], ['rueda', 'Cinco vehículos', 'Patines, bici, moto, carrito y lancha'],
+		['sol', 'La granja entera', 'Dieciséis siembras, cinco animales, miel y cuatro veces más tierra'], ['huella', 'Seis mascotas', 'Se adoptan, se visten y te siguen'], ['rueda', 'Cinco vehículos', 'Patines, bici, moto, carrito y lancha'],
 		['percha', `${PRENDAS.length} prendas y ${PEINADOS.length} peinados`, 'Y tintes de dos colores y maquillaje'], ['estrella', `${VENTA.length} muebles`, `Con ${COLECCIONES.length} colecciones y tus fotos en la pared`],
 		['nota', `${VECINOS.length} vecinos y ${OFICIOS.length} trabajos`, 'Cada vecino con su historia de cinco capítulos']
 	] as const;

@@ -6,6 +6,7 @@
 	import { cuantaGente } from '../juego/latido';
 	import { FRASES } from '../nucleo/linea';
 	import { horaEscrita } from '../juego/aire';
+	import { PLANTA } from '../nucleo/granja';
 	import { VECINO } from '../nucleo/vecinos';
 	import { OFICIO } from '../nucleo/oficios/comun';
 	import { VIVIENDAS } from '../nucleo/casa';
@@ -24,7 +25,7 @@
 	import { ES_DEMO } from '../juego/completa';
 	import Vestir from './Vestir.svelte';
 	import type { Ventana } from './paneles';
-	const j = new Juego(), ES_VENTANA = new Set<string>(['ajustes', 'amigos', 'casas', 'decorar', 'diario', 'edificio', 'foto', 'garaje', 'mapa', 'mascotas', 'muebleria', 'pasarela', 'dupla', 'regalo', 'regalos'] satisfies Ventana[]);
+	const j = new Juego(), ES_VENTANA = new Set<string>(['ajustes', 'amigos', 'casas', 'decorar', 'diario', 'edificio', 'foto', 'garaje', 'granja', 'mapa', 'mascotas', 'muebleria', 'pasarela', 'dupla', 'regalo', 'regalos'] satisfies Ventana[]);
 	// Para probar desde la consola en la propia máquina.
 	if (/^(localhost|127\.)/.test(location.hostname)) { (window as unknown as { villa: Juego }).villa = j; Object.assign(j, { PRENDA, MUEBLE }); }
 	let c: HTMLCanvasElement, falla = $state(''), listo = $state(false), aviso = $state(''), gente = $state('');
@@ -56,7 +57,7 @@
 			{#if j.flecha}<button class="flecha" aria-label="Seguir la flecha" onclick={() => j.sigueFlecha()} style:transform="translate({j.flecha.x}px, {j.flecha.y}px) rotate({j.flecha.giro}deg)"><i></i></button>{/if}
 			<div class="acciones">
 				<div class="cerca">{#if j.cerca}<button class="boton va usar" onclick={() => j.usar()}>{#if !j.tactil}<kbd>{j.letraDe('KeyE')}</kbd>{/if}{j.cerca.texto}</button>{/if}{#if j.regaloHoy}<button class="boton icono va camb" aria-label="Tu regalo de hoy" onclick={() => j.verRegalos()}><Icono n="regalo" t={26} a="#ff5f86" /></button>{/if}<button class="boton icono diab" aria-label="Abrir el diario" onclick={() => (j.panel = 'diario')}><Icono n="nota" t={26} /></button><button class="boton icono camb" aria-label="Abrir el mapa" onclick={() => j.abrirMapa()}><Icono n="mapa" t={26} a="#7fcf6a" /></button><button class="boton icono camb" aria-label="Tomar una foto" onclick={() => j.abrirFoto()}><Icono n="camara" t={26} a="#57a8f0" /></button></div>
-				<div class="fila fin">{#if j.p.mascotas.length && !j.navega}<button class="boton icono" class:puesto={j.p.conmigo >= 0} aria-label="Mis mascotas" title="Mascotas ({j.letraDe('KeyG')})" onclick={() => j.abrirMascotas()}><Icono n="huella" t={26} a="#ff86ad" /></button>{/if}{#if j.calle && !j.navega && Object.keys(j.p.garaje).some((v) => v !== 'lancha')}<button class="boton icono" class:puesto={!!j.p.monta} aria-label={j.p.monta ? 'Bajarme o cambiar de ruedas' : 'Subirme a mis ruedas'} title="Ruedas ({j.letraDe('KeyR')})" onclick={() => j.rueda()}><Icono n="rueda" t={26} a="#35cfc4" /></button>{/if}{#if !j.navega}<button class="boton" class:pulsa={j.pulsa === 'vestir'} onclick={() => j.vestir()}><Icono n="percha" t={26} />Vestirme</button>{/if}{#if j.lugar === 'casa' && (!j.ajena || j.decoran)}<button class="boton mar" class:pulsa={j.pulsa === 'decorar'} onclick={() => j.decorar()}><Icono n="casa" t={26} a="#ff6b57" />Decorar</button>{/if}</div>
+				<div class="fila fin">{#if j.p.mascotas.length && !j.navega}<button class="boton icono" class:puesto={j.p.conmigo >= 0} aria-label="Mis mascotas" title="Mascotas ({j.letraDe('KeyG')})" onclick={() => j.abrirMascotas()}><Icono n="huella" t={26} a="#ff86ad" /></button>{/if}{#if j.calle && !j.navega && Object.keys(j.p.garaje).some((v) => v !== 'lancha')}<button class="boton icono" class:puesto={!!j.p.monta} aria-label={j.p.monta ? 'Bajarme o cambiar de ruedas' : 'Subirme a mis ruedas'} title="Ruedas ({j.letraDe('KeyR')})" onclick={() => j.rueda()}><Icono n="rueda" t={26} a="#35cfc4" /></button>{/if}{#if j.lugar === 'granja' && j.finca}<button class="boton mar" onclick={() => j.verGranja()}><Icono n="sol" t={26} a="#ffbf3c" />{PLANTA.get(j.finca.semilla)!.nombre}</button>{/if}{#if !j.navega}<button class="boton" class:pulsa={j.pulsa === 'vestir'} onclick={() => j.vestir()}><Icono n="percha" t={26} />Vestirme</button>{/if}{#if j.lugar === 'casa' && (!j.ajena || j.decoran)}<button class="boton mar" class:pulsa={j.pulsa === 'decorar'} onclick={() => j.decorar()}><Icono n="casa" t={26} a="#ff6b57" />Decorar</button>{/if}</div>
 			</div>
 			{#if j.tactil}<div class="palanca" class:viva={!!j.palanca} style:left={j.palanca ? `${j.palanca.x}px` : ''} style:top={j.palanca ? `${j.palanca.y}px` : ''}><i style:transform="translate({j.palanca?.dx ?? 0}px, {j.palanca?.dy ?? 0}px)"></i></div>{/if}
 		{/if}

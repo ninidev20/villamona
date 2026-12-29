@@ -14,6 +14,6 @@ export const CANCIONES: Record<Pieza, Cancion> = {
 };
 /** Qué suena: la fiesta manda, también adentro. Si no hay, la de la casa cuando estás bajo techo, y afuera la noche o el barrio. */
 export function piezaDe(lugar: string, hora: number, fiesta: boolean, trabaja: boolean): Pieza {
-	if (trabaja) return 'centro'; if (fiesta) return 'fiesta'; const fuera = lugar === 'calle' || lugar === 'centro' || lugar === 'cerro' || lugar === 'playa' || lugar === 'pueblito'; if (!fuera) return 'casa';
-	return hora < 6 || hora > 19 ? 'noche' : lugar === 'pueblito' ? 'calle' : (lugar as Pieza);
+	if (trabaja) return 'centro'; if (fiesta) return 'fiesta'; const fuera = lugar === 'calle' || lugar === 'centro' || lugar === 'cerro' || lugar === 'playa' || lugar === 'granja' || lugar === 'pueblito'; if (!fuera) return 'casa';
+	return hora < 6 || hora > 19 ? 'noche' : lugar === 'pueblito' ? 'calle' : lugar === 'granja' ? 'cerro' : (lugar as Pieza);
 }

@@ -50,6 +50,8 @@ export class Retratos {
 			return this.foto([{ malla: m, huesos: uno(), tintas: tintasMueble(o) }], [(a + x) / 2, (b + y) / 2, (c + z) / 2], r / Math.sin(0.25) * 0.93, MUEBLE.get(o.id)?.va === 'pared' ? 0.35 : 0.55, plano ? 0.95 : 0.42);
 		});
 	}
+	/** Cualquier cosa hecha de una o más piezas. */
+	cosa(k: string, figuras: () => Figura[]): Promise<string> { return this.pedir(k, () => { const l = figuras(), c = [9, 9, 9, -9, -9, -9]; for (const f of l) for (let e = 0; e < 3; e++) { c[e] = Math.min(c[e], f.malla.caja[e] + f.huesos[12 + e]); c[3 + e] = Math.max(c[3 + e], f.malla.caja[3 + e] + f.huesos[12 + e]); } const r = Math.hypot(c[3] - c[0], c[4] - c[1], c[5] - c[2]) / 2; return this.foto(l, [(c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2], (r / Math.sin(0.25)) * 0.9, 0.6, 0.36); }); }
 	/** Una vivienda por fuera, con sus colores. */
 	casa(t: Vivienda, f: Casa['fachada']): Promise<string> {
 		const q = this.falta(''); if (q) return q.then((si) => (si ? this.casa(t, f) : ''));
