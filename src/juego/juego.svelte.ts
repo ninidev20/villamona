@@ -34,6 +34,8 @@ import { avance, ENCARGO, MATAS, siguiente, VECINO, VECINOS, type Encargo } from
 import { LLAVE } from '../nombre';
 import { ANCHO, aparta, type Bulto } from './apartar';
 import { deEntrada, revisarCuenta } from './completa';
+import { nube, quienSoy } from './cuenta';
+import { Guardado, type EstadoNube } from './guardado';
 import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../nucleo/demo';
 import { Actor, Vestidor } from './actor';
 import { aireDe, nublar } from './aire';
@@ -65,13 +67,20 @@ const LUGAR_DE: Partial<Record<Oficio, Fuera>> = { raspados: 'calle', pesca: 'ca
 export interface Charla { quien: string; nombre: string; texto: string; botones: { t: string; hace: () => void; principal?: boolean }[]; /** Si es un capítulo de su historia. */ cap?: { n: number; titulo: string } }
 interface Chispa { x: number; y: number; z: number; vx: number; vy: number; vz: number; losa: number; c: [number, number, number]; vida: number; v0: number; tam: number }
 interface Visita { actor: Actor; /** Dónde está. `casa` es la casa donde estoy yo; las demás llevan de quién son. */ lugar: string; /** De quién es la casa donde está, si está en una del pueblito. */ en: string; x: number; y: number; z: number; giro: number; marcha: number; gesto: Gesto; nombre: string; aspecto: string; dice: string; hasta: number; pa?: unknown }
-const leer = (): Partida => { let q: unknown = null; try { q = JSON.parse(localStorage.getItem(LLAVE) ?? 'null'); } catch { /* sin guardado */ } return leerPartida(q, codigoNuevo(12)); };
+/** El guardado del navegador, si deja usarlo. */
+const cajon = () => { try { return localStorage; } catch { return null; } };
+/** Lo que se cuenta de una partida para saber cuál es cuál. */
+export interface Resumen { nombre: string; dinero: number; dias: number; muebles: number; ropa: number; mascotas: number; aspecto: Aspecto; fecha: number }
 
 /** Segundos de verdad, para la red: el reloj del juego se frena si el aparato va lento. */
 const reloj = () => performance.now() / 1000;
 const aqui3 = (l: string) => l === 'cerro';
 export class Juego {
-	p: Partida = $state(leer());
+	private guardado: Guardado = new Guardado({
+		saca: () => $state.snapshot(this.p), pone: (q) => this.ponerPartida(q), estado: (e) => { this.enNube = e; }, pregunta: (a, b) => { this.dos = { aqui: this.resumen(a), alla: b ? this.resumen(b) : null }; },
+		falla: () => { this.sinGuardar = true; this.decir('Este navegador no deja guardar tu partida'); }
+	}, cajon(), nube);
+	p: Partida = $state(leerPartida(this.guardado.leer(), codigoNuevo(12)));
 	pantalla: 'titulo' | 'crear' | 'jugando' = $state('titulo');
 	panel: Panel = $state('');
 	lugar: Lugar = $state('calle');
@@ -242,9 +251,11 @@ export class Juego {
 		setTimeout(() => { if (this.vivo) void this.traerOficios(); }, 1500);
 		addEventListener('resize', () => { this.porMedir = true; });
 		// Un enlace de invitación pegado con el juego ya abierto.
-		void this.verCuenta(); addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
-		document.addEventListener('visibilitychange', () => { this.sonido.callar(document.hidden); clearTimeout(this.ausente); if (document.hidden) { this.guardar(); if (this.sala?.plaza) this.ausente = setTimeout(() => { if (this.sala?.plaza) { this.salirDeSala(); this.decir('Saliste de la plaza por estar un rato sin jugar'); } }, 90000); } });
+		void this.verCuenta(); void quienSoy().then((q) => { this.cuentaDe = q?.nombre ?? ''; return this.guardado.conectar(q); }); addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
+		document.addEventListener('visibilitychange', () => { this.sonido.callar(document.hidden); clearTimeout(this.ausente); if (document.hidden) { this.guardar(); this.guardado.ya(); if (this.sala?.plaza) this.ausente = setTimeout(() => { if (this.sala?.plaza) { this.salirDeSala(); this.decir('Saliste de la plaza por estar un rato sin jugar'); } }, 90000); } });
 		addEventListener('pagehide', () => this.guardar());
+		window.addEventListener('storage', (e) => { if (e.key === LLAVE && e.newValue) { this.hayOtra = true; this.toco = false; this.guardado.otra(); } });
+		for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, () => { if (this.guardado.vieja && this.guardado.alDia()) this.decir('Seguimos donde quedaste en la otra pestaña'); this.toco = true; }, { capture: true, passive: true });
 		const m = location.hash.match(/^#casa-([a-z0-9]{8})$/); if (m) this.invitacion = m[1];
 	}
 	/** Código que venía en el enlace. */
@@ -254,10 +265,22 @@ export class Juego {
 
 	// ── Guardar ──
 	guardarPronto() { this.guardarEn = this.t + 0.8; }
-	guardar() { this.guardarEn = 0; try { localStorage.setItem(LLAVE, JSON.stringify($state.snapshot(this.p))); } catch { /* sin espacio o sin permiso */ } }
+	/** Con el juego abierto en dos pestañas, solo guarda la que se está usando. */
+	private hayOtra = false; private toco = true;
+	/** Cómo va la partida en la cuenta de ninidev20.dev, y de quién es la cuenta. */
+	enNube = $state<EstadoNube>(''); cuentaDe = $state(''); sinGuardar = $state(false);
+	/** Dos partidas distintas, la de aquí y la de la cuenta: se escoge una. Sin `alla`, la de aquí es de otra cuenta. */
+	dos = $state<{ aqui: Resumen; alla: Resumen | null } | null>(null);
+	guardar() { this.guardarEn = 0; if (this.hayOtra && !this.toco) return; this.toco = false; this.guardado.guardar(); }
+	get hayApartada() { return !!this.guardado.apartada; }
+	volverALaApartada() { this.guardado.volver(); this.panel = ''; this.decir('Volviste a la partida de antes'); }
+	escogerPartida(cual: 'aqui' | 'alla' | 'nueva') { this.dos = null; void this.guardado.escoger(cual); }
+	private resumen(q: unknown): Resumen { const p = leerPartida(q, 'resumen'), casas = [p.casa, ...p.otras]; return { nombre: p.nombre, dinero: p.dinero, dias: p.dia + 1, muebles: casas.reduce((n, c) => n + c.objetos.length + c.almacen.length, 0), ropa: p.ropa.length, mascotas: p.mascotas.length, aspecto: p.aspecto, fecha: Number((q as { fecha?: unknown })?.fecha) || 0 }; }
+	/** Cambia la partida entera por otra, o por una nueva. */
+	private ponerPartida(q: unknown) { const a = this.p.ajustes, jugando = this.pantalla === 'jugando'; this.salirDeSala(); this.p = q ? leerPartida(q, codigoNuevo(12)) : nuevaPartida(codigoNuevo(12)); if (!q) this.p.ajustes = a; this.vestirme(); this.yo.nombre = this.p.nombre; this.objetos.clear(); this.pila = []; this.deshacerN = 0; this.version++; if (!jugando) return; this.panel = ''; if (!this.p.nombre) this.pantalla = 'crear'; else this.ir('casa', true); }
 	copiarPartida() { return empacar($state.snapshot(this.p) as Partida); }
-	pegarPartida(t: string) { const q = desempacar(t, codigoNuevo(12)); if (!q) return false; this.salirDeSala(); this.p = q; this.vestirme(); this.yo.nombre = q.nombre; this.objetos.clear(); this.pila = []; this.deshacerN = 0; this.guardar(); return true; }
-	empezarDeNuevo() { const a = this.p.ajustes; this.salirDeSala(); this.p = nuevaPartida(codigoNuevo(12)); this.p.ajustes = a; this.panel = ''; this.objetos.clear(); this.pila = []; this.deshacerN = 0; this.guardar(); this.vestirme(); this.pantalla = 'crear'; this.ir('calle', true); this.yo.x = 0; this.yo.z = 2.5; }
+	pegarPartida(t: string) { const q = desempacar(t, codigoNuevo(12)); if (!q) return false; this.guardado.apartar(); this.ponerPartida(q); this.toco = true; this.guardar(); return true; }
+	empezarDeNuevo() { const a = this.p.ajustes; this.guardado.apartar(); this.toco = true; this.salirDeSala(); this.p = nuevaPartida(codigoNuevo(12)); this.p.ajustes = a; this.panel = ''; this.objetos.clear(); this.pila = []; this.deshacerN = 0; this.guardar(); this.vestirme(); this.pantalla = 'crear'; this.ir('calle', true); this.yo.x = 0; this.yo.z = 2.5; }
 
 	// ── Empezar ──
 	jugar(con: '' | 'amigos' | 'plaza' = '') {

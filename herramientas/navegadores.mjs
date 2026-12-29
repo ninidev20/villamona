@@ -5,10 +5,10 @@ import { mkdirSync } from 'node:fs';
 const [, , cual = 'chromium', url = 'http://localhost:4173/', sal = 'fotos', sola = ''] = process.argv, pw = createRequire(process.env.PLAYWRIGHT_EN ?? import.meta.url)('playwright'); mkdirSync(sal, { recursive: true });
 const b = await pw[cual].launch(cual === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : cual === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } : {});
 const enCasa = /localhost|127\./.test(url), completa = enCasa ? `${url}?completa` : url, mal = [], cuenta = (t) => console.log(`::notice title=${cual}::${t}`); let ultima;
-const abre = async (o = {}, nombre = '', donde = url, juegos = null) => {
+const abre = async (o = {}, nombre = '', donde = url, juegos = null, nube = { datos: null, version: 0 }) => {
 	const c = await b.newContext({ viewport: { width: 900, height: 560 }, locale: 'es-PA', ...o }), p = (ultima = await c.newPage());
 	// En la propia máquina no hay cuentas: contesta una de mentira, con los juegos que se le pongan.
-	if (enCasa) await c.route('**/cuenta/api/yo', (r) => r.fulfill({ json: { cuenta: juegos && { juegos } } }));
+	if (enCasa) { await c.route('**/cuenta/api/yo', (r) => r.fulfill({ json: { cuenta: juegos && { juegos, correo: 'lola@ejemplo.com', nombre: 'Lola' } } })); await c.route('**/cuenta/api/partida*', (r) => { const q = r.request(); if (q.method() === 'GET') return r.fulfill({ json: nube }); const d = q.postDataJSON(); if (d.version !== nube.version) return r.fulfill({ status: 409, json: { error: 'x' } }); nube.datos = d.datos; nube.version++; return r.fulfill({ json: { version: nube.version } }); }); }
 	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
 	if (nombre) await p.addInitScript((n) => { if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: n, guia: 4 })); }, nombre);
 	const t = Date.now(); await p.goto(donde); await p.locator('.jugar').waitFor({ timeout: 45000 }); return Object.assign(p, { tardo: Date.now() - t });
@@ -56,6 +56,10 @@ try {
 			if (enCasa) {
 				const q = await abre({}, 'Lola', url, ['villamona']); await q.getByText('Juego completo', { exact: true }).waitFor({ timeout: 15000 }); await q.locator('.jugar').click(); await boton(q, 'Decorar').waitFor({ timeout: 20000 }); const v = await q.evaluate(() => [villa.completa, villa.abre('centro'), villa.p.nombre].join()); if (v !== 'true,true,Lola') mal.push(`cuenta invitada: ${v}`); await q.context().close();
 				const z = await abre({}, 'Lola', url, ['zadkira']); await z.waitForTimeout(1500); if (!(await z.getByText('Demo gratis').isVisible())) mal.push('una cuenta sin el juego lo abrió'); await z.context().close(); cuenta('demo: la cuenta invitada abre el completo con su partida, y otra cuenta no');
+				// La partida de la cuenta: sube desde un aparato, abre en otro vacío, y donde ya había otra distinta se escoge.
+				const n = { datos: null, version: 0 }, k = ['villamona'], a1 = await abre({}, 'Lola', url, k, n); for (let i = 0; !n.version && i < 40; i++) await a1.waitForTimeout(250); if (n.datos?.nombre !== 'Lola') mal.push('la partida no subió a la cuenta'); await a1.context().close();
+				const a2 = await abre({}, '', url, k, n); await a2.getByText('Hola, Lola').waitFor({ timeout: 15000 }); await a2.context().close(); const a3 = await abre({ viewport: { width: 320, height: 568 }, hasTouch: true }, 'Rosa', url, k, n); await a3.getByText('Hay dos partidas').waitFor({ timeout: 15000 }); await cabe(a3, 'dos partidas'); await a3.waitForTimeout(900); await foto(a3, 'dos-partidas');
+				await a3.getByRole('button', { name: 'Seguir con esta' }).last().click(); await a3.getByText('Hola, Lola').waitFor({ timeout: 15000 }); if (await a3.getByText('Hay dos partidas').isVisible()) mal.push('no se cerró la pregunta'); await a3.context().close(); cuenta('cuenta: la partida sube, abre en otro aparato, y si hay dos se escoge');
 			}
 		} else cuenta('demo: aquí todavía se juega completo'); await p.context().close();
 	}
