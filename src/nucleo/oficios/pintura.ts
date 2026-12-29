@@ -20,6 +20,8 @@ export const CUADROS: Cuadro[] = [
 	{ id: 'taza', nombre: 'Café de las cuatro', zonas: [['la pared', todo], ['la mesa', rc(0, 14, 24, 6)], ['el asa', (x, y) => el(17.5, 9.5, 4, 3.8)(x, y) && !el(17.5, 9.5, 2, 1.8)(x, y)], ['la taza', po([4, 6], [18, 6], [16, 16], [6, 16])], ['el corazón', o(el(9.6, 9.6, 1.9), el(12.4, 9.6, 1.9), po([7.8, 10.2], [14.2, 10.2], [11, 14.4]))], ['el café', el(11, 6, 7, 1.7)], ['el plato', el(11, 17, 9, 1.7)]] },
 	{ id: 'volcan', nombre: 'Volcán de visita', zonas: [['el cielo', todo], ['la luna', el(19.5, 4, 2.8)], ['el monte de atrás', po([-2, 16], [6, 8], [13, 16])], ['el volcán', po([4, 17], [11, 5], [15, 5], [22, 17])], ['la lava', o(po([10.4, 6], [15.6, 6], [14, 12], [13, 9], [12, 13.5], [11.5, 9]), rc(11, 4, 4, 3))], ['el humo', o(el(12, 1.8, 2.4, 1.6), el(9, 0.8, 2.4, 1.5))], ['el lago', rc(0, 16, 24, 4)]] }
 ];
+/** Dos letras por color, en el mismo orden. */
+export const SIGLAS = ['Rj', 'An', 'Am', 'Vd', 'Ce', 'Az', 'Mo', 'Rs', 'Ca', 'Bl'];
 export const COLORES: [string, number][] = [['rojo', 0xe0393f], ['anaranjado', 0xff8f2e], ['amarillo', 0xffd63f], ['verde', 0x4fb04e], ['celeste', 0x86dcf5], ['azul', 0x2f62d0], ['morado', 0x8b52d1], ['rosado', 0xffa0c6], ['café', 0x86532f], ['blanco', 0xfff8ea]];
 export const CURVA_P = [{ zonas: 4, ver: 5, extra: 0 }, { zonas: 5, ver: 5, extra: 1 }, { zonas: 6, ver: 5, extra: 1 }, { zonas: 7, ver: 5, extra: 2 }, { zonas: 8, ver: 4.5, extra: 3 }] as const;
 export const LIENZOS = 3, REPASO = 2;

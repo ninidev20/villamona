@@ -68,13 +68,13 @@ export interface Partida {
 	vuelta: number;
 	/** Peces sacados: el más grande de cada clase, en centímetros. */
 	peces: Record<string, number>;
-	ajustes: { sonido: number; musica: number; calidad: 'auto' | 'alta' | 'baja'; decoran: boolean; /** Tamaño de la letra. */ letra: Letra; /** Menos movimiento; nulo es lo que diga el aparato. */ quieto: boolean | null; /** La palanca a la derecha. */ zurdo: boolean; teclas: Cambios };
+	ajustes: { sonido: number; musica: number; calidad: 'auto' | 'alta' | 'baja'; decoran: boolean; /** Tamaño de la letra. */ letra: Letra; /** Menos movimiento; nulo es lo que diga el aparato. */ quieto: boolean | null; /** La palanca a la derecha. */ zurdo: boolean; /** Cada color lleva escrito cuál es. */ nombres: boolean; teclas: Cambios };
 }
 export const TAMANOS = [1, 1.15, 1.3] as const;
 export type Letra = (typeof TAMANOS)[number];
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, orilla: orillaNueva(), amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true, letra: 1, quieto: null, zurdo: false, teclas: {} } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, orilla: orillaNueva(), amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true, letra: 1, quieto: null, zurdo: false, nombres: false, teclas: {} } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
@@ -113,7 +113,7 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.tuvo = Array.isArray(o.tuvo) ? [...new Set(o.tuvo.filter((e) => MUEBLE.get(e)?.col))] : [];
 	p.trofeos = Array.isArray(o.trofeos) ? COLECCIONES.map((c) => c.id).filter((c) => o.trofeos.includes(c)) : [];
 	const a = o.ajustes ?? p.ajustes, u = (v: unknown, si: number) => (typeof v === 'number' && v >= 0 && v <= 1 ? v : si);
-	p.ajustes = { sonido: u(a.sonido, 0.7), musica: u(a.musica, 0.5), calidad: ['auto', 'alta', 'baja'].includes(a.calidad) ? a.calidad : 'auto', decoran: a.decoran !== false, letra: TAMANOS.find((q) => q === a.letra) ?? 1, quieto: typeof a.quieto === 'boolean' ? a.quieto : null, zurdo: a.zurdo === true, teclas: leerTeclas(a.teclas) };
+	p.ajustes = { sonido: u(a.sonido, 0.7), musica: u(a.musica, 0.5), calidad: ['auto', 'alta', 'baja'].includes(a.calidad) ? a.calidad : 'auto', decoran: a.decoran !== false, letra: TAMANOS.find((q) => q === a.letra) ?? 1, quieto: typeof a.quieto === 'boolean' ? a.quieto : null, zurdo: a.zurdo === true, nombres: a.nombres === true, teclas: leerTeclas(a.teclas) };
 	return p;
 }
 export const nombreLimpio = (n: unknown) => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 14) : '');

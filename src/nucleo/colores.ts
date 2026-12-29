@@ -28,4 +28,6 @@ export function familia(c: number): Familia {
 	if (h < 295) return 'morado';
 	return s > 0.72 && M < 0.9 ? 'rojo' : 'rosado';
 }
+/** Cómo se dice y cómo se abrevia, para quien no distingue bien los colores. */
+export const DICHO: Record<Familia, [string, string]> = { rojo: ['rojo', 'Rj'], rosado: ['rosado', 'Rs'], naranja: ['anaranjado', 'An'], amarillo: ['amarillo', 'Am'], verde: ['verde', 'Vd'], azul: ['azul', 'Az'], morado: ['morado', 'Mo'], marron: ['café', 'Ca'], claro: ['claro', 'Cl'], oscuro: ['oscuro', 'Os'] };
 export const hex = (c: number) => '#' + c.toString(16).padStart(6, '0');

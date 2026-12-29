@@ -28,7 +28,7 @@
 	onMount(async () => { gente = await cuantaGente(); });
 	onMount(() => { try { j.montar(c); listo = true; return entradas(c, j); } catch (e) { falla = e instanceof Error ? e.message : String(e); } });
 	$effect(() => { if (!j.ventanas && (ES_VENTANA.has(j.panel) || j.vende || j.dos)) void j.traerVentanas(); });
-	$effect(() => { const r = document.documentElement, a = j.p.ajustes; r.style.setProperty('--z', String(j.ancho < 345 ? Math.min(1.15, a.letra) : a.letra)); r.classList.toggle('quieto', j.quieto); r.classList.toggle('zurdo', a.zurdo && j.tactil); });
+	$effect(() => { const r = document.documentElement, a = j.p.ajustes; r.style.setProperty('--z', String(j.ancho < 345 ? Math.min(1.15, a.letra) : a.letra)); r.classList.toggle('quieto', j.quieto); r.classList.toggle('nombres', a.nombres); r.classList.toggle('zurdo', a.zurdo && j.tactil); });
 	$effect(() => { if (!j.aviso) return; aviso = j.aviso.t; const t = setTimeout(() => (aviso = ''), 3200); return () => clearTimeout(t); });
 	const NOTAS = $derived(['Sigue la flecha hasta el ropero y ponte algo que te guste.', 'Toca Decorar y pon algo de lo que tienes guardado.', 'Sal a la calle por la puerta.', `Habla con ${VECINO.get(j.primero)?.nombre ?? 'un vecino'}: siempre hay algo que hacer.`]);
 	const GESTOS: [Gesto, string][] = [['saluda', 'Saludar'], ['baila', 'Bailar'], ['corazon', 'Corazón'], ['risa', 'Reír'], ['feliz', 'Celebrar']];
