@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { entradas } from '../juego/entrada';
 	import { Juego } from '../juego/juego.svelte';
+	import { miSala, oirAmigos } from '../juego/amigos';
 	import { cuantaGente } from '../juego/latido';
 	import { FRASES } from '../nucleo/linea';
 	import { horaEscrita } from '../juego/aire';
@@ -35,6 +36,9 @@
 	if (/^(localhost|127\.)/.test(location.hostname)) { (window as unknown as { villa: Juego }).villa = j; Object.assign(j, { PRENDA, MUEBLE }); }
 	let c: HTMLCanvasElement, falla = $state(''), listo = $state(false), aviso = $state(''), gente = $state('');
 	onMount(async () => { gente = await cuantaGente(); });
+	onMount(() => void oirAmigos());
+	// Tus amigos de NiniDev20 pueden entrar mientras tu casa esté abierta.
+	$effect(() => { const s = j.sala; miSala(s?.soyDueno && !s.anonima && s.estado === 'lista' ? { codigo: s.codigo, gente: s.gente.length + 1, caben: 8 } : null); });
 	onMount(() => { try { j.montar(c); listo = true; return entradas(c, j); } catch (e) { falla = e instanceof Error ? e.message : String(e); } });
 	$effect(() => { if (!j.aviso) return; aviso = j.aviso.t; const t = setTimeout(() => (aviso = ''), 3200); return () => clearTimeout(t); });
 	const NOTAS = ['Abre el ropero y ponte algo que te guste.', 'Toca Decorar y pon algo de lo que tienes guardado.', 'Sal a la calle por la puerta.', 'Habla con Abril en la plaza: siempre necesita algo.'];
@@ -45,7 +49,7 @@
 {#if falla}<div class="falla"><div class="cuadro"><h2>No se pudo abrir</h2><p>{falla}</p></div></div>{/if}
 {#if listo}
 	{#if j.pantalla === 'titulo'}
-		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p><button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion && (j.puedeInvitar || j.puedePlaza)}<div class="modos">{#if j.puedeInvitar}<button class="boton" onclick={() => j.jugar('amigos')}><Icono n="amigos" t={24} a="#35cfc4" />Con amigos</button>{/if}{#if j.puedePlaza}<button class="boton" onclick={() => j.jugar('plaza')}><Icono n="estrella" t={24} a="#ffbf3c" />Con gente al azar</button>{/if}</div>{/if}{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}{#if gente}<p class="hola">{gente}</p>{/if}</main>
+		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p><button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.paraAmigos ? 'Abrir mi casa a mis amigos' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion && !j.paraAmigos && (j.puedeInvitar || j.puedePlaza)}<div class="modos">{#if j.puedeInvitar}<button class="boton" onclick={() => j.jugar('amigos')}><Icono n="amigos" t={24} a="#35cfc4" />Con amigos</button>{/if}{#if j.puedePlaza}<button class="boton" onclick={() => j.jugar('plaza')}><Icono n="estrella" t={24} a="#ffbf3c" />Con gente al azar</button>{/if}</div>{/if}{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}{#if gente}<p class="hola">{gente}</p>{/if}</main>
 	{:else if j.pantalla === 'crear' || j.panel === 'vestir'}<Vestir {j} />{/if}
 	{#if jugando}
 		{#each j.trabajo || j.panel === 'foto' ? [] : j.burbujas as b (b.id)}<div class="burbuja" class:llama={b.texto === '!'} style:left="clamp(64px, {b.x}px, calc(100vw - 64px))" style:top="{b.y}px">{b.texto}</div>{/each}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
+	import { hayAmigos, invitarAmigos } from '../juego/amigos';
 	import { hayCanal } from '../juego/red';
 	import { escribeApodo, TOPE_PLAZA } from '../nucleo/linea';
 	import Icono from './Icono.svelte';
@@ -21,7 +22,7 @@
 		<button class="boton peligro" onclick={() => j.salirDeSala()}>Salir de la plaza</button>
 	{:else if j.sala}
 		{#if j.sala.soyDueno && j.sala.anonima}<p>Tu casa está abierta solo para quien invitaste.</p>
-		{:else if j.sala.soyDueno}<p>Tu casa está abierta. Dale este código a tus amigos:</p><button class="codigo" onclick={copiar} aria-label="Copiar el código {j.sala.codigo}">{j.sala.codigo}</button><button class="boton mar" onclick={copiar}><Icono n={copiado ? 'visto' : 'copiar'} t={22} />{copiado ? 'Copiado' : porEnlace ? 'Copiar enlace' : 'Copiar código'}</button>
+		{:else if j.sala.soyDueno}<p>Tu casa está abierta. Dale este código a tus amigos:</p><button class="codigo" onclick={copiar} aria-label="Copiar el código {j.sala.codigo}">{j.sala.codigo}</button><button class="boton mar" onclick={copiar}><Icono n={copiado ? 'visto' : 'copiar'} t={22} />{copiado ? 'Copiado' : porEnlace ? 'Copiar enlace' : 'Copiar código'}</button>{#if hayAmigos()}<button class="boton va" onclick={() => invitarAmigos(copiar)}><Icono n="amigos" t={22} />Invitar amigos</button>{/if}
 		{:else}<p>{j.sala.estado === 'lista' ? `Estás en casa de ${j.sala.dueno}. ${j.decoran ? 'Te deja decorar.' : 'Aquí solo decora quien vive en la casa.'}` : 'Buscando la casa…'}</p>{/if}
 		{#if j.sala.soyDueno}<button class="boton chico" class:puesto={j.decoran} aria-pressed={j.decoran} onclick={() => j.ponerDecoran(!j.decoran)}>{#if j.decoran}<Icono n="visto" t={18} />{/if}Pueden decorar conmigo</button>{/if}
 		{#if j.sala.gente.length}<ul>{#each j.sala.gente as g (g.id)}<li><span><b>{g.nombre}</b> {LUGAR[g.lugar] ?? ''}</span>{#if j.sala.soyDueno}<button class="boton chico" class:peligro={echa === g.id} onclick={() => sacar(g.id)}>{echa === g.id ? '¿Seguro?' : 'Sacar'}</button>{/if}</li>{/each}</ul>{:else if j.sala.soyDueno}<p class="nota">Todavía no llega nadie. Puedes seguir jugando mientras tanto.</p>{/if}

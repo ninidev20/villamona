@@ -1,5 +1,6 @@
 // El juego: junta el mundo, la gente, la cámara y lo que hace quien juega. La interfaz solo mira estos datos
 // y llama a estos métodos.
+import { conAmigos } from './amigos';
 import { empezoPartida } from './latido';
 import { untrack } from 'svelte';
 import { barrio, espuma, mata, miCasa } from '../motor/barrio';
@@ -201,10 +202,13 @@ export class Juego {
 		addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
 		document.addEventListener('visibilitychange', () => { this.sonido.callar(document.hidden); clearTimeout(this.ausente); if (document.hidden) { this.guardar(); if (this.sala?.plaza) this.ausente = setTimeout(() => { if (this.sala?.plaza) { this.salirDeSala(); this.decir('Saliste de la plaza por estar un rato sin jugar'); } }, 90000); } });
 		addEventListener('pagehide', () => this.guardar());
-		const m = location.hash.match(/^#casa-([a-z0-9]{8})$/); if (m) this.invitacion = m[1];
+		const m = location.hash.match(/^#casa-([a-z0-9]{8})$/); if (m) this.invitacion = m[1]; else if (conAmigos()) this.paraAmigos = this.puedeInvitar;
 	}
 	/** Código que venía en el enlace. */
 	invitacion = $state('');
+	/** Llegó desde su lista de amigos: al entrar se abre la casa. */
+	paraAmigos = $state(false);
+	private abrirSiToca() { if (!this.paraAmigos) return; this.paraAmigos = false; void this.invitar(); }
 	medir() { const w = this.lienzo.clientWidth || innerWidth, h = this.lienzo.clientHeight || innerHeight, k = resolucion(devicePixelRatio, w, h, TOPES[this.nivel], ESC[this.ajuste.paso]); this.ancho = w; this.alto = h; this.lienzo.width = this.pintor.ancho = Math.max(1, Math.round(w * k)); this.lienzo.height = this.pintor.alto = Math.max(1, Math.round(h * k)); }
 	ponerCalidad(c: Partida['ajustes']['calidad']) { this.p.ajustes.calidad = c; if (c !== 'auto') this.nivel = c; this.ajuste = new Ajuste(); this.pintor.sombras(this.nivel === 'alta' ? 2048 : this.nivel === 'media' ? 1536 : 1024); this.porMedir = true; this.guardarPronto(); }
 
@@ -221,9 +225,9 @@ export class Juego {
 		if (!this.p.nombre) { this.pantalla = 'crear'; return; }
 		this.pantalla = 'jugando'; this.turnoPendiente();
 		empezoPartida();
-		if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else if (con === 'plaza') void this.irAPlaza().then(() => { if (this.lugar === 'calle' && !this.sala) this.ir('casa'); }); else { this.ir('casa'); if (con) setTimeout(() => { this.panel = 'amigos'; }, 700); }
+		if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else if (con === 'plaza') void this.irAPlaza().then(() => { if (this.lugar === 'calle' && !this.sala) this.ir('casa'); }); else { this.ir('casa'); this.abrirSiToca(); if (con) setTimeout(() => { this.panel = 'amigos'; }, 700); }
 	}
-	crear(nombre: string) { this.p.nombre = nombreLimpio(nombre) || nombreLibre(); this.yo.nombre = this.p.nombre; this.pantalla = 'jugando'; empezoPartida(); this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else this.ir('casa'); }
+	crear(nombre: string) { this.p.nombre = nombreLimpio(nombre) || nombreLibre(); this.yo.nombre = this.p.nombre; this.pantalla = 'jugando'; empezoPartida(); this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else { this.ir('casa'); this.abrirSiToca(); } }
 	decir(t: string) { this.aviso = { t, n: (this.aviso?.n ?? 0) + 1 }; }
 
 	// ── Ir de un lugar a otro ──
