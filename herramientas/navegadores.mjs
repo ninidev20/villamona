@@ -5,8 +5,10 @@ import { mkdirSync } from 'node:fs';
 const [, , cual = 'chromium', url = 'http://localhost:4173/', sal = 'fotos', sola = ''] = process.argv, pw = createRequire(process.env.PLAYWRIGHT_EN ?? import.meta.url)('playwright'); mkdirSync(sal, { recursive: true });
 const b = await pw[cual].launch(cual === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : cual === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } : {});
 const enCasa = /localhost|127\./.test(url), completa = enCasa ? `${url}?completa` : url, mal = [], cuenta = (t) => console.log(`::notice title=${cual}::${t}`); let ultima;
-const abre = async (o = {}, nombre = '', donde = url) => {
+const abre = async (o = {}, nombre = '', donde = url, juegos = null) => {
 	const c = await b.newContext({ viewport: { width: 900, height: 560 }, locale: 'es-PA', ...o }), p = (ultima = await c.newPage());
+	// En la propia máquina no hay cuentas: contesta una de mentira, con los juegos que se le pongan.
+	if (enCasa) await c.route('**/cuenta/api/yo', (r) => r.fulfill({ json: { cuenta: juegos && { juegos } } }));
 	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
 	if (nombre) await p.addInitScript((n) => { if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: n, guia: 4 })); }, nombre);
 	const t = Date.now(); await p.goto(donde); await p.locator('.jugar').waitFor({ timeout: 45000 }); return Object.assign(p, { tardo: Date.now() - t });
@@ -43,13 +45,18 @@ try {
 		}
 		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${colores} colores en pantalla`); await p.context().close();
 	}
-	// La demo: enseña lo que trae el completo, no deja pasar al centro, y un enlace inventado no la abre.
+	// La demo: enseña lo que trae el completo y no deja pasar al centro. Con una cuenta que lo tiene, se abre.
 	{
 		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola'), si = await p.getByText('Demo gratis').isVisible(); if (!si && enCasa) mal.push('la demo no se anuncia');
 		if (si) {
 			await boton(p, 'Qué trae el completo').click(); await p.waitForTimeout(1500); await cabe(p, 'demo'); await foto(p, 'demo'); await boton(p, 'Seguir jugando').click(); await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 });
 			await p.locator('button[aria-label="Abrir el mapa"]:visible').first().click(); await p.locator('nav').getByRole('button', { name: /^Centro/ }).click(); await boton(p, 'Ir al centro').click({ timeout: 30000 }); await p.getByText('El centro viene en el juego completo.').waitFor({ timeout: 15000 }); await foto(p, 'demo-centro');
-			const q = await abre({}, 'Lola', `${url}#llave-${'a'.repeat(28)}`); await q.getByText('Ese enlace ya no sirve').waitFor({ timeout: 15000 }); if (!(await q.getByText('Demo gratis').isVisible()) || q.url().includes('llave')) mal.push('una llave inventada cambió algo'); await q.context().close(); cuenta('demo: el centro está cerrado y una llave inventada no abre nada');
+			cuenta('demo: el centro está cerrado');
+			// Una cuenta invitada juega el completo, con la partida que ya tenía en ese navegador.
+			if (enCasa) {
+				const q = await abre({}, 'Lola', url, ['villamona']); await q.getByText('Juego completo', { exact: true }).waitFor({ timeout: 15000 }); await q.locator('.jugar').click(); await boton(q, 'Decorar').waitFor({ timeout: 20000 }); const v = await q.evaluate(() => [villa.completa, villa.abre('centro'), villa.p.nombre].join()); if (v !== 'true,true,Lola') mal.push(`cuenta invitada: ${v}`); await q.context().close();
+				const z = await abre({}, 'Lola', url, ['zadkira']); await z.waitForTimeout(1500); if (!(await z.getByText('Demo gratis').isVisible())) mal.push('una cuenta sin el juego lo abrió'); await z.context().close(); cuenta('demo: la cuenta invitada abre el completo con su partida, y otra cuenta no');
+			}
 		} else cuenta('demo: aquí todavía se juega completo'); await p.context().close();
 	}
 	if (sola !== 'sola') {

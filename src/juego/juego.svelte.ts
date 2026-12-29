@@ -33,7 +33,7 @@ import type { Orilla } from './orilla';
 import { avance, ENCARGO, MATAS, siguiente, VECINO, VECINOS, type Encargo } from '../nucleo/vecinos';
 import { LLAVE } from '../nombre';
 import { ANCHO, aparta, type Bulto } from './apartar';
-import { revisarLlave, ES_DEMO } from './completa';
+import { deEntrada, revisarCuenta } from './completa';
 import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../nucleo/demo';
 import { Actor, Vestidor } from './actor';
 import { aireDe, nublar } from './aire';
@@ -84,7 +84,7 @@ export class Juego {
 	negro = $state(false);
 	// ── La demo y el juego completo ──
 	/** Si se tiene el juego completo. En la demo se cierra solo lo que falta por conseguir: lo ganado se sigue usando. */
-	completa = $state(!ES_DEMO);
+	completa = $state(deEntrada());
 	/** La ventana que cuenta qué trae el completo, y por qué salió. */
 	vende: { por: string } | null = $state(null);
 	verCompleta(por = '') { this.vende = { por }; this.charla = null; if (this.panel === 'charla') this.panel = ''; this.sonido.son('toque'); }
@@ -98,8 +98,8 @@ export class Juego {
 	private cuento(id: string): Capitulo | null { const c = capituloDe(id, this.p.historias, this.p.amistad[id] ?? 0); return c && (this.completa || encargoEnDemo(c)) ? c : null; }
 	/** Tiene cosas del juego completo, de cuando estaba abierto. */
 	get guardaMas() { const p = this.p; return p.otras.length > 0 || p.casa.tipo !== DEMO.casa || p.mascotas.length > 0 || Object.keys(p.garaje).length > 0 || p.ropa.some((id) => !ropaEnDemo(id)) || p.tuvo.some((id) => { const m = MUEBLE.get(id); return !!m && !muebleEnDemo(m); }) || p.historias.length > DEMO.vecinos.length; }
-	private async abrirLlave() {
-		const q = await revisarLlave(); if (q.si) this.completa = true; if (q.recien) this.decir('Listo: este navegador tiene el juego completo'); else if (q.mala) this.decir('Ese enlace ya no sirve. Pide uno nuevo');
+	private async verCuenta() {
+		const q = await revisarCuenta(); if (q.si) this.completa = true; if (q.recien) this.decir('Listo: tu cuenta abre el juego completo');
 		// A quien ya jugaba se le dice una sola vez que lo suyo sigue ahí.
 		if (!q.si && this.guardaMas) try { if (!localStorage.getItem(`${LLAVE}.demo`)) { localStorage.setItem(`${LLAVE}.demo`, '1'); this.verCompleta('Ahora esto es la demo. Lo tuyo sigue aquí.'); } } catch { /* sin permiso para guardar */ }
 	}
@@ -242,7 +242,7 @@ export class Juego {
 		setTimeout(() => { if (this.vivo) void this.traerOficios(); }, 1500);
 		addEventListener('resize', () => { this.porMedir = true; });
 		// Un enlace de invitación pegado con el juego ya abierto.
-		void this.abrirLlave(); addEventListener('hashchange', () => { if (location.hash.startsWith('#llave-')) { void this.abrirLlave(); return; } const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
+		void this.verCuenta(); addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
 		document.addEventListener('visibilitychange', () => { this.sonido.callar(document.hidden); clearTimeout(this.ausente); if (document.hidden) { this.guardar(); if (this.sala?.plaza) this.ausente = setTimeout(() => { if (this.sala?.plaza) { this.salirDeSala(); this.decir('Saliste de la plaza por estar un rato sin jugar'); } }, 90000); } });
 		addEventListener('pagehide', () => this.guardar());
 		const m = location.hash.match(/^#casa-([a-z0-9]{8})$/); if (m) this.invitacion = m[1];
