@@ -71,8 +71,8 @@ export const FAROLES: [number, number][] = [[-4.35, 1.9], [4.35, 1.9], [-6.4, 8.
 
 const ARCO = (x: number, z: number): Capsula[] => [[x, 0, z - 1.9, x, 2.8, z - 1.9, 0.16], [x, 0, z + 1.9, x, 2.8, z + 1.9, 0.16], [x, 2.5, z - 1.9, x, 2.5, z + 1.9, 0.3]];
 /** Un arco con letrero para pasar de un barrio a otro. Cruza la vía a lo largo de Z. */
-export function arco(f: Forma, x: number, z: number, t: string, c: Color) { f.suelto(ARCO(x, z), () => {
-	f.en(x, 0, z, 0, 0, 0, () => { for (const s of [-1, 1]) { f.tela(T.adoquin, 32, () => f.caja(0, 0.2, s * 1.9, 0.5, 0.4, 0.5, 0xe9e2f2, 0.03)); f.tela(T.madera, 32, () => f.caja(0, 1.5, s * 1.9, 0.24, 2.3, 0.24, CR, 0.03)); f.bola(0, 2.78, s * 1.9, 0.17, DO, 1, 1, 12); for (let k = 0; k < 6; k++) f.bola(0.12 * (k % 2 ? 1 : -1), 0.5 + k * 0.1, s * 1.9 + 0.14 * ((k % 3) - 1), 0.12, [HO, HO2, 0xff7fa4][k % 3], 0.8, 1, 8); } f.tela(T.madera, 32, () => f.cojin(0, 2.5, 0, 0.16, 0.62, 4.3, CR, 0.05, 2)); for (const s of [1, -1]) f.en(s * 0.1, 0, 0, 0, (s * Math.PI) / 2, 0, () => letrero(f, t, 0, 2.34, 0, 0.066, c)); });
+export function arco(f: Forma, x: number, z: number, t: string, c: Color, atravesado = false) { f.suelto(atravesado ? [[x - 1.9, 0, z, x - 1.9, 2.8, z, 0.16], [x + 1.9, 0, z, x + 1.9, 2.8, z, 0.16], [x - 1.9, 2.5, z, x + 1.9, 2.5, z, 0.3]] : ARCO(x, z), () => {
+	f.en(x, 0, z, 0, atravesado ? Math.PI / 2 : 0, 0, () => { for (const s of [-1, 1]) { f.tela(T.adoquin, 32, () => f.caja(0, 0.2, s * 1.9, 0.5, 0.4, 0.5, 0xe9e2f2, 0.03)); f.tela(T.madera, 32, () => f.caja(0, 1.5, s * 1.9, 0.24, 2.3, 0.24, CR, 0.03)); f.bola(0, 2.78, s * 1.9, 0.17, DO, 1, 1, 12); for (let k = 0; k < 6; k++) f.bola(0.12 * (k % 2 ? 1 : -1), 0.5 + k * 0.1, s * 1.9 + 0.14 * ((k % 3) - 1), 0.12, [HO, HO2, 0xff7fa4][k % 3], 0.8, 1, 8); } f.tela(T.madera, 32, () => f.cojin(0, 2.5, 0, 0.16, 0.62, 4.3, CR, 0.05, 2)); for (const s of [1, -1]) f.en(s * 0.1, 0, 0, 0, (s * Math.PI) / 2, 0, () => letrero(f, t, 0, 2.34, 0, 0.066, c)); });
 }); }
 export function barrio(): Forma {
 	const f = new Forma();
