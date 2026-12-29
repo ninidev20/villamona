@@ -73,9 +73,9 @@ try {
 	{
 		const p = await abre({ viewport: { width: 320, height: 568 }, hasTouch: true }, 'Lola'), hay = await boton(p, 'English').isVisible(); if (!hay && enCasa) mal.push('no se ofrece el inglés');
 		if (hay) {
-			await boton(p, 'English').click(); await p.getByText('Hi, Lola.').waitFor({ timeout: 20000 }); await cabe(p, 'inglés portada'); await foto(p, 'ingles'); await p.locator('.jugar').click(); await boton(p, 'Decorate').waitFor({ timeout: 20000 }); await boton(p, 'Decorate').click(); await p.getByText('Walls and floor').waitFor({ timeout: 20000 }); await cabe(p, 'inglés decorar'); await foto(p, 'ingles-decorar'); await boton(p, 'Done').click();
+			await boton(p, 'English').click(); await boton(p, 'Continue').waitFor({ timeout: 20000 }); await cabe(p, 'inglés portada'); await foto(p, 'ingles'); await p.locator('.jugar').click(); await boton(p, 'Decorate').waitFor({ timeout: 20000 }); await boton(p, 'Decorate').click(); await p.getByText('Walls and floor').waitFor({ timeout: 20000 }); await cabe(p, 'inglés decorar'); await foto(p, 'ingles-decorar'); await boton(p, 'Done').click();
 			await boton(p, 'Settings').click(); await boton(p, 'Español').waitFor({ timeout: 20000 }); await cabe(p, 'inglés ajustes'); const t = await p.evaluate(() => document.body.innerText); if (/[¿¡]|\b(tu|con|del|para)\b/i.test(t)) mal.push(`inglés: quedó algo en español: ${t.match(/.{0,20}([¿¡]|\b(tu|con|del|para)\b).{0,20}/i)[0]}`); await foto(p, 'ingles-ajustes');
-			await boton(p, 'Español').click(); await p.getByText('Hola, Lola.').waitFor({ timeout: 20000 }); cuenta('inglés: se cambia de ida y vuelta con la misma partida');
+			await boton(p, 'Español').click(); await boton(p, 'Seguir').waitFor({ timeout: 20000 }); cuenta('inglés: se cambia de ida y vuelta con la misma partida');
 		}
 		await p.context().close();
 	}
