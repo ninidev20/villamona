@@ -45,11 +45,13 @@ export class Actor {
 		this.vestir(aspecto);
 	}
 	vestir(a: Aspecto) {
-		this.aspecto = a; this.figura.malla = this.v.malla(a); this.figura.tintas = tintasDe(a);
+		this.aspecto = a; this.moldear(); this.figura.tintas = tintasDe(a);
 		const f = [a.piel, a.ojos, a.mirada, a.rubor, a.pecas, a.tinte, a.labios, a.sombra, a.carita].join();
 		if (f !== this.firma) { this.firma = f; this.v.pintor.ponerCaras(this.capa, caras(a)); }
 	}
-	hacer(g: Gesto) { this.gesto = g; this.tg = 0; }
+	hacer(g: Gesto) { const cama = (g === 'acostado') !== (this.gesto === 'acostado'); this.gesto = g; this.tg = 0; if (cama) this.moldear(); }
+	/** Para dormir se quita los lentes y el sombrero, menos el gorro de dormir. */
+	private moldear() { const a = this.aspecto; this.figura.malla = this.v.malla(this.gesto === 'acostado' ? { ...a, puesto: a.puesto.cabeza?.id === 'dormir' ? { cabeza: a.puesto.cabeza } : {} } : a); }
 	paso(dt: number, t: number) {
 		if (this.monta) { this.rodo += this.rapidez * dt; this.pedal += this.rapidez * dt * 1.9; }
 		this.tg += dt; this.habla = Math.max(0, this.habla - dt);
