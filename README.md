@@ -33,5 +33,8 @@ Las poses, los filtros y los marcos están en `src/juego/foto.ts`. Cada foto se 
 ## Viviendas y amistad
 Las viviendas están en `VIVIENDAS`, en `src/nucleo/casa.ts`: medidas, cuartos, precio y si el último cuarto es al aire libre. Por dentro las arma `src/motor/interior.ts` y por fuera `miCasa()`. Los corazones, las colecciones y los trofeos están en `src/nucleo/amistad.ts`.
 
+## Barrios y vehículos
+Cada barrio tiene su forma en `src/motor/` (`barrio.ts` y `centro.ts`) y su ficha en `src/juego/barrios.ts`: qué estorba, puertas, bancas, faroles y por dónde se pasa al otro. Una prueba camina hasta cada puerta y cada vecino. Los vehículos están en `src/nucleo/vehiculos.ts` y su forma en `src/motor/vehiculos.ts`.
+
 ## Letras
 Jersey 15 y Nunito vienen de Fontsource, con licencia SIL Open Font License 1.1.

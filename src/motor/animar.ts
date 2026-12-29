@@ -2,12 +2,17 @@
 import { doblez, giroXYZ, hueso, por, topar } from './mates';
 import { H, M } from './persona';
 import { HUESOS } from './pintor';
+import type { Vehiculo } from '../nucleo/vehiculos';
 
-export type Gesto = '' | 'saluda' | 'baila' | 'feliz' | 'corazon' | 'risa' | 'sentado' | 'acostado' | 'modela' | 'riega' | 'pesca' | 'muestra' | 'cintura' | 'paz' | 'brazos' | 'penosa' | 'heroe' | 'piso';
+export type Gesto = '' | 'saluda' | 'baila' | 'feliz' | 'corazon' | 'risa' | 'sentado' | 'acostado' | 'modela' | 'riega' | 'pesca' | 'muestra' | 'cintura' | 'paz' | 'brazos' | 'penosa' | 'heroe' | 'piso' | 'sirve';
 /** Poses quietas: se quedan hasta que uno se mueve. */
 export const POSES = ['cintura', 'paz', 'brazos', 'penosa', 'heroe', 'piso'] as const;
-export interface Pose { x: number; y: number; z: number; giro: number; /** 0 quieto, 1 a toda marcha. */ marcha: number; fase: number; gesto: Gesto; /** Segundos en ese gesto. */ tg: number; t: number; /** Pescando: cuánto jala, de −1 (lanza) a 1. */ tenso?: number; /** Lleva algo en la mano derecha. */ lleva?: boolean }
+export interface Pose { x: number; y: number; z: number; giro: number; /** 0 quieto, 1 a toda marcha. */ marcha: number; fase: number; gesto: Gesto; /** Segundos en ese gesto. */ tg: number; t: number; /** Pescando: cuánto jala, de −1 (lanza) a 1. */ tenso?: number; /** Lleva algo en la mano derecha. */ lleva?: boolean; /** En qué va montado. */ monta?: Vehiculo | ''; /** Vuelta de los pedales. */ pedal?: number }
 type V = [number, number, number];
+/** Lo que se puede hacer sin bajarse. */
+export const MONTADO = new Set<Gesto>(['', 'saluda', 'corazon', 'risa', 'paz', 'brazos', 'riega']);
+/** Dónde quedaron los pies la última vez, medidos desde la persona: ahí van los patines. */
+export const PIES: { i: V; d: V } = { i: [0, 0, 0], d: [0, 0, 0] };
 const raiz = new Float32Array(16);
 const pt = (m: Float32Array, x: number, y: number, z: number): V => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
 const s = Math.sin, c = Math.cos;
@@ -15,7 +20,7 @@ export const huesosNuevos = () => new Float32Array(HUESOS * 16);
 
 export function posar(p: Pose, r: Float32Array) {
 	const k = p.marcha, f = p.fase, g = p.gesto, resp = s(p.t * 2.2);
-	let cy = M.cadera + Math.abs(s(f)) * 0.022 * k + resp * 0.002, cx = 0, incX = 0.1 * k, incZ = s(f) * 0.035 * k, tor = s(f) * 0.1 * k, cabX = -0.04 * k + resp * 0.01, cabY = s(p.t * 0.6) * 0.06 * (1 - k), cabZ = -s(f) * 0.03 * k, salto = 0, vuelta = 0, tumba = 0;
+	let cy = M.cadera + Math.abs(s(f)) * 0.022 * k + resp * 0.002, cx = 0, incX = 0.1 * k, incZ = s(f) * 0.035 * k, tor = s(f) * 0.1 * k, cabX = -0.04 * k + resp * 0.01, cabY = s(p.t * 0.6) * 0.06 * (1 - k), cabZ = -s(f) * 0.03 * k, salto = 0, vuelta = 0, tumba = 0, atras = 0;
 	const pie = (l: number): V => { const q = f + (l > 0 ? Math.PI : 0); return [l * 0.062, M.pie + Math.max(0, c(q)) * 0.075 * k, s(q) * 0.13 * k]; };
 	let pI = pie(-1), pD = pie(1), rod: V = [0, 0, 1];
 	// Manos, medidas desde el pecho.
@@ -39,6 +44,7 @@ export function posar(p: Pose, r: Float32Array) {
 	}
 	if (g === 'pesca') { const q = p.tenso ?? 0, a = Math.max(0, q), l = Math.max(0, -q); mD = [0.07, 0.15 + a * 0.05 + l * 0.2, 0.22 - a * 0.05 - l * 0.12]; mI = [-0.05, 0.08 + a * 0.04 + l * 0.18, 0.21 - a * 0.05 - l * 0.08]; incX = -a * 0.24 + l * 0.05 + s(p.t * 31) * 0.012 * a; pI = [-0.085, M.pie, -0.05]; pD = [0.085, M.pie, 0.05]; }
 	if (g === 'muestra') { salto = p.tg > 0.75 && p.tg < 1.25 ? s((p.tg - 0.75) * 2 * Math.PI) * 0.12 : 0; mI = [-0.13, 0.42, 0.02]; mD = [0.13, 0.42, 0.02]; cI = [-1, -0.2, 0]; cD = [1, -0.2, 0]; cabX = -0.12; }
+	if (g === 'sirve') { mI = [-0.15, 0.1, 0.2]; mD = [0.15, 0.1, 0.2]; cI = [-1, -0.6, -0.1]; cD = [1, -0.6, -0.1]; incX *= 0.3; tor *= 0.3; incZ *= 0.4; }
 	if (g === 'sentado') { cy = 0.07; pI = [-0.07, -0.03 - 0.12, 0.215]; pD = [0.07, -0.15, 0.215]; pI[1] += Math.max(0, s(p.t * 1.6)) * 0.03; mI = [-0.1, -0.02, 0.15]; mD = [0.1, -0.02, 0.15]; incX = -0.03; rod = [0, 1, 0.3]; }
 	if (g === 'acostado') { tumba = 1; cy = M.cadera; mI = [-0.14, -0.02, 0.05]; mD = [0.14, -0.02, 0.05]; pI = [-0.065, M.pie, 0]; pD = [0.065, M.pie, 0]; cabY = 0; }
 	// Poses para la foto.
@@ -48,9 +54,27 @@ export function posar(p: Pose, r: Float32Array) {
 	if (g === 'penosa') { mI = [-0.035, -0.01, 0.15]; mD = [0.035, -0.01, 0.15]; pI = [-0.045, M.pie, 0.03]; pD = [0.045, M.pie, 0.03]; incX = 0.06; cabX = 0.12; cabZ = 0.14; }
 	if (g === 'heroe') { mI = [-0.13, 0.0, 0.03]; cI = [-1, 0.1, -0.35]; mD = [0.2, 0.46, 0.1]; cD = [1, -0.2, 0]; pI = [-0.1, M.pie, -0.03]; pD = [0.1, M.pie, 0.06]; cabX = -0.16; tor = -0.15; }
 	if (g === 'piso') { cy = 0.085; pI = [-0.09, 0.05, 0.27]; pD = [0.09, 0.05, 0.27]; rod = [0, 1, 0.2]; mI = [-0.17, -0.06, -0.09]; mD = [0.17, -0.06, -0.09]; incX = -0.12; cabX = 0.06; cabZ = 0.08; }
+	// Montado: la cadera en el asiento, los pies en su sitio y las manos al manubrio.
+	if (p.monta) {
+		salto = 0; vuelta = 0; const libre = g === '';
+		if (p.monta === 'patines') {
+			const o = s(f * 0.5), q = Math.max(0, o), w = Math.max(0, -o); cy = M.cadera + 0.045; cx = o * 0.035 * k; incX = 0.05 + 0.2 * k; incZ = -o * 0.12 * k; tor = o * 0.2 * k; cabX = -0.16 * k; cabZ = 0;
+			pI = [-0.075 - w * 0.09 * k, 0.115 + w * 0.05 * k, -w * 0.17 * k + q * 0.04 * k]; pD = [0.075 + q * 0.09 * k, 0.115 + q * 0.05 * k, -q * 0.17 * k + w * 0.04 * k];
+			if (libre) { mI = [-0.2, 0.04, -o * 0.14 * k]; mD = [0.2, 0.04, o * 0.14 * k]; }
+		} else {
+			const b = p.monta === 'bici'; cx = 0; cabX = -0.1; cabY = s(p.t * 0.6) * 0.06; incZ = 0; tor = 0; rod = [0, 0.4, 1]; cy = b ? 0.425 : 0.485; incX = b ? 0.17 : 0.06; const at = b ? -0.16 : -0.17;
+			if (b) { const q = p.pedal ?? 0; pI = [-0.075, 0.17 + 0.055 - c(q) * -0.065, -0.03 - s(q) * -0.065 - at]; pD = [0.075, 0.17 + 0.055 - c(q) * 0.065, -0.03 - s(q) * 0.065 - at]; } else { pI = [-0.085, 0.24, 0.01 - at]; pD = [0.085, 0.24, 0.01 - at]; }
+			// Las manos se miden desde el pecho, que está inclinado: se deshace esa vuelta.
+			const ma = (l: number): V => { const y = (b ? 0.565 : 0.6) - (cy + 0.04), z = (b ? 0.085 : 0.1) - at, e = c(incX), n = s(incX); return [l * (b ? 0.17 : 0.165), y * e + z * n, z * e - y * n]; };
+			if (libre) { mI = ma(-1); mD = ma(1); cI = [-0.7, -0.6, -0.2]; cD = [0.7, -0.6, -0.2]; } else if (g !== 'corazon' && g !== 'risa' && g !== 'brazos') { mI = ma(-1); cI = [-0.7, -0.6, -0.2]; }
+			atras = at;
+		}
+		PIES.i = pI; PIES.d = pD;
+	}
 	// Con algo en la mano, el brazo derecho se queda doblado al frente.
-	if (p.lleva && (g === '' || g === 'sentado' || g === 'cintura' || g === 'penosa' || g === 'piso')) { mD = [0.235, 0.1 + Math.abs(s(f)) * 0.012 * k, 0.165 + s(f) * 0.02 * k]; cD = [0.8, -0.7, -0.2]; }
+	if (p.lleva && !p.monta && (g === '' || g === 'sentado' || g === 'cintura' || g === 'penosa' || g === 'piso')) { mD = [0.235, 0.1 + Math.abs(s(f)) * 0.012 * k, 0.165 + s(f) * 0.02 * k]; cD = [0.8, -0.7, -0.2]; }
 	giroXYZ(p.x, p.y + salto, p.z, 0, p.giro + vuelta, 0, raiz);
+	if (atras) por(raiz, giroXYZ(0, 0, atras, 0, 0, 0), raiz);
 	// Acostado: se tiende con la cabeza hacia atrás y la espalda en el colchón.
 	if (tumba) por(raiz, giroXYZ(0, 0.12, 0.62, -Math.PI / 2, 0, 0), raiz);
 	const b = (i: number) => r.subarray(i * 16, i * 16 + 16) as Float32Array;
@@ -69,7 +93,7 @@ export function posar(p: Pose, r: Float32Array) {
 		const a = pt(to, l * M.hx, M.hombro, 0), t = pt(to, ...o), [u, e] = doblez(a, t, M.brazo, M.antebrazo, d);
 		por(raiz, hueso(a[0], a[1], a[2], u[0], u[1], u[2], 0, 0, 1), b(m));
 		por(raiz, hueso(u[0], u[1], u[2], e[0], e[1], e[2], 0, 0.2, 1), b(q));
-		if (l > 0) { const c = b(H.cosa); if (p.lleva && !tumba) { const n = Math.hypot(e[0] - u[0], e[1] - u[1], e[2] - u[2]) || 1, h = (i: number) => e[i] + ((e[i] - u[i]) / n) * 0.016; por(raiz, giroXYZ(h(0), h(1), h(2), 0, 0, s(p.t * 1.7) * 0.03 + incZ * 0.5), c); } else c.fill(0); }
+		if (l > 0) { const c = b(H.cosa); if (p.lleva && !tumba && !(p.monta && p.monta !== 'patines')) { const n = Math.hypot(e[0] - u[0], e[1] - u[1], e[2] - u[2]) || 1, h = (i: number) => e[i] + ((e[i] - u[i]) / n) * 0.016; por(raiz, giroXYZ(h(0), h(1), h(2), 0, 0, s(p.t * 1.7) * 0.03 + incZ * 0.5), c); } else c.fill(0); }
 	}
 }
 /** Qué cara toca ahora: 0 normal, 1 parpadeo, 2 alegre, 3 boca abierta. */

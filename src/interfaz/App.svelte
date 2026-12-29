@@ -7,11 +7,13 @@
 	import { VIVIENDAS } from '../nucleo/casa';
 	import { NOMBRE } from '../nombre';
 	import { PRENDA } from '../nucleo/ropa';
+	import { MUEBLE } from '../nucleo/muebles';
 	import type { Gesto } from '../motor/animar';
 	import Ajustes from './Ajustes.svelte';
 	import Amigos from './Amigos.svelte';
 	import Foto from './Foto.svelte';
 	import Pasarela from './Pasarela.svelte';
+	import Garaje from './Garaje.svelte';
 	import Casas from './Casas.svelte';
 	import Corazones from './Corazones.svelte';
 	import Fiesta from './Fiesta.svelte';
@@ -23,7 +25,7 @@
 	import Turno from './oficios/Turno.svelte';
 	const j = new Juego();
 	// Para probar desde la consola en la propia máquina.
-	if (/^(localhost|127\.)/.test(location.hostname)) { (window as unknown as { villa: Juego }).villa = j; Object.assign(j, { PRENDA }); }
+	if (/^(localhost|127\.)/.test(location.hostname)) { (window as unknown as { villa: Juego }).villa = j; Object.assign(j, { PRENDA, MUEBLE }); }
 	let c: HTMLCanvasElement, falla = $state(''), listo = $state(false), aviso = $state('');
 	onMount(() => { try { j.montar(c); listo = true; return entradas(c, j); } catch (e) { falla = e instanceof Error ? e.message : String(e); } });
 	$effect(() => { if (!j.aviso) return; aviso = j.aviso.t; const t = setTimeout(() => (aviso = ''), 3200); return () => clearTimeout(t); });
@@ -48,11 +50,11 @@
 			{:else if !j.ajena && !j.p.otras.length && j.p.dinero >= VIVIENDAS.patio.precio}<div class="tarea cuadro"><Icono n="casa" t={22} a="#ff6b57" /><p>Ya te alcanza para la casa con patio. Mira el letrero al lado de tu casa.</p></div>{/if}
 			<div class="acciones">
 				<div class="cerca">{#if j.cerca}<button class="boton va usar" onclick={() => j.usar()}>{#if !j.tactil}<kbd>E</kbd>{/if}{j.cerca.texto}</button>{/if}<button class="boton icono camb" aria-label="Tomar una foto" onclick={() => j.abrirFoto()}><Icono n="camara" t={26} a="#57a8f0" /></button></div>
-				<div class="fila fin"><button class="boton" onclick={() => j.vestir()}><Icono n="percha" t={26} />Vestirme</button>{#if j.lugar === 'casa' && (!j.ajena || j.decoran)}<button class="boton mar" onclick={() => j.decorar()}><Icono n="casa" t={26} a="#ff6b57" />Decorar</button>{/if}</div>
+				<div class="fila fin">{#if j.calle && Object.keys(j.p.garaje).length}<button class="boton icono" class:puesto={!!j.p.monta} aria-label={j.p.monta ? 'Bajarme o cambiar de ruedas' : 'Subirme a mis ruedas'} title="Ruedas (M)" onclick={() => j.rueda()}><Icono n="rueda" t={26} a="#35cfc4" /></button>{/if}<button class="boton" onclick={() => j.vestir()}><Icono n="percha" t={26} />Vestirme</button>{#if j.lugar === 'casa' && (!j.ajena || j.decoran)}<button class="boton mar" onclick={() => j.decorar()}><Icono n="casa" t={26} a="#ff6b57" />Decorar</button>{/if}</div>
 			</div>
 			{#if j.tactil}<div class="palanca" class:viva={!!j.palanca} style:left={j.palanca ? `${j.palanca.x}px` : ''} style:top={j.palanca ? `${j.palanca.y}px` : ''}><i style:transform="translate({j.palanca?.dx ?? 0}px, {j.palanca?.dy ?? 0}px)"></i></div>{/if}
 		{/if}
-		{#if j.panel === 'trabajo' && j.turno}<Turno {j} />{:else if j.panel === 'decorar'}<Decorar {j} />{:else if j.panel === 'muebleria'}<Tienda {j} />{:else if j.panel === 'ajustes'}<Ajustes {j} />{:else if j.panel === 'amigos'}<Amigos {j} />{:else if j.panel === 'casas'}<Casas {j} />{:else if j.panel === 'foto'}<Foto {j} />{:else if j.panel === 'pasarela'}<Pasarela {j} />
+		{#if j.panel === 'trabajo' && j.turno}<Turno {j} />{:else if j.panel === 'decorar'}<Decorar {j} />{:else if j.panel === 'muebleria'}<Tienda {j} />{:else if j.panel === 'ajustes'}<Ajustes {j} />{:else if j.panel === 'amigos'}<Amigos {j} />{:else if j.panel === 'casas'}<Casas {j} />{:else if j.panel === 'foto'}<Foto {j} />{:else if j.panel === 'pasarela'}<Pasarela {j} />{:else if j.panel === 'garaje'}<Garaje {j} />
 		{:else if j.panel === 'charla' && j.charla}{@const q = j.charla}<div class="charla cuadro" role="dialog" aria-label={q.nombre}><b class="quien">{q.nombre}</b><div class="quiere"><Corazones n={j.corazonesDe(q.quien)} falta={hacia(j.p.amistad[q.quien])} /></div><p>{q.texto}</p><div class="fila">{#each q.botones as b (b.t)}<button class="boton" class:va={b.principal} onclick={() => b.hace()}>{b.t}</button>{/each}</div></div>{/if}
 	{/if}
 	<Fiesta {j} />

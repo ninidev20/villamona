@@ -5,6 +5,7 @@ import { abierto } from './amistad';
 import { ASPECTO, leerAspecto, precioDe, PRENDA, SERVICIOS, type Aspecto } from './ropa';
 import { ENCARGO, VECINOS } from './vecinos';
 import { PEZ } from './oficios/pesca';
+import { leerGaraje, VEHICULO, type Garaje, type Vehiculo } from './vehiculos';
 import { marcaVacia, OFICIOS, type Marca, type Oficio } from './oficios/comun';
 
 export interface Partida {
@@ -39,13 +40,15 @@ export interface Partida {
 	/** La pasarela de Fito: el último día que desfiló, su mejor marca de ese día y cuántas veces ha ido. */
 	pasarela: { dia: number; mejor: number; veces: number };
 	trabajos: Record<Oficio, Marca>;
+	/** Los vehículos comprados, con sus colores, y en cuál anda. */
+	garaje: Garaje; monta: Vehiculo | '';
 	/** Peces sacados: el más grande de cada clase, en centímetros. */
 	peces: Record<string, number>;
 	ajustes: { sonido: number; musica: number; calidad: 'auto' | 'alta' | 'baja'; decoran: boolean };
 }
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), garaje: {}, monta: '', peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
@@ -66,6 +69,7 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.dia = ent(o.dia, 1e6);
 	if (o.pasarela && typeof o.pasarela === 'object') p.pasarela = { dia: Number.isInteger(o.pasarela.dia) ? o.pasarela.dia : -1, mejor: ent(o.pasarela.mejor, 3), veces: ent(o.pasarela.veces, 1e6) };
 	for (const q of OFICIOS) { const m = o.trabajos?.[q.id]; if (m && typeof m === 'object') p.trabajos[q.id] = { veces: ent(m.veces, 1e6), estrellas: ent(m.estrellas, 1e6), mejor: typeof m.mejor === 'number' && m.mejor >= 0 && m.mejor <= 1 ? m.mejor : 0, dia: typeof m.dia === 'number' && isFinite(m.dia) ? Math.floor(m.dia) : -1 }; }
+	p.garaje = leerGaraje(o.garaje); if (typeof o.monta === 'string' && o.monta in p.garaje) p.monta = o.monta;
 	if (o.peces && typeof o.peces === 'object') for (const [k, v] of Object.entries(o.peces)) if (PEZ.has(k) && typeof v === 'number' && v > 0 && v < 1000) p.peces[k] = Math.round(v);
 	if (Array.isArray(o.otras)) for (const c of o.otras.slice(0, 8)) { if (!c || typeof c !== 'object' || !(c.tipo in VIVIENDAS)) continue; const q = leerCasa(c, p.yo); if (q.tipo === p.casa.tipo || p.otras.some((e) => e.tipo === q.tipo)) continue; llevarCajas(q, p.casa); p.otras.push(q); }
 	// Quien viene de antes de la amistad la empieza con lo que ya hizo por cada vecino.
@@ -109,6 +113,12 @@ export function vender(p: Partida, n: number): boolean {
 	const i = p.casa.almacen.findIndex((o) => o.n === n);
 	if (i < 0 || MUEBLE.get(p.casa.almacen[i].id)!.regalo) return false;
 	p.dinero += valeUsado(p.casa.almacen[i].id); p.casa.almacen.splice(i, 1);
+	return true;
+}
+/** Compra un vehículo y se monta. */
+export function comprarVehiculo(p: Partida, v: Vehiculo): boolean {
+	const q = VEHICULO.get(v); if (!q || p.garaje[v] || p.dinero < q.precio) return false;
+	p.dinero -= q.precio; p.garaje[v] = { a: q.a, b: q.b }; p.monta = v;
 	return true;
 }
 // ── Viviendas ──

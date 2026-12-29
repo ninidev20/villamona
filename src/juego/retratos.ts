@@ -1,4 +1,6 @@
 // Fotitos de cada mueble y prenda, tomadas con el mismo motor. Salen de a poquitas para no trabar el juego.
+import { entero } from '../motor/vehiculos';
+import type { Vehiculo } from '../nucleo/vehiculos';
 import { tintas, type Aire, type Escena, type Figura, type Luz, type Malla, type Pintor } from '../motor/pintor';
 import { Quads } from '../motor/pintor';
 import { uno } from '../motor/mates';
@@ -26,6 +28,9 @@ export class Retratos {
 		const ya = this.hechos.get(k); if (ya) return Promise.resolve(ya);
 		return new Promise((r) => { const q = this.cola.find((e) => e.k === k); if (q) q.oye.push(r); else this.cola.push({ k, f, oye: [r] }); });
 	}
+	private rodados = new Map<string, Malla>();
+	/** Un vehículo entero, con sus colores. */
+	vehiculo(v: Vehiculo, a: number, b: number): Promise<string> { return this.pedir(`g|${v}|${a}|${b}`, () => { let m = this.rodados.get(v); if (!m) { m = this.pintor.malla(entero(v)); this.rodados.set(v, m); } const c = m.caja, h = [(c[0] + c[3]) / 2, (c[1] + c[4]) / 2, (c[2] + c[5]) / 2] as [number, number, number]; return this.foto([{ malla: m, huesos: uno(), tintas: tintas([undefined, { a, b: a, losa: -1, den: 32 }, { a: b, b, losa: -1, den: 32 }]) }], h, Math.max(0.4, Math.hypot(c[3] - c[0], c[4] - c[1], c[5] - c[2])) * 1.75, 0.95, 0.24); }); }
 	/** Toma las fotos que quepan en `ms`. Lo último que se pidió va primero: es lo que se está mirando. */
 	paso(ms: number) { const t = performance.now(); while (this.cola.length && performance.now() - t < ms) { const q = this.cola.shift()!, u = q.f(); this.hechos.set(q.k, u); if (this.hechos.size > 400) this.hechos.delete(this.hechos.keys().next().value!); q.oye.forEach((e) => e(u)); } }
 	private foto(figuras: Figura[], mira: [number, number, number], dist: number, giro: number, alza: number, luces: Luz[] = []): string {
@@ -43,7 +48,7 @@ export class Retratos {
 	}
 	/** Una vivienda por fuera, con sus colores. */
 	casa(t: Vivienda, f: Casa['fachada']) {
-		return this.pedir(`v|${t}|${f.pared}|${f.techo}|${f.puerta}`, () => { const u = (c: number) => ({ a: c, b: c, losa: -1, den: 32 }), alto = t === 'altos'; return this.foto([{ malla: this.fachada(t), huesos: uno(), tintas: tintas([undefined, u(f.pared), u(f.techo), u(f.puerta), undefined, undefined, undefined, u(0xaee4f7)]) }], [0, alto ? 2.9 : 2.0, -1.2], alto ? 17 : 14.5, 0.5, 0.16); });
+		return this.pedir(`v|${t}|${f.pared}|${f.techo}|${f.puerta}`, () => { const u = (c: number) => ({ a: c, b: c, losa: -1, den: 32 }), alto = t === 'altos'; return this.foto([{ malla: this.fachada(t), huesos: uno(), tintas: tintas([undefined, u(f.pared), u(f.techo), u(f.puerta), undefined, undefined, undefined, u(0xaee4f7)]) }], [0, t === 'apto' ? 4.7 : alto ? 2.9 : 2.0, -1.2], t === 'apto' ? 25 : alto ? 17 : 14.5, 0.5, 0.16); });
 	}
 	private persona(a: Aspecto, mira: [number, number, number], dist: number, giro = 0.35, alza = 0.12, marcha = 0, fase = 0): string {
 		const h = huesosNuevos(); posar({ x: 0, y: 0, z: 0, giro: 0, marcha, fase, gesto: '', tg: 0, t: 0, lleva: !!a.puesto.mano }, h);

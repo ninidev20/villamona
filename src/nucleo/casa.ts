@@ -8,13 +8,16 @@ export interface Objeto { n: number; id: string; x: number; z: number; /** Giro 
 export interface Cuarto { pared: number; pared2: number; papel: Losa; piso: Losa; tono: number }
 export interface Casa { dueno: string; /** Qué vivienda es. */ tipo: Vivienda; cuartos: Cuarto[]; fachada: { pared: number; techo: number; puerta: number }; objetos: Objeto[]; /** Lo guardado: muebles comprados que no están puestos. */ almacen: Objeto[]; sigue: number; /** Las fotos de los marcos de esta casa, en JPEG chiquito. */ fotos?: Record<string, string> }
 
-export interface Sitio { x0: number; x1: number; z0: number; z1: number; alto: number; puerta: number; /** Medias paredes: en qué x están y hasta qué z llegan. Cada una separa un cuarto del siguiente. */ cortes?: [number, number][]; /** El último cuarto está al aire libre. */ fuera?: boolean }
-export type Vivienda = 'mar' | 'patio' | 'altos';
+export interface Sitio { x0: number; x1: number; z0: number; z1: number; alto: number; puerta: number; /** Medias paredes: en qué x están y hasta qué z llegan. Cada una separa un cuarto del siguiente. */ cortes?: [number, number][]; /** El último cuarto está al aire libre. */ fuera?: boolean; /** De qué x a qué x la pared de atrás es de vidrio. */ ventanal?: [number, number] }
+export type Vivienda = 'mar' | 'patio' | 'altos' | 'apto';
+/** Los barrios al aire libre. */
+export type Barrio = 'calle' | 'centro';
 /** Las viviendas, en metros, con la puerta en +Z. */
-export const VIVIENDAS: Record<Vivienda, { nombre: string; dice: string; precio: number; cuartos: string[]; sitio: Sitio }> = {
-	mar: { nombre: 'Casa del mar', dice: 'Donde empezó todo. Una sala y un cuarto.', precio: 0, cuartos: ['Sala', 'Cuarto'], sitio: { x0: -5, x1: 5, z0: -3.5, z1: 3.5, alto: 2.35, puerta: -2.4, cortes: [[1.6, 0.9]] } },
-	patio: { nombre: 'Casa con patio', dice: 'Sala, cuarto y un patio con grama para tus matas.', precio: 1800, cuartos: ['Sala', 'Cuarto', 'Patio'], sitio: { x0: -6.5, x1: 7.5, z0: -3.5, z1: 3.5, alto: 2.35, puerta: -3.6, cortes: [[-0.4, 0.9], [3.2, 0.4]], fuera: true } },
-	altos: { nombre: 'Casa de altos', dice: 'Dos pisos por fuera. Sala, cocina, cuarto y terraza.', precio: 4500, cuartos: ['Sala', 'Cocina', 'Cuarto', 'Terraza'], sitio: { x0: -8.5, x1: 8.5, z0: -4, z1: 4, alto: 2.5, puerta: -5.6, cortes: [[-2.6, 0.6], [1, 0.9], [4.8, 0.6]], fuera: true } }
+export const VIVIENDAS: Record<Vivienda, { nombre: string; barrio: Barrio; dice: string; precio: number; cuartos: string[]; sitio: Sitio }> = {
+	mar: { nombre: 'Casa del mar', barrio: 'calle', dice: 'Donde empezó todo. Una sala y un cuarto.', precio: 0, cuartos: ['Sala', 'Cuarto'], sitio: { x0: -5, x1: 5, z0: -3.5, z1: 3.5, alto: 2.35, puerta: -2.4, cortes: [[1.6, 0.9]] } },
+	patio: { nombre: 'Casa con patio', barrio: 'calle', dice: 'Sala, cuarto y un patio con grama para tus matas.', precio: 1800, cuartos: ['Sala', 'Cuarto', 'Patio'], sitio: { x0: -6.5, x1: 7.5, z0: -3.5, z1: 3.5, alto: 2.35, puerta: -3.6, cortes: [[-0.4, 0.9], [3.2, 0.4]], fuera: true } },
+	altos: { nombre: 'Casa de altos', barrio: 'calle', dice: 'Dos pisos por fuera. Sala, cocina, cuarto y terraza.', precio: 4500, cuartos: ['Sala', 'Cocina', 'Cuarto', 'Terraza'], sitio: { x0: -8.5, x1: 8.5, z0: -4, z1: 4, alto: 2.5, puerta: -5.6, cortes: [[-2.6, 0.6], [1, 0.9], [4.8, 0.6]], fuera: true } },
+	apto: { nombre: 'Apartamento del centro', barrio: 'centro', dice: 'Cuarto piso, con un ventanal que ve toda la ciudad. Sala, cocina, cuarto y balcón.', precio: 7500, cuartos: ['Sala', 'Cocina', 'Cuarto', 'Balcón'], sitio: { x0: -8.5, x1: 8.5, z0: -4, z1: 4, alto: 2.7, puerta: -4.6, cortes: [[-0.6, 0.2], [2.6, 0.9], [6, 0.6]], fuera: true, ventanal: [-7.9, -1.2] } }
 };
 export const TIPOS = Object.keys(VIVIENDAS) as Vivienda[];
 export const CASA = VIVIENDAS.mar.sitio;
@@ -80,6 +83,8 @@ export const mediasParedes = (s: Sitio) => (s.cortes ?? []).map(([x, z]) => ({ x
 export function cabe(o: Objeto, casa: Casa, s: Sitio = sitioDe(casa)): boolean {
 	const m = MUEBLE.get(o.id)!;
 	if (m.va === 'pared') {
+		// Del vidrio no se cuelga nada.
+		if (s.ventanal && o.g === 0 && o.x + m.w / 2 > s.ventanal[0] && o.x - m.w / 2 < s.ventanal[1]) return false;
 		const eje = o.g === 0 || o.g === 4;
 		if (o.g === 4 && Math.abs(o.x - s.puerta) < m.w / 2 + 0.55 && o.y! - m.h / 2 < 1.9) return false;
 		return !casa.objetos.some((q) => { const t = MUEBLE.get(q.id)!; return q.n !== o.n && t.va === 'pared' && q.g === o.g && Math.abs(eje ? q.x - o.x : q.z - o.z) < (m.w + t.w) / 2 - 0.02 && Math.abs(q.y! - o.y!) < (m.h + t.h) / 2 - 0.02; });
@@ -130,6 +135,7 @@ export function nuevoObjeto(casa: Casa, id: string): Objeto { const m = MUEBLE.g
 const cu = (pared: number, pared2: number, papel: Losa, piso: Losa, tono: number): Cuarto => ({ pared, pared2, papel, piso, tono });
 const PINTURA: Record<Vivienda, { cuartos: Cuarto[]; fachada: Casa['fachada'] }> = {
 	mar: { cuartos: [cu(0xa6ece0, 0xfff6e6, 'pared', 'tablas', 0xdba869), cu(0xffc2cf, 0xfff6e6, 'rayas', 'espiga', 0xf0d3a4)], fachada: { pared: 0xffd98a, techo: 0xe8543a, puerta: 0x148a94 } },
+	apto: { cuartos: [cu(0xf6d5e8, 0xfff6e6, 'pared', 'espiga', 0xc98a5a), cu(0xaddcff, 0xfff6e6, 'cuadros', 'damero', 0xfff6e6), cu(0xdcc3ff, 0xfff6e6, 'estrellas', 'tablas', 0xe8c79a), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xf2c9a8)], fachada: { pared: 0xff9f86, techo: 0x6a3fb0, puerta: 0x35c3b8 } },
 	patio: { cuartos: [cu(0xffd98a, 0xfff6e6, 'pared', 'espiga', 0xb97a45), cu(0xaddcff, 0xfff6e6, 'estrellas', 'tablas', 0xf0d3a4), cu(0xfff6e6, 0xfff6e6, 'pared', 'grama', 0x8fd46a)], fachada: { pared: 0xaddcff, techo: 0x2c62c9, puerta: 0xffb52e } },
 	altos: { cuartos: [cu(0xffc2cf, 0xfff6e6, 'pared', 'tablas', 0xdba869), cu(0xfff6e6, 0xffb52e, 'cuadros', 'damero', 0x9edccf), cu(0xdcc3ff, 0xfff6e6, 'flores', 'espiga', 0xf0d3a4), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xffc9a8)], fachada: { pared: 0xffc2cf, techo: 0x6a3fb0, puerta: 0xfff6e6 } }
 };
@@ -137,7 +143,7 @@ const PINTURA: Record<Vivienda, { cuartos: Cuarto[]; fachada: Casa['fachada'] }>
 export function casaInicial(dueno: string, tipo: Vivienda = 'mar'): Casa {
 	const s = VIVIENDAS[tipo].sitio, c: Casa = { fotos: {}, dueno, tipo, sigue: 1, ...structuredClone(PINTURA[tipo]), objetos: [], almacen: [] };
 	const pon = (id: string, x: number, z: number, g = 0, y?: number, mas: Partial<Objeto> = {}) => { c.objetos.push({ ...nuevoObjeto(c, id), x, z, g, ...(y === undefined ? {} : { y }), ...mas }); };
-	if (tipo !== 'mar') { const bordes = [s.x0, ...s.cortes!.map((q) => q[0])]; for (let k = 0; k + 1 < bordes.length; k++) pon('ventana', (bordes[k] + bordes[k + 1]) / 2, s.z0, 0, 1.3); pon('ventana', s.x0, 0.5, 2, 1.3); return c; }
+	if (tipo !== 'mar') { const bordes = [s.x0, ...s.cortes!.map((q) => q[0])]; for (let k = 0; k + 1 < bordes.length; k++) if (!s.ventanal || k) pon('ventana', (bordes[k] + bordes[k + 1]) / 2, s.z0, 0, 1.3); pon('ventana', s.x0, 0.5, 2, 1.3); return c; }
 	pon('ventana', -2.4, -3.5, 0, 1.3); pon('ventana', 3.4, -3.5, 0, 1.3); pon('ventana', -5, 0.5, 2, 1.3);
 	pon('cama', 3.6, -2.5); pon('ropero', 2.4, -3.2); pon('tapete', -2.4, -1.2); pon('sofa', -2.4, -2.6); pon('lampara', -4.4, -2.9);
 	for (const id of ['mesita', 'monstera', 'velador', 'lamparita', 'paisaje', 'osito']) c.almacen.push(nuevoObjeto(c, id));

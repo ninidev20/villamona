@@ -21,5 +21,6 @@ export const ICONOS: Record<string, string[]> = {
 	nota: ['##########..', '#oooooooo##.', '#o####ooooo#', '#oooooooooo#', '#o#######oo#', '#oooooooooo#', '#o######ooo#', '#oooooooooo#', '#o####ooooo#', '#oooooooooo#', '############', '............'],
 	camara: ['............', '....####....', '...#oooo#...', '############', '#oooooooo#o#', '#ooo####ooo#', '#oo#aaaa#oo#', '#oo#aoaa#oo#', '#oo#aaaa#oo#', '#ooo####ooo#', '#oooooooooo#', '############'],
 	estrella: ['.....##.....', '....#aa#....', '....#aa#....', '...#aaaa#...', '####aaaa####', '#aaaaaaaaaa#', '.#aaaaaaaa#.', '..#aaaaaa#..', '..#aaaaaa#..', '.#aaa##aaa#.', '.#a##..##a#.', '.##......##.'],
+	rueda: ['...######...', '..#oooooo#..', '.#oo####oo#.', '#oo#a##a#oo#', '#o#aa##aa#o#', '#o#######.o#', '#o#######.o#', '#o#aa##aa#o#', '#oo#a##a#oo#', '.#oo####oo#.', '..#oooooo#..', '...######...'],
 	copiar: ['.#######....', '.#ooooo#....', '.#ooooo#....', '.#oo########', '.#oo#oooooo#', '.#oo#o####o#', '.#oo#oooooo#', '.####o####o#', '....#oooooo#', '....#o###oo#', '....#oooooo#', '....########']
 };

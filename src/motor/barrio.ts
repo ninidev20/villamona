@@ -6,14 +6,14 @@ import type { Vivienda } from '../nucleo/casa';
 
 const CR = 0xfff6e6, DO = 0xffcf5a, OS = 0x3a2c48, HO = 0x3f9d57, HO2 = 0x86cf5b, MA = 0xb97a45;
 /** Letras de cinco puntos para los letreros. */
-const ABC: Record<string, string> = { A: '01110100011111110001', L: '10000100001000011111', P: '11110100011111010000', E: '11111111101000011111', R: '11110100011111010001', C: '01111100001000001111', H: '10001111111000110001', M: '11011101011000110001', U: '10001100011000101110', B: '11110111101000111110', S: '01111011100000111110', ' ': '' };
-function letrero(f: Forma, t: string, x: number, y: number, z: number, p: number, c: Color) {
+export const ABC: Record<string, string> = { A: '01110100011111110001', L: '10000100001000011111', P: '11110100011111010000', E: '11111111101000011111', R: '11110100011111010001', C: '01111100001000001111', H: '10001111111000110001', M: '11011101011000110001', U: '10001100011000101110', B: '11110111101000111110', S: '01111011100000111110', F: '11111100001111010000', V: '10001100011000101110', I: '11111001000010011111', O: '01110100011000101110', T: '11111001000010000100', D: '11110100011000111110', G: '01111100001001101111', N: '11001101011001110001', Y: '10001010100010000100', '¡': '00100000000010000100', ' ': '' };
+export function letrero(f: Forma, t: string, x: number, y: number, z: number, p: number, c: Color) {
 	const an = t.length * 6 * p - p;
 	[...t].forEach((l, k) => [...(ABC[l] ?? '')].forEach((b, i) => { if (b === '1') f.tabla(x - an / 2 + (k * 6 + (i % 5) + 0.5) * p, y + (3 - Math.floor(i / 5)) * p * 1.25, z, p, p * 1.25, 0.05, c); }));
 }
-interface Traje { pared: Color; techo: Color; puerta: Color; borde: Color; persiana: Color }
+export interface Traje { pared: Color; techo: Color; puerta: Color; borde: Color; persiana: Color }
 /** Una casa de tablas con techo de zinc a dos aguas. El frente da a +Z en z = 0. */
-function casita(f: Forma, cx: number, w: number, h: number, t: Traje, portal: boolean) {
+export function casita(f: Forma, cx: number, w: number, h: number, t: Traje, portal: boolean) {
 	const D = 4.4, b = 0.28;
 	f.en(cx, 0, 0, 0, 0, 0, () => {
 		f.tela(T.adoquin, 32, () => f.caja(0, b / 2, -D / 2, w + 0.1, b, D + 0.1, 0xcfc4d6, 0.02));
@@ -35,13 +35,13 @@ function casita(f: Forma, cx: number, w: number, h: number, t: Traje, portal: bo
 		}
 	});
 }
-function escalones(f: Forma) { f.tela(T.adoquin, 32, () => { f.caja(0, 0.045, 1.48, 1.25, 0.09, 0.34, 0xe9e2f2, 0.015); f.caja(0, 0.1, 1.25, 1.15, 0.2, 0.2, 0xe9e2f2, 0.015); }); }
-function puerta(f: Forma, x: number, b: number, t: Traje) {
+export function escalones(f: Forma) { f.tela(T.adoquin, 32, () => { f.caja(0, 0.045, 1.48, 1.25, 0.09, 0.34, 0xe9e2f2, 0.015); f.caja(0, 0.1, 1.25, 1.15, 0.2, 0.2, 0xe9e2f2, 0.015); }); }
+export function puerta(f: Forma, x: number, b: number, t: Traje) {
 	f.tela(T.madera, 32, () => { f.caja(x, b + 0.93, 0.02, 1.08, 1.86, 0.1, t.borde, 0.015); f.caja(x, b + 0.9, 0.06, 0.86, 1.72, 0.06, t.puerta, 0.015); });
 	f.tela(T.madera, 32, () => { for (const y of [0.4, 0.86]) f.caja(x, b + y, 0.095, 0.6, 0.34, 0.02, t.puerta, 0.012); });
 	f.luce(0.4, () => f.tela(T.vidrio, 32, () => f.caja(x, b + 1.4, 0.09, 0.56, 0.42, 0.02, P(7), 0.02))); f.bola(x + 0.32, b + 0.82, 0.13, 0.04, DO, 1, 1, 10);
 }
-function ventana(f: Forma, x: number, y: number, t: Traje, w = 0.86, flores = true) {
+export function ventana(f: Forma, x: number, y: number, t: Traje, w = 0.86, flores = true) {
 	f.luce(0.45, () => f.tela(T.vidrio, 32, () => f.tabla(x, y, 0.03, w, 0.95, 0.03, P(7))));
 	f.tela(T.madera, 32, () => { for (const s of [-1, 1]) { f.caja(x + s * (w / 2 + 0.03), y, 0.05, 0.08, 1.06, 0.07, t.borde, 0.01); f.caja(x, y + s * 0.5, 0.05, w + 0.14, 0.08, 0.07, t.borde, 0.01); f.tela(T.zinc, 32, () => f.en(x + s * (w / 2 + 0.27), y, 0.05, 0, 0, 0, () => f.en(0, 0, 0, 0, 0, Math.PI / 2, () => f.caja(0, 0, 0, 1.02, 0.36, 0.05, t.persiana, 0.01)))); } f.caja(x, y, 0.05, 0.05, 0.96, 0.05, t.borde, 0.006); f.caja(x, y, 0.05, w, 0.05, 0.05, t.borde, 0.006); });
 	if (flores) { f.tela(T.madera, 32, () => f.caja(x, y - 0.66, 0.16, w + 0.2, 0.2, 0.24, MA, 0.015)); const C = [0xff7fa4, 0xffd98a, 0xef3f6b, 0xfff6e6, 0xa57be8]; for (let k = 0; k < 9; k++) { const q = x - w / 2 + (k / 8) * w; f.bola(q, y - 0.53, 0.16 + (k % 2) * 0.05, 0.08, k % 2 ? HO : HO2, 0.8, 1, 7); if (k % 2 === 0) f.bola(q, y - 0.44, 0.2, 0.055, C[(k / 2) % 5], 0.9, 1, 7); } }
@@ -53,9 +53,9 @@ export function palma(f: Forma, x: number, z: number, h: number, g: number, y = 
 	for (let k = 0; k < 3; k++) f.bola(a + Math.cos(k * 2.1) * 0.13, b - 0.1, c + Math.sin(k * 2.1) * 0.13, 0.1, 0x7d4c33, 1, 1, 8);
 	for (let k = 0; k < 11; k++) f.en(a, b, c, -0.5 + (k % 3) * 0.32, k * 2.4 + g, 0, () => { const C = [0x3f9d57, 0x5fb457, 0x86cf5b][k % 3]; f.hoja(0.85, 0.34, C, 0.32); f.en(0, -0.1, 0.78, 0.7, 0, 0, () => f.hoja(0.62, 0.28, C, 0.32)); });
 }
-function arbusto(f: Forma, x: number, z: number, r: number, c: number, fl?: number) { f.tela(T.grama, 32, () => { f.bola(x, r * 0.55, z, r, c, 0.85, 1, 11); f.bola(x + r * 0.7, r * 0.4, z + r * 0.2, r * 0.66, c, 0.9, 1, 9); f.bola(x - r * 0.65, r * 0.42, z + r * 0.25, r * 0.7, c, 0.9, 1, 9); }); if (fl) for (let k = 0; k < 9; k++) { const g = k * 2.4, q = 0.25 + (k % 3) * 0.25; f.bola(x + Math.cos(g) * r * (0.5 + q * 0.6), r * (1.18 - q * 0.62), z + Math.abs(Math.sin(g)) * r * 0.9 * (q + 0.35), 0.055, fl, 0.9, 1, 6); } }
-function farol(f: Forma, x: number, z: number) { f.en(x, 0, z, 0, 0, 0, () => { f.torno([[0.14, 0], [0.14, 0.08], [0.06, 0.16], [0.045, 0.3], [0.04, 2.2]], 0x283a86, 12); f.torno([[0.05, 2.2], [0.17, 2.26], [0.2, 2.3], [0.17, 2.32]], 0x283a86, 12); f.luce(0.55, () => f.torno([[0.13, 2.3], [0.17, 2.56], [0.12, 2.58]], 0xffe9b0, 12)); f.torno([[0.21, 2.56], [0.2, 2.6], [0.05, 2.74], [0, 2.8]], 0x283a86, 12); }); }
-function banca(f: Forma, x: number, z: number, g: number, c: number) { f.en(x, 0, z, 0, g, 0, () => f.tela(T.madera, 32, () => { for (let k = 0; k < 3; k++) f.cojin(0, 0.34, -0.14 + k * 0.14, 1.4, 0.05, 0.12, c, 0.02, 2); for (let k = 0; k < 2; k++) f.en(0, 0.52 + k * 0.15, -0.24 - k * 0.02, -0.12, 0, 0, () => f.cojin(0, 0, 0, 1.4, 0.12, 0.05, c, 0.02, 2)); for (const s of [-1, 1]) { f.palo([s * 0.56, 0, 0.14], [s * 0.56, 0.34, 0.12], 0.03, OS, 7); f.palo([s * 0.56, 0, -0.24], [s * 0.56, 0.75, -0.27], 0.03, OS, 7); } })); }
+export function arbusto(f: Forma, x: number, z: number, r: number, c: number, fl?: number) { f.tela(T.grama, 32, () => { f.bola(x, r * 0.55, z, r, c, 0.85, 1, 11); f.bola(x + r * 0.7, r * 0.4, z + r * 0.2, r * 0.66, c, 0.9, 1, 9); f.bola(x - r * 0.65, r * 0.42, z + r * 0.25, r * 0.7, c, 0.9, 1, 9); }); if (fl) for (let k = 0; k < 9; k++) { const g = k * 2.4, q = 0.25 + (k % 3) * 0.25; f.bola(x + Math.cos(g) * r * (0.5 + q * 0.6), r * (1.18 - q * 0.62), z + Math.abs(Math.sin(g)) * r * 0.9 * (q + 0.35), 0.055, fl, 0.9, 1, 6); } }
+export function farol(f: Forma, x: number, z: number) { f.en(x, 0, z, 0, 0, 0, () => { f.torno([[0.14, 0], [0.14, 0.08], [0.06, 0.16], [0.045, 0.3], [0.04, 2.2]], 0x283a86, 12); f.torno([[0.05, 2.2], [0.17, 2.26], [0.2, 2.3], [0.17, 2.32]], 0x283a86, 12); f.luce(0.55, () => f.torno([[0.13, 2.3], [0.17, 2.56], [0.12, 2.58]], 0xffe9b0, 12)); f.torno([[0.21, 2.56], [0.2, 2.6], [0.05, 2.74], [0, 2.8]], 0x283a86, 12); }); }
+export function banca(f: Forma, x: number, z: number, g: number, c: number) { f.en(x, 0, z, 0, g, 0, () => f.tela(T.madera, 32, () => { for (let k = 0; k < 3; k++) f.cojin(0, 0.34, -0.14 + k * 0.14, 1.4, 0.05, 0.12, c, 0.02, 2); for (let k = 0; k < 2; k++) f.en(0, 0.52 + k * 0.15, -0.24 - k * 0.02, -0.12, 0, 0, () => f.cojin(0, 0, 0, 1.4, 0.12, 0.05, c, 0.02, 2)); for (const s of [-1, 1]) { f.palo([s * 0.56, 0, 0.14], [s * 0.56, 0.34, 0.12], 0.03, OS, 7); f.palo([s * 0.56, 0, -0.24], [s * 0.56, 0.75, -0.27], 0.03, OS, 7); } })); }
 
 /** Lo que estorba al caminar: cajas x0 z0 x1 z1, y redondos x z radio. */
 export const CAJAS: number[][] = [[-11.4, -5, -5.6, 0.55], [-3, -5, 3, 0.35], [5.6, -5, 11.4, 0.55], [-3, 0.2, -0.75, 1.35], [0.75, 0.2, 3, 1.35], [10.7, 2.3, 12.5, 4.0], [-3.0, 6.6, -1.4, 7.2], [-15, 13.7, -9.9, 20], [-8.3, 13.7, 15, 20], [-14.1, 0.1, -11.75, 1.55]];
@@ -66,6 +66,10 @@ export const MUELLE = { x0: -9.8, x1: -8.4, z0: 12.2, z1: 19.2 };
 export const suelo = (x: number, z: number) => (x > MUELLE.x0 - 0.05 && x < MUELLE.x1 + 0.05 && z > MUELLE.z0 ? 0.12 : z > 10.2 ? -Math.min(0.62, (z - 10.2) * 0.13) : 0);
 export const FAROLES: [number, number][] = [[-4.35, 1.9], [4.35, 1.9], [-6.4, 8.6]];
 
+/** Un arco con letrero para pasar de un barrio a otro. Cruza la vía a lo largo de Z. */
+export function arco(f: Forma, x: number, z: number, t: string, c: Color) {
+	f.en(x, 0, z, 0, 0, 0, () => { for (const s of [-1, 1]) { f.tela(T.adoquin, 32, () => f.caja(0, 0.2, s * 1.9, 0.5, 0.4, 0.5, 0xe9e2f2, 0.03)); f.tela(T.madera, 32, () => f.caja(0, 1.5, s * 1.9, 0.24, 2.3, 0.24, CR, 0.03)); f.bola(0, 2.78, s * 1.9, 0.17, DO, 1, 1, 12); for (let k = 0; k < 6; k++) f.bola(0.12 * (k % 2 ? 1 : -1), 0.5 + k * 0.1, s * 1.9 + 0.14 * ((k % 3) - 1), 0.12, [HO, HO2, 0xff7fa4][k % 3], 0.8, 1, 8); } f.tela(T.madera, 32, () => f.cojin(0, 2.5, 0, 0.16, 0.62, 4.3, CR, 0.05, 2)); for (const s of [1, -1]) f.en(s * 0.1, 0, 0, 0, (s * Math.PI) / 2, 0, () => letrero(f, t, 0, 2.34, 0, 0.066, c)); });
+}
 export function barrio(): Forma {
 	const f = new Forma();
 	// ── Piso ──
@@ -134,6 +138,7 @@ export function barrio(): Forma {
 	for (let k = 0; k < 16; k++) { const x = -13 + ((k * 3.9) % 26), z = 11.6 + ((k * 1.37) % 2); f.bola(x, suelo(x, z) + 0.02, z, 0.05, [0xffc2cf, 0xfff6e6, 0xffd98a][k % 3], 0.6, 1, 6); }
 	// Cerquita de la plaza.
 	f.tela(T.madera, 32, () => { for (let k = 0; k < 34; k++) { const x = -14 + k * 0.42; if ((x > -10.3 && x < -8) || x > -1) continue; f.caja(x, 0.24, 9.95, 0.11, 0.48, 0.05, CR, 0.03); } f.caja(-12.15, 0.3, 9.97, 3.7, 0.06, 0.04, CR, 0.008); f.caja(-4.6, 0.3, 9.97, 6.8, 0.06, 0.04, CR, 0.008); });
+	arco(f, 14.35, 3.1, 'CENTRO', 0xef3f6b);
 	// Banderines de lado a lado de la calle.
 	for (const x of [-4.35, 4.35]) { const n = 14, q = (k: number) => [x + Math.sign(x) * -(k / n) * 3.1, 2.62 - Math.sin((k / n) * Math.PI) * 0.4, 1.9 + (k / n) * 2.7]; for (let k = 0; k < n; k++) { const a = q(k), b = q(k + 1), c = [0xef3f6b, 0xffd98a, 0x35c3b8, 0xa57be8][k % 4]; f.palo(a, b, 0.008, CR, 4); const i = f.v.length / 16; for (const s of [1, -1]) for (const p of [a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.24, (a[2] + b[2]) / 2]]) f.vert(p[0] + s * 0.003, p[1], p[2], s, 0, s * 0.6, c); const v = x > 0 ? 0 : 3; f.i.push(i + v, i + v + 1, i + v + 2, i + 3 - v, i + 5 - v, i + 4 - v); } }
 	return f;

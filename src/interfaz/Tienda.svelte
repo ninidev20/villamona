@@ -9,6 +9,7 @@
 	let { j }: { j: Juego } = $props();
 	let clase: Clase = $state('sentarse'), ver: string = $state(''), cual: Coleccion | '' = $state('');
 	$effect(() => { if (j.enTienda) { ver = j.enTienda; cual = ''; clase = MUEBLE.get(j.enTienda)?.clase ?? clase; } });
+	$effect(() => { if (j.deClase) { clase = j.deClase; cual = ''; ver = ''; j.deClase = ''; } });
 	const col = $derived(COLECCIONES.find((q) => q.id === cual)), lista = $derived(cual ? piezasDe(cual) : VENTA.filter((m) => m.clase === clase && !m.col)), m = $derived(ver ? MUEBLE.get(ver) : undefined), tengo = $derived(m ? [...j.p.casa.objetos, ...j.p.casa.almacen].filter((o) => o.id === m.id).length : 0);
 	const foto = (id: string) => { const q = MUEBLE.get(id)!; return j.retratos.mueble({ id, a: q.a, b: q.b, d: q.disenoA ?? 'liso' }); };
 </script>
