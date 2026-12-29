@@ -15,7 +15,7 @@ const abre = async (o = {}, nombre = '', donde = url, juegos = null, nube = { da
 };
 const foto = (p, n) => p.screenshot({ path: `${sal}/${cual}-${n}.png` }), boton = (p, n) => p.getByRole('button', { name: n, exact: true }).first();
 /** Nada puede salirse de la pantalla. */
-const cabe = async (p, d) => { const l = await p.evaluate(() => [...document.querySelectorAll('button, h2, input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.closest('.rueda, .tira') && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1); }).map((e) => e.textContent.trim().slice(0, 24))); if (l.length) mal.push(`${d}: se sale ${l.join(', ')}`); };
+const cabe = async (p, d) => { const l = await p.evaluate(() => [...document.querySelectorAll('button, h2, input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.closest('.rueda, .tira') && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1); }).map((e) => e.textContent.trim().slice(0, 24))); if (l.length) mal.push(`${d}: se sale ${l.join(', ')}`); const c = await p.evaluate(() => [...document.querySelectorAll('button')].filter((e) => e.clientWidth && !e.closest('.tira') && e.scrollWidth > e.clientWidth + 3).map((e) => e.textContent.trim().slice(0, 24))); if (c.length) mal.push(`${d}: se corta ${c.join(', ')}`); };
 /** La foto tiene que traer un barrio dibujado, no una pantalla lisa. */
 const colores = async (p) => { const f = (await p.screenshot()).toString('base64'), n = await p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 64, 64); const q = x.getImageData(0, 0, 64, 64).data, s = new Set(); for (let k = 0; k < q.length; k += 4) s.add((q[k] >> 4) * 256 + (q[k + 1] >> 4) * 16 + (q[k + 2] >> 4)); return s.size; }, f); return n; };
 /** Una máquina sin tarjeta gráfica puede tardar en el primer dibujo: se mira hasta diez segundos, y se dice cuánto tardó. */
@@ -75,7 +75,10 @@ try {
 		if (hay) {
 			await boton(p, 'English').click(); await boton(p, 'Continue').waitFor({ timeout: 20000 }); await cabe(p, 'inglés portada'); await foto(p, 'ingles'); await p.locator('.jugar').click(); await boton(p, 'Decorate').waitFor({ timeout: 20000 }); await boton(p, 'Decorate').click(); await p.getByText('Walls and floor').waitFor({ timeout: 20000 }); await cabe(p, 'inglés decorar'); await foto(p, 'ingles-decorar'); await boton(p, 'Done').click();
 			await boton(p, 'Settings').click(); await boton(p, 'Español').waitFor({ timeout: 20000 }); await cabe(p, 'inglés ajustes'); const t = await p.evaluate(() => document.body.innerText); if (/[¿¡]|\b(tu|con|del|para)\b/i.test(t)) mal.push(`inglés: quedó algo en español: ${t.match(/.{0,20}([¿¡]|\b(tu|con|del|para)\b).{0,20}/i)[0]}`); await foto(p, 'ingles-ajustes');
-			await boton(p, 'Español').click(); await boton(p, 'Seguir').waitFor({ timeout: 20000 }); cuenta('inglés: se cambia de ida y vuelta con la misma partida');
+			// Cada pantalla, en los dos idiomas, a 320 de ancho: nada se sale ni se corta.
+			const todas = async (en) => { if (!(await p.evaluate(() => 'villa' in window))) return; for (const q of ['ajustes', 'amigos', 'casas', 'diario', 'mapa', 'garaje', 'mascotas', 'muebleria', 'pasarela', 'edificio', 'gestos']) { await p.evaluate((q) => { villa.cerrar(); villa.panel = q; }, q); await p.waitForTimeout(350); await cabe(p, `${en} ${q}`); } await p.evaluate(() => { villa.cerrar(); villa.verCompleta(''); }); await p.waitForTimeout(350); await cabe(p, `${en} completa`); await p.evaluate(() => { villa.cerrar(); villa.vende = null; villa.panel = 'ajustes'; }); };
+			await todas('inglés');
+			await boton(p, 'Español').click(); await boton(p, 'Seguir').waitFor({ timeout: 20000 }); await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await todas('español'); cuenta('inglés: se cambia de ida y vuelta con la misma partida');
 		}
 		await p.context().close();
 	}

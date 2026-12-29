@@ -228,8 +228,8 @@ Pedida el 29 dic 2026 y adelantada. La primera parte ya está hecha (versión 0.
 **Entra**
 - La demo separada del juego completo, con la misma partida. **Ya está (0.9.0):** ver «La demo» más abajo.
 - Inglés completo, revisado por alguien que lo hable. **Ya se juega (0.17.0):** los casi 2,800 textos, en `/villamona/en/`, con la misma partida y sin pesar más. Se cambia desde la portada o los ajustes. Falta que lo lea alguien que lo hable. Si a un texto nuevo le falta su traducción, el juego no se arma.
-- Cuenta NiniDev20 y compra única. Todo probado primero en modo de prueba.
-- Medir cuántas horas toma verlo todo y equilibrar precios y pagas con ese dato.
+- Cuenta NiniDev20 y compra única. Todo probado primero en modo de prueba. **El juego ya sabe venderse (0.18.0), apagado:** cuando el catálogo de la cuenta lo ponga a la venta, la ventana del completo muestra el precio y el botón, que lleva a pagar en ninidev20.dev. Aquí no hay precio ni interruptor. Faltan el producto en la tienda y la compra de prueba.
+- Medir cuántas horas toma verlo todo y equilibrar precios y pagas con ese dato. **Ya está (0.18.0):** `bun herramientas/horas.ts` calcula unas 8 horas y media de historias, encargos y trabajos hasta el último nivel, 14 para tener además las casas y los vehículos, y 26 para comprarlo todo. Son tiempos estimados, no de gente jugando. Para llegar ahí, el nivel 5 de un trabajo ahora paga el doble que el 1.
 
 **Está lista cuando** una compra de prueba abre el juego completo en dos aparatos y la demo nunca lo abre.
 **Espera permiso:** cobrar de verdad.

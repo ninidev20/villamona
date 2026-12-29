@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { loTiene } from '../src/juego/completa';
-import { leerQuien } from '../src/juego/cuenta';
+import { leerQuien, leerVenta } from '../src/juego/cuenta';
 import { BARRIOS } from '../src/juego/barrios';
 import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../src/nucleo/demo';
 import { HISTORIAS } from '../src/nucleo/historias';
@@ -24,5 +24,11 @@ describe('la demo', () => {
 		for (const q of [null, undefined, 'x', { error: 'x' }, 3]) expect(await dice(q)).toBe(null);
 		// En el aparato no queda el correo, solo un código que distingue cuentas.
 		const q = (await leerQuien({ cuenta: { correo: 'Ana@Ejemplo.com', nombre: 'Ana', juegos: [] } }))!; expect(q.de).toMatch(/^[0-9a-f]{12}$/); expect(q.de).toBe((await leerQuien({ cuenta: { correo: 'ana@ejemplo.com' } }))!.de);
+	});
+	test('solo se puede comprar cuando la cuenta lo pone a la venta', () => {
+		const con = (v: unknown) => leerVenta({ cuenta: null, ventas: { noctara: { precio: '4.99 USD', pronto: false }, villamona: v } });
+		expect(con({ precio: '4.99 USD', cobra: 'Tebex', pronto: false })).toBe('4.99 USD');
+		for (const v of [undefined, null, {}, { precio: '4.99 USD' }, { precio: '4.99 USD', pronto: true }, { precio: '', pronto: false }, { precio: 5, pronto: false }]) expect(con(v)).toBe(null);
+		for (const r of [undefined, null, 'x', 3, {}, { ventas: null }]) expect(leerVenta(r)).toBe(null);
 	});
 });
