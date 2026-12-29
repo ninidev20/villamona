@@ -2935,6 +2935,6 @@
 	"Ya abriste el tuyo": "You already opened yours",
 	"Otro calendario, con 30 premios nuevos": "Another calendar, with 30 new prizes",
 	"Mañana": "Tomorrow",
-	"Día {}": "Day {}",
-	"Día {}: {}{}": "Day {}: {}{}"
+	"Día {}": "Day {0}",
+	"Día {}: {}{}": "Day {0}: {1}{2}"
 }
