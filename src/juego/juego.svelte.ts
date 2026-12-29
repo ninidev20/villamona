@@ -1,5 +1,6 @@
 // El juego: junta el mundo, la gente, la cámara y lo que hace quien juega. La interfaz solo mira estos datos
 // y llama a estos métodos.
+import { empezoPartida } from './latido';
 import { untrack } from 'svelte';
 import { barrio, espuma, mata, miCasa } from '../motor/barrio';
 import { ALTO3, FOGATA, TELESCOPIO, TRONCOS } from '../motor/plano3';
@@ -215,10 +216,10 @@ export class Juego {
 	jugar(con: '' | 'amigos' | 'plaza' = '') {
 		this.sonido.despertar(); this.sonido.son('puerta');
 		if (!this.p.nombre) { this.pantalla = 'crear'; return; }
-		this.pantalla = 'jugando';
+		this.pantalla = 'jugando'; empezoPartida();
 		if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else if (con === 'plaza') void this.irAPlaza().then(() => { if (this.lugar === 'calle' && !this.sala) this.ir('casa'); }); else { this.ir('casa'); if (con) setTimeout(() => { this.panel = 'amigos'; }, 700); }
 	}
-	crear(nombre: string) { this.p.nombre = nombreLimpio(nombre) || 'Vecino'; this.yo.nombre = this.p.nombre; this.pantalla = 'jugando'; this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else this.ir('casa'); }
+	crear(nombre: string) { this.p.nombre = nombreLimpio(nombre) || 'Vecino'; this.yo.nombre = this.p.nombre; this.pantalla = 'jugando'; empezoPartida(); this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else this.ir('casa'); }
 	decir(t: string) { this.aviso = { t, n: (this.aviso?.n ?? 0) + 1 }; }
 
 	// ── Ir de un lugar a otro ──
