@@ -48,5 +48,5 @@
 	.ojo { background: #ffe1d6; padding: 8px 10px; font-weight: 800; margin: 0 0 8px; } .nota a { color: inherit; font-weight: 800; }
 	summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; } details p { margin: 0 0 8px; }
 	ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 2px; } li { display: flex; align-items: center; gap: 8px; } li span { flex: 1; } li .boton { min-width: 52px; }
-	textarea, input[type='text'] { width: 100%; border: 3px solid var(--linea); border-radius: 0; background: #fff; padding: 8px; font-size: 16px; user-select: text; -webkit-user-select: text; } .pegar { flex-wrap: nowrap; margin-top: 6px; } .borrar { margin: 12px 0; }
+	textarea, input[type='text'] { width: 100%; border: 3px solid var(--linea); border-radius: 0; background: #fff; padding: 8px; font-size: 16px; user-select: text; -webkit-user-select: text; } .pegar { flex-wrap: nowrap; margin-top: 6px; } .pegar button { flex: none; } .borrar { margin: 12px 0; }
 </style>

@@ -45,7 +45,7 @@
 	.dice { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 6px 8px 8px 12px; } .dice p { flex: 1; margin: 0; } small { display: block; font-weight: 700; font-size: 14px; line-height: 1.2; color: var(--suave); }
 	.lista { flex: 1; min-width: 0; padding: 0 4px 6px; } .ancho { width: 100%; justify-content: center; } ul { list-style: none; margin: 0; padding: 2px; display: grid; gap: 6px; } li { display: flex; align-items: center; gap: 9px; background: var(--papel2); padding: 3px 5px 5px; box-shadow: 0 0 0 2px #e2c796; } li .cara { width: 44px; flex: none; } li p { flex: 1; margin: 0; line-height: 1.2; } li.llama { background: #ffe9b8; } li.amigo { background: #e2f6d8; }
 	@media (orientation: portrait) { section { max-height: none; padding: 8px 8px; } h2 { font-size: 28px; } .dos { flex-direction: column; gap: 6px; } .plano { width: min(100% - 6px, 48vh); height: auto; align-self: center; } nav { gap: 2px; } }
-	@media (max-width: 400px) { nav .boton { font-size: 17px; padding-inline: 6px; gap: 4px; } } @media (max-height: 480px) { h2 { font-size: 25px; } section { padding: 6px 10px; gap: 2px; } }
+	@media (max-width: 400px) { nav { flex-wrap: wrap; } nav .boton { font-size: 17px; padding-inline: 6px; gap: 4px; } } @media (max-height: 480px) { h2 { font-size: 25px; } section { padding: 6px 10px; gap: 2px; } }
 	@media (prefers-reduced-motion: reduce) { .yo .cara { animation: none; } }
 	@media (max-width: 345px) { nav { gap: 4px; } nav .boton { padding-inline: 4px; gap: 3px; font-size: 16px; } }
 </style>
