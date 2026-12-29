@@ -3,7 +3,7 @@ import type { Barrio } from './casa';
 import { fiestaDe } from './calendario';
 import { VECINO, VECINOS } from './vecinos';
 export type Sitio = Barrio | 'muebleria' | 'ropa' | 'casa';
-export interface Puesto { /** Cambia cuando toca moverse. */ clave: string; lugar: Sitio; x: number; z: number; giro: number; gesto?: 'sentado' | 'baila'; y?: number; /** Ratos en que se pasea por ahí. */ pasea?: [number, number][]; /** Qué está haciendo, para el diario. */ hace: string }
+export interface Puesto { /** Cambia cuando toca moverse. */ clave: string; lugar: Sitio; x: number; z: number; giro: number; gesto?: 'sentado' | 'baila'; /** Qué tan alto es el asiento, desde el piso de ahí. */ y?: number; /** Ratos en que se pasea por ahí. */ pasea?: [number, number][]; /** Qué está haciendo, para el diario. */ hace: string }
 type Rato = [de: number, a: number, lugar: Sitio, x: number, z: number, giro: number, hace: string, gesto?: 'sentado' | 'baila', y?: number];
 const S = 0.4, B = 0.33;
 export const RATOS: Record<string, Rato[]> = {
@@ -17,7 +17,7 @@ export const RATOS: Record<string, Rato[]> = {
 	ofelia: [[6, 8.5, 'calle', 6.1, 1.75, Math.PI, 'Saludando a las matas de la calle'], [17, 18.5, 'centro', -7.1, 1.48, 0, 'Tomando té en el café', 'sentado', S]],
 	tono: [[18, 21, 'centro', -2.6, 14.6, 0, 'Ensayando en la glorieta']],
 	iris: [[7, 9, 'cerro', 0.2, 11.55, 0, 'Desayunando con un pato', 'sentado', B], [17, 18.8, 'centro', 3.0, 9.6, 0, 'Dándole pan a los patos de la laguna']],
-	simon: [[11.5, 13, 'calle', 9.0, 4.3, 1.9, 'Bajó por un raspado'], [19, 23, 'cerro', 7.55, -5.45, -Math.PI / 2 - 0.4, 'Contando ventanas junto al fuego', 'sentado', 0.33]],
+	simon: [[11.5, 13, 'calle', 9.0, 4.3, 1.9, 'Bajó por un raspado'], [19, 23, 'cerro', 7.55, -5.45, -Math.PI / 2 - 0.4, 'Contando ventanas junto al fuego', 'sentado', 0.34]],
 	coral: [[14, 15.5, 'calle', -7.0, 12.4, 0, 'Grabando las olas'], [18, 20, 'centro', -5.6, 13.2, 1.2, 'Oyendo ensayar a Toño']]
 };
 /** Lo que hacen en su sitio de siempre. */
@@ -28,7 +28,7 @@ export const enHora = (h: number, q?: [number, number]) => !q || en(h, q[0], q[1
 export const barrioDeFiesta = (id: string): 'calle' | 'centro' => (id === 'carnaval' || id === 'mar' ? 'calle' : 'centro');
 export const HORAS_FIESTA: [number, number] = [10, 23.5];
 /** Los puestos de la ronda, alrededor de donde se baila. */
-export const RONDA: Record<'calle' | 'centro', [number, number][]> = { calle: [[-8.7, 3.0], [-7.7, 2.2], [-6.4, 2.0], [-3.4, 2.4], [-2.6, 3.3], [-3.7, 4.1], [-5.0, 4.15], [-6.6, 4.15], [-7.9, 4.0], [-8.9, 4.9], [-5.8, 5.2], [-2.4, 5.0]], centro: [[-2.9, 5.2], [-2.1, 4.2], [-0.8, 3.7], [1.2, 3.7], [2.5, 4.2], [3.3, 5.2], [2.4, 6.3], [0.9, 6.6], [-1.6, 6.4], [-2.6, 7.2], [0.2, 7.7], [3.0, 7.3]] };
+export const RONDA: Record<'calle' | 'centro', [number, number][]> = { calle: [[-8.7, 3.0], [-7.7, 2.2], [-6.4, 2.0], [-3.4, 2.4], [-2.6, 3.3], [-3.7, 4.1], [-5.0, 4.15], [-6.6, 4.15], [-7.9, 4.0], [-8.9, 4.9], [-5.3, 5.05], [-2.4, 5.0]], centro: [[-2.9, 5.2], [-2.1, 4.2], [-0.8, 3.7], [1.2, 3.7], [2.5, 4.2], [3.3, 5.2], [2.4, 6.3], [0.9, 6.6], [-1.6, 6.4], [-2.6, 7.2], [0.2, 7.7], [3.0, 7.3]] };
 export function puestoDe(id: string, dia: number, hora: number): Puesto {
 	const v = VECINO.get(id)!, f = fiestaDe(dia);
 	if (f && en(hora, ...HORAS_FIESTA)) { const b = barrioDeFiesta(f.id), k = VECINOS.indexOf(v), [x, z] = RONDA[b][k % RONDA[b].length], cx = b === 'calle' ? -5.6 : 0.2, cz = b === 'calle' ? 3.1 : 5.2; return { clave: `f${f.id}`, lugar: b, x, z, giro: Math.atan2(cx - x, cz - z), gesto: 'baila', hace: `Bailando en ${f.nombre}` }; }

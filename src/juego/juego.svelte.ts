@@ -8,7 +8,7 @@ import { entero, PUESTO } from '../motor/vehiculos';
 import { AGUAS, BOYAS, FONDO_BAHIA, navegable, NIVEL } from './bahia';
 import { Manada } from './manada';
 import { acariciar, ADORNO, CARINO, cuentaMascota, ESPECIE, hallazgo, leerMascotas, nombreDeMascota, oyeMascota, type Especie, type Mascota, type Va } from '../nucleo/mascotas';
-import { BARRIOS, esFuera, solarDe, type FichaBarrio, type Fuera } from './barrios';
+import { alturaDePuesto, BARRIOS, esFuera, solarDe, type FichaBarrio, type Fuera } from './barrios';
 import { Rodado } from './rodado';
 import { VEHICULO, type Vehiculo } from '../nucleo/vehiculos';
 import { MONTADO, type Gesto } from '../motor/animar';
@@ -28,11 +28,12 @@ import { alAzar, leerAspecto, llevaDe, precioDe, type Aspecto } from '../nucleo/
 import { MANIQUIES, SITIOS, TIENDAS } from '../nucleo/tiendas';
 import { avance, ENCARGO, MATAS, siguiente, VECINO, VECINOS, type Encargo } from '../nucleo/vecinos';
 import { LLAVE } from '../nombre';
+import { ANCHO, aparta, type Bulto } from './apartar';
 import { Actor, Vestidor } from './actor';
 import { aireDe, nublar } from './aire';
 import { Ajuste, calidadInicial, resolucion, TOPES } from './calidad';
 import { camino } from './caminos';
-import { apodoNuevo, type Apodo, codigoDe, escribeApodo, FRASES, GESTOS_EN_LINEA, horaDePlaza, leerApodo, limpiarEstado, TOPE_CASA, TOPE_PLAZA } from '../nucleo/linea';
+import { nombreLibre, apodoNuevo, type Apodo, codigoDe, escribeApodo, FRASES, GESTOS_EN_LINEA, horaDePlaza, leerApodo, limpiarEstado, TOPE_CASA, TOPE_PLAZA } from '../nucleo/linea';
 import { abrirCanal, abrirPlaza, hayCanal, hayPlaza, huellaDe, Juntador, trozos, type Canal } from './red';
 import { Retratos, tintasMueble } from './retratos';
 import { Sonido } from './sonido';
@@ -121,7 +122,7 @@ export class Juego {
 	manchas = new Quads(400); qChispas = new Quads(500);
 	private lienzo!: HTMLCanvasElement;
 	private t = 0; private antes = 0; private cuadro = 0; private vivo = true;
-	private giroCam = 0; private alzaCam = 0.4; private lejos = 5.2; private camX = 0; private camY = 0.8; private camZ = 3; private distCam = 5.2; private alzaVe = 0.4; private corre: [number, number] = [0, 0];
+	private giroCam = 0; private alBorde = 0; private alzaCam = 0.4; private lejos = 5.2; private camX = 0; private camY = 0.8; private camZ = 3; private distCam = 5.2; private alzaVe = 0.4; private corre: [number, number] = [0, 0];
 	escena: Escena | null = null;
 	private ruta: [number, number][] = []; private alLlegar: (() => void) | null = null; private atasco = 0;
 	private sentado: { x: number; z: number } | null = null;
@@ -179,7 +180,7 @@ export class Juego {
 		this.ropero = new Vestidor(this.pintor);
 		this.yo = new Actor(this.ropero, $state.snapshot(this.p.aspecto), this.p.nombre);
 		const fig = (m: Malla, t: (Parameters<typeof tintas>[0])[number][] = []): Figura => ({ malla: m, huesos: uno(), tintas: tintas(t) });
-		this.mallaBarrio('calle'); this.rodado = new Rodado(this.pintor); this.fEspuma = { ...fig(this.pintor.malla(espuma())), sinSombra: true }; this.manada = new Manada(this.pintor, { alto: (x, z) => this.suelo(x, z), pisable: (x, z, r) => this.pisable(x, z, r), get lugar() { return yo.lugar; }, get ajena() { return yo.ajena; }, get hogar() { return yo.hogar; }, get p() { return yo.p; }, get yo() { return yo.yo; }, get dentro() { return yo.dentro; } });
+		this.mallaBarrio('calle'); this.rodado = new Rodado(this.pintor); this.fEspuma = { ...fig(this.pintor.malla(espuma())), sinSombra: true }; this.manada = new Manada(this.pintor, { alto: (x, z) => this.suelo(x, z), pisable: (x, z, r) => this.pisable(x, z, r), get lugar() { return yo.lugar; }, get ajena() { return yo.ajena; }, get hogar() { return yo.hogar; }, get p() { return yo.p; }, get yo() { return yo.yo; }, get gente() { return yo.presentes().map(yo.bulto); }, get dentro() { return yo.dentro; } });
 		this.mMata = [this.pintor.malla(mata(false)), this.pintor.malla(mata(true))];
 		this.fMatas = MATAS.map(([x, z]) => ({ malla: this.mMata[1], huesos: giroXYZ(x, 0, z, 0, x, 0), tintas: tintas([]) }));
 		for (const v of VECINOS) { const a = new Actor(this.ropero, v.aspecto, v.nombre), p = puestoDe(v.id, this.hoy, this.hora), q: Vive = { a, ruta: 0, espera: 3 + Math.random() * 5, lugar: p.lugar, p, camino: [], sale: false, seco: true }; this.vecinos.set(v.id, q); this.asentar(q); }
@@ -218,7 +219,7 @@ export class Juego {
 		this.pantalla = 'jugando';
 		if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else if (con === 'plaza') void this.irAPlaza().then(() => { if (this.lugar === 'calle' && !this.sala) this.ir('casa'); }); else { this.ir('casa'); if (con) setTimeout(() => { this.panel = 'amigos'; }, 700); }
 	}
-	crear(nombre: string) { this.p.nombre = nombreLimpio(nombre) || 'Vecino'; this.yo.nombre = this.p.nombre; this.pantalla = 'jugando'; this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else this.ir('casa'); }
+	crear(nombre: string) { this.p.nombre = nombreLimpio(nombre) || nombreLibre(); this.yo.nombre = this.p.nombre; this.pantalla = 'jugando'; this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else this.ir('casa'); }
 	decir(t: string) { this.aviso = { t, n: (this.aviso?.n ?? 0) + 1 }; }
 
 	// ── Ir de un lugar a otro ──
@@ -278,7 +279,7 @@ export class Juego {
 	navega = $state(false);
 	private enElCerro(c: (id: string, texto: string, x: number, y: number, z: number, r: number, hace: () => void) => void) {
 		const y = ALTO3.y; c('telescopio', 'Mirar por el telescopio', TELESCOPIO.x, y + 0.9, TELESCOPIO.z, 1.0, () => this.telescopio());
-		TRONCOS.forEach(([x, z, g], i) => { if (![...this.vecinos.values()].some((q) => q.lugar === 'cerro' && Math.hypot(q.a.x - x, q.a.z - z) < 0.5)) c(`k:${i}`, 'Sentarme en el tronco', x, y + 0.4, z, 0.95, () => this.sentarse(x, y + 0.34, z, g)); });
+		TRONCOS.forEach(([x, z, g], i) => { if (!this.sentadoAhi(x, z)) c(`k:${i}`, 'Sentarme en el tronco', x, y + 0.4, z, 0.95, () => this.sentarse(x, y + 0.34, z, g)); });
 		c('fogata', 'Asar un masmelo', FOGATA.x, y + 0.4, FOGATA.z, 1.15, () => { this.yo.meta = Math.atan2(FOGATA.x - this.yo.x, FOGATA.z - this.yo.z); this.yo.hacer('riega'); this.lluvia(FOGATA.x, y + 0.6, FOGATA.z, T.pBrillo, [0xffc23c, 0xff8a3c], 12); this.sonido.son('logro'); this.decir('Quedó doradito por fuera y nube por dentro'); });
 		c('corral', 'Ver mascotas', -5.1, 0.5, 1.7, 1.5, () => this.abrirMascotas(true)); if (!this.p.garaje.lancha) c('verlancha', 'Ver la lancha', AGUAS.cerro!.sube[0], 0.5, AGUAS.cerro!.sube[1], 1.1, () => this.abrirGaraje(true));
 	}
@@ -354,7 +355,7 @@ export class Juego {
 			if (this.lugar === 'calle') { c('buzon', 'Jugar con más gente', 3.35, 0.8, 1.45, 0.8, () => { this.panel = 'amigos'; }); c('salon', 'Entrar a la peluquería', -12.95, 0.9, 1.35, 1.4, () => this.vestir('salon')); }
 			else if (this.lugar === 'cerro') this.enElCerro(c);
 			else { c('taller', 'Ver vehículos', 13.4, 0.6, 1.9, 1.3, () => this.abrirGaraje(true)); c('vivero', 'Ver matas', 11.5, 1, 11.9, 1.2, () => this.verMuebles('plantas')); }
-			F.bancas.forEach(([x, z, g], i) => ![...this.vecinos.values()].some((q) => q.lugar === this.lugar && Math.hypot(q.a.x - x, q.a.z - z) < 0.5) && c(`b:${i}`, 'Sentarme', x, F.suelo(x, z) + 0.4, z, 0.95, () => this.sentarse(x, F.suelo(x, z) + 0.33 + (this.lugar === 'cerro' && z < -2 ? 0.06 : 0), z + Math.cos(g) * 0.05, g)));
+			F.bancas.forEach(([x, z, g], i) => !this.sentadoAhi(x, z + Math.cos(g) * 0.05) && c(`b:${i}`, 'Sentarme', x, F.suelo(x, z) + 0.4, z, 0.95, () => this.sentarse(x, F.suelo(x, z) + 0.33 + (this.lugar === 'cerro' && z < -2 ? 0.06 : 0), z + Math.cos(g) * 0.05, g)));
 			const fi = this.fiestaAqui; if (fi && this.yo.gesto !== 'baila') { const b = BAILE[this.lugar as Fuera]!; c('baile', 'Bailar', b.x, 0.8, b.z, 1.9, () => { this.p.monta = ''; this.pararse(); this.yo.hacer('baila'); this.sonido.son('logro'); }); }
 			if (this.puedePedir) { const [x, z] = this.lugar === 'calle' ? [-9.1, 18.4] : this.lugar === 'cerro' ? [4.7, -2.4] : [3.2, 14.8]; c('deseo', 'Pedir un deseo', x, F.suelo(x, z) + 0.9, z, this.lugar === 'cerro' ? 1.9 : 1.5, () => this.pedirDeseo()); }
 			if (this.encargo?.pide.t === 'riega' && this.lugar === 'calle') MATAS.forEach(([x, z], i) => { if (!this.p.encargo!.regadas.includes(i)) c(`r:${i}`, 'Regar', x, 0.5, z, 1.1, () => this.regar(i)); });
@@ -366,7 +367,7 @@ export class Juego {
 		for (const o of this.hogar.objetos) {
 			const m = MUEBLE.get(o.id)!, y = alturaDe(o, this.hogar), r = 0.45 + Math.max(m.w, m.d) / 2, g = (o.g * Math.PI) / 4, giro = (x: number, z: number): [number, number] => [o.x + x * Math.cos(g) + z * Math.sin(g), o.z - x * Math.sin(g) + z * Math.cos(g)];
 			if (m.usa === 'ropero' || m.usa === 'espejo') c(`o:${o.n}`, 'Vestirme', o.x, m.h * 0.6, o.z, r, () => this.vestir('vestir'));
-			else if (m.asientos) m.asientos.forEach(([ax, az, ay, ag], i) => { const [x, z] = giro(ax, az); c(`o:${o.n}:${i}`, 'Sentarme', x, ay + 0.2, z, 0.75, () => this.sentarse(x, ay - 0.0, z, g + ag)); });
+			else if (m.asientos) m.asientos.forEach(([ax, az, ay, ag], i) => { const [x, z] = giro(ax, az); if (!this.sentadoAhi(x, z)) c(`o:${o.n}:${i}`, 'Sentarme', x, ay + 0.2, z, 0.75, () => this.sentarse(x, ay - 0.0, z, g + ag)); });
 			else if (m.cama && !this.deVisitaFuera) { const [x, z] = giro(0, m.almohada ?? -0.53); c(`o:${o.n}`, 'Dormir hasta mañana', o.x, 0.5, o.z, r + 0.1, () => { this.sentarse(x, m.cama!, z, g, true); setTimeout(() => { this.negro = true; setTimeout(() => { if (this.p.hora > 7.2) this.p.dia++; this.p.hora = 7.2; this.negro = false; for (const q of this.vecinos.values()) { q.p = this.puesto(q); this.asentar(q); } this.amanece(); }, 700); }, 900); }); }
 			else if (m.luz || m.usa) c(`o:${o.n}`, o.on ? 'Apagar' : 'Encender', o.x, y + m.h * 0.6, o.z, r + 0.15, () => { if (this.puedoDecorar) { this.cambiar({ t: 'pon', o: { ...$state.snapshot(o), on: !o.on } }, false); this.sonido.son('toque'); } });
 		}
@@ -431,7 +432,7 @@ export class Juego {
 	traer(id: string) { this.invitado = { id, hasta: this.ahora + 4.5, rincon: 0, cambia: 0, sitio: null }; this.cerrar(); this.sonido.son('logro'); this.decir(`${VECINO.get(id)!.nombre} va para tu casa`); }
 	/** Un asiento libre, o un rincón donde quepa parado. */
 	private rinconDe(): [number, number, number, number, boolean] | null {
-		const c = this.p.casa, l: [number, number, number, number, boolean][] = []; for (const o of c.objetos) { const m = MUEBLE.get(o.id)!; if (!m.asientos || o.en !== undefined) continue; const g = (o.g * Math.PI) / 4; for (const [ax, az, ay, ag] of m.asientos) { const x = o.x + ax * Math.cos(g) + az * Math.sin(g), z = o.z - ax * Math.sin(g) + az * Math.cos(g); if (Math.hypot(x - this.yo.x, z - this.yo.z) > 0.5) l.push([x, z, g + ag, ay, true]); } }
+		const c = this.p.casa, l: [number, number, number, number, boolean][] = []; for (const o of c.objetos) { const m = MUEBLE.get(o.id)!; if (!m.asientos || o.en !== undefined) continue; const g = (o.g * Math.PI) / 4; for (const [ax, az, ay, ag] of m.asientos) { const x = o.x + ax * Math.cos(g) + az * Math.sin(g), z = o.z - ax * Math.sin(g) + az * Math.cos(g); if (![this.yo, ...[...this.visitas.values()].map((v) => v.actor)].some((q) => Math.hypot(x - q.x, z - q.z) < 0.5)) l.push([x, z, g + ag, ay, true]); } }
 		if (l.length && Math.random() < 0.6) return l[Math.floor(Math.random() * l.length)]; const S = sitioDe(c); for (let k = 0; k < 40; k++) { const x = S.x0 + 0.5 + Math.random() * (S.x1 - S.x0 - 1), z = S.z0 + 0.5 + Math.random() * (S.z1 - S.z0 - 1); if (this.lugar !== 'casa' || this.pisable(x, z, 0.28)) return [x, z, Math.random() * 6, 0, false]; } return l[0] ?? null;
 	}
 	private deVisita(id: string, di: (t: string, b: Charla['botones']) => void, cerrar: Charla['botones'][number]) {
@@ -771,7 +772,7 @@ export class Juego {
 	private mandar(ya = false) {
 		const S = this.sala; if (!this.canal || !S || (!ya && reloj() - this.mandoEstado < (S.plaza ? 0.15 : 0.1))) return; const ahora = (this.mandoEstado = reloj()), r = (v: number) => Math.round(v * 100) / 100, a = this.yo, M = this.mandado;
 		const aqui = !S.plaza || (this.lugar === 'centro' && !this.trabajo && this.panel !== 'vestir'), donde = aqui ? { l: this.lugar, x: r(a.x), y: r(a.y), z: r(a.z), g: r(a.meta), m: r(a.marcha), a: a.gesto, f: this.dijo.t, fn: this.dijo.n, mo: a.monta ? `${a.monta}|${a.pintura.a}|${a.pintura.b}` : '', pa: this.cuentaMia() } : { l: 'fuera' };
-		const quien = S.plaza ? { nn: [...this.apodo] } : { ...(S.anonima ? { nn: [...this.apodo] } : { n: this.p.nombre }), d: S.soyDueno ? 1 : 0, dc: this.decoran ? 1 : 0, h: S.soyDueno ? this.huellaMia() : 0 }, q = JSON.stringify([quien, donde]);
+		const quien = S.plaza ? { nn: [...this.apodo] } : { ...(S.anonima ? { nn: [...this.apodo] } : { n: this.p.nombre === 'Vecino' || !this.p.nombre ? escribeApodo(this.apodo) : this.p.nombre }), d: S.soyDueno ? 1 : 0, dc: this.decoran ? 1 : 0, h: S.soyDueno ? this.huellaMia() : 0 }, q = JSON.stringify([quien, donde]);
 		if (!ya && q === M.q && ahora - M.t < 2) return; M.q = q; M.t = ahora;
 		const ropa = JSON.stringify($state.snapshot(this.p.aspecto)), viste = ya || ropa !== M.ropa || ahora - M.tRopa > 5; if (viste) { M.ropa = ropa; M.tRopa = ahora; }
 		this.canal.estado({ ...quien, ...donde, ...(viste ? { ap: ropa } : {}), ...(S.soyDueno ? { du: this.p.dia, hr: r(this.p.hora) } : {}) });
@@ -852,9 +853,9 @@ export class Juego {
 			if (this.pantalla === 'jugando') { this.p.hora = this.p.hora + dt * (24 / 1200); if (this.p.hora >= 24) { this.p.hora -= 24; this.p.dia++; if (!this.deVisitaFuera) this.amanece(); } if (this.sala?.plaza) { const q = horaDePlaza(Date.now()); this.diaAjeno = q.dia; this.horaAjena = q.hora; } this.andar(dt); }
 			if (this.trabajo && this.turno?.fase === 'juego') { this.trabajo.paso(dt); if (this.trabajo.acabo) this.cobrar(); }
 			if (this.desfile) { this.desfile.paso(dt); if (this.desfile.fin && !this.fallo) this.veredicto(); }
-			this.vecindad(dt); if (this.pantalla === 'jugando' && !this.trabajo) this.manada.paso(dt, this.t, this.visitas, this.muebleOcupado(), this.asientoMascota);
+			this.vecindad(dt); if (!this.trabajo) this.apartarse(dt); if (this.pantalla === 'jugando' && !this.trabajo) this.manada.paso(dt, this.t, this.visitas, this.muebleOcupado(), this.asientoMascota);
 			this.yo.ocupado = !!this.trabajo; this.yo.paso(dt, this.t);
-			for (const v of this.visitas.values()) { v.actor.seguir(v.x, v.y, v.z, v.giro, dt); v.actor.marcha = v.marcha; v.actor.paso(dt, this.t); }
+			for (const v of this.visitas.values()) { v.actor.seguir(v.x, v.lugar === this.lugar && v.actor.monta !== 'lancha' ? Math.max(v.y, this.suelo(v.x, v.z)) : v.y, v.z, v.giro, dt); v.actor.marcha = v.marcha; v.actor.paso(dt, this.t); }
 			this.mandar();
 			if (this.porMedir) { this.porMedir = false; this.medir(); }
 			this.dibujar(dt);
@@ -934,13 +935,34 @@ export class Juego {
 		}
 		this.bailar(dt); this.llegue();
 	}
+	/** Quiénes están aquí conmigo, sin contar a `menos`. */
+	private presentes(menos?: Actor): Actor[] { return [this.yo, ...[...this.visitas.values()].filter((v) => v.lugar === this.lugar).map((v) => v.actor), ...[...this.vecinos.values()].filter((q) => q.lugar === this.lugar).map((q) => q.a)].filter((a) => a !== menos); }
+	/** ¿Ya hay alguien en ese asiento? */
+	private sentadoAhi(x: number, z: number, menos: Actor = this.yo): boolean { return this.presentes(menos).some((a) => Math.hypot(a.x - x, a.z - z) < 0.42); }
+	private bulto = (a: Actor): Bulto => [a.x, a.z, a.monta && a.monta !== 'patines' ? ANCHO.montado : ANCHO.persona];
+	/** Nadie se mete dentro de otro. Los vecinos dan el paso; entre jugadores, cada aparato mueve a su persona. */
+	private apartarse(dt: number) {
+		const y = this.yo, quieto = (a: Actor) => a.gesto === 'sentado' || a.gesto === 'acostado' || a.gesto === 'baila', libre = (x: number, z: number) => this.pisable(x, z, 0.18);
+		if (this.pantalla !== 'jugando' || this.navega) return;
+		if (!this.sentado && !quieto(y)) y.y = this.suelo(y.x, y.z);
+		VECINOS.forEach((v, k) => {
+			const q = this.vecinos.get(v.id)!, a = q.a; if (q.lugar !== this.lugar || quieto(a)) return;
+			if (aparta(a, ANCHO.persona, this.presentes(a).map(this.bulto), dt, libre, k + 1)) a.y = this.suelo(a.x, a.z);
+			// Lo corrieron de su sitio: cuando se desocupa, vuelve.
+			else if (!q.camino.length && !q.p.pasea && !q.p.gesto) { const dx = q.p.x - a.x, dz = q.p.z - a.z, d = Math.hypot(dx, dz); if (d > 0.08 && d < 3 && !this.presentes(a).some((o) => Math.hypot(o.x - q.p.x, o.z - q.p.z) < 0.7)) { const p = Math.min(d, dt * 0.7); if (!libre(a.x, a.z) || libre(a.x + (dx / d) * p, a.z + (dz / d) * p)) { a.x += (dx / d) * p; a.z += (dz / d) * p; a.y = this.suelo(a.x, a.z); a.marcha = 0.3; } } }
+		});
+		if (this.sentado || quieto(y) || this.panel === 'foto') return;
+		// A mí solo me corren otros jugadores y quien no se puede mover.
+		const otros = [...[...this.visitas.values()].filter((v) => v.lugar === this.lugar).map((v) => v.actor), ...[...this.vecinos.values()].filter((q) => q.lugar === this.lugar && quieto(q.a)).map((q) => q.a)];
+		if (aparta(y, this.bulto(y)[2], otros.map(this.bulto), dt, libre, this.apodo[0] + this.apodo[1] * 20)) y.y = this.suelo(y.x, y.z);
+	}
 	/** Los muebles donde ya hay alguien sentado: ahí no se sube una mascota. */
 	private muebleOcupado(): Set<number> { const s = new Set<number>(); if (this.lugar !== 'casa') return s; const g = [this.yo, ...[...this.visitas.values()].filter((v) => v.lugar === 'casa').map((v) => v.actor), ...[...this.vecinos.values()].filter((q) => q.lugar === 'casa').map((q) => q.a)].filter((a) => a.gesto === 'sentado' || a.gesto === 'acostado'); if (g.length) for (const o of this.hogar.objetos) if (g.some((a) => Math.hypot(a.x - o.x, a.z - o.z) < 1)) s.add(o.n); return s; }
 	private revisaGente = 0;
 	/** Dónde le toca estar: su horario, o tu casa si está de visita. */
 	private puesto(q: Vive): Puesto { const id = [...this.vecinos].find(([, w]) => w === q)![0], i = this.invitado, w = this.trabajo; if (w && OFICIO.get(w.id)!.de === id) { const v = VECINO.get(id)!; return { clave: 'trabajo', lugar: v.lugar, x: v.x, z: v.z, giro: v.giro, hace: v.oficio }; } if (i?.id === id && !this.ajena && i.sitio) { const [x, z, giro, y, s] = i.sitio; return { clave: `casa${i.rincon}`, lugar: 'casa', x, z, giro, y, gesto: s ? 'sentado' : undefined, hace: 'De visita en tu casa' }; } return puestoDe(id, this.hoy, this.hora); }
 	/** Lo deja en su sitio, sin caminar. */
-	private asentar(q: Vive) { const a = q.a, p = q.p; q.camino = []; q.sale = false; q.lugar = p.lugar; a.x = p.x; a.z = p.z; a.y = p.y ?? (esFuera(p.lugar) ? BARRIOS[p.lugar].suelo(p.x, p.z) : 0); a.giro = a.meta = p.giro; a.marcha = 0; a.hacer(p.gesto ?? ''); q.ruta = 0; q.espera = 3 + Math.random() * 5; }
+	private asentar(q: Vive) { const a = q.a, p = q.p; q.camino = []; q.sale = false; q.lugar = p.lugar; a.x = p.x; a.z = p.z; a.y = alturaDePuesto(p); a.giro = a.meta = p.giro; a.marcha = 0; a.hacer(p.gesto ?? ''); if (p.gesto === 'sentado' && q.lugar === this.lugar && this.sentadoAhi(p.x, p.z, a)) { const [x, z] = this.hueco(p.x + Math.sin(p.giro) * 0.7, p.z + Math.cos(p.giro) * 0.7); q.p = { ...p, x, z, y: undefined, gesto: undefined }; a.x = x; a.z = z; a.y = this.suelo(x, z); a.hacer(''); } q.ruta = 0; q.espera = 3 + Math.random() * 5; }
 	/** Cambia de sitio: si lo estás viendo, camina hasta allá o hasta la salida. */
 	private mudar(q: Vive, p: Puesto) {
 		const a = q.a, L = this.lugar, sale = (de: Lugar, al: Lugar): [number, number] => { if (esFuera(de) && al === 'casa') { const [x, z] = solarDe(de, this.p.casa.tipo).puerta; return [x, z + 0.35]; } const S = de === 'muebleria' || de === 'ropa' ? SITIOS[de] : sitioDe(this.p.casa); if (!esFuera(de)) return [S.puerta, S.z1 - 0.6]; const F = BARRIOS[de], pa = F.pasos.find((w) => w.a === al), pu = F.puertas.find((w) => w.a === al); if (pa) return [pa.x + (pa.x > 0 ? -0.4 : 0.6), pa.z]; if (pu) return [pu.x, pu.z + 0.35]; return [F.pasos[0].x + (F.pasos[0].x > 0 ? -0.4 : 0.6), F.pasos[0].z]; };
@@ -991,7 +1013,9 @@ export class Juego {
 		if (!adentro && !wc) dist = this.sinPared(dist);
 		this.distCam = dist < this.distCam - 0.4 && !adentro ? hacia(this.distCam, dist, 20, dt) : hacia(this.distCam, dist, 7, dt);
 		if (this.saltar) { this.saltar = false; this.camX = mx; this.camZ = mz; this.camY = wc ? wc.mira[1] : y.y + 0.85; this.distCam = dist; this.alzaVe = this.alzaCam; this.corre = wc ? wc.corre : [0, 0]; }
-		const ca = Math.cos(this.alzaVe), ojo: [number, number, number] = [this.camX + Math.sin(this.giroCam) * ca * this.distCam, Math.max(this.camY + Math.sin(this.alzaVe) * this.distCam, fo ? 0.14 : adentro ? 0.5 : this.suelo(this.camX, this.camZ) + 0.3), this.camZ + Math.cos(this.giroCam) * ca * this.distCam];
+		// Al borde de un nivel alto la cámara queda en el aire, sobre el de abajo: ahí mira más desde arriba.
+		{ const fuera = this.calle && !fo && !de && !wc && !this.alCielo && !this.navega, k = Math.cos(this.alzaVe) * this.distCam; this.alBorde = hacia(this.alBorde, fuera && this.suelo(this.camX, this.camZ) - this.suelo(this.camX + Math.sin(this.giroCam) * k, this.camZ + Math.cos(this.giroCam) * k) > 0.8 ? 0.5 : 0, 4, dt); }
+		const alza = this.alBorde > 0.02 ? Math.max(this.alzaVe, this.alBorde) : this.alzaVe, ca = Math.cos(alza), ojo: [number, number, number] = [this.camX + Math.sin(this.giroCam) * ca * this.distCam, Math.max(this.camY + Math.sin(alza) * this.distCam, fo ? 0.14 : adentro ? 0.5 : this.suelo(this.camX, this.camZ) + 0.3), this.camZ + Math.cos(this.giroCam) * ca * this.distCam];
 		const cm: [number, number] = wc ? wc.corre : de ? (horizontal ? [lado(400, 0.4), 0.0] : [0, 0.12]) : tit ? (horizontal ? [0.2, 0] : [0, -0.14]) : fo ? [vi.x / this.ancho - 0.5, 0.5 - vi.y / this.alto] : this.panel === 'muebleria' ? (horizontal ? [lado(420, 0.44), 0] : [0, 0.2]) : [0, 0];
 		this.corre = [hacia(this.corre[0], cm[0], 8, dt), hacia(this.corre[1], cm[1], 8, dt)];
 		const escena: Escena = { ojo, mira: [this.camX, this.camY, this.camZ], fov: wc?.fov ?? (horizontal ? 0.72 : 0.86), corre: this.corre, t: this.t, figuras, luces, aire, foco: adentro ? [topar(this.camX, Math.min(-2.5, this.sitio.x0 + 2.5), Math.max(2.5, this.sitio.x1 - 2.5)), 0, topar(this.camZ, -2, 2)] : [this.camX - Math.sin(this.giroCam) * 3, 0.5, this.camZ - Math.cos(this.giroCam) * 3], radio: adentro ? 7.2 : 11, mar: !!F?.mar, manchas: this.manchas, chispas: this.qChispas };

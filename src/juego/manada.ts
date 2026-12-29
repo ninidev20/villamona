@@ -6,6 +6,7 @@ import type { Figura, Malla, Pintor } from '../motor/pintor';
 import type { Casa } from '../nucleo/casa';
 import { ESPECIE, ESPECIES, nuevaMascota, VAS, type Mascota } from '../nucleo/mascotas';
 import { MUEBLE } from '../nucleo/muebles';
+import { ANCHO, aparta, type Bulto } from './apartar';
 import { camino, type Libre } from './caminos';
 export class Bicho {
 	x = 0; y = 0; z = 0; giro = 0; meta = 0; marcha = 0; fase = Math.random() * 6; gesto: GestoMascota = ''; tg = 0; ruta: [number, number][] = [];
@@ -67,7 +68,7 @@ export class Mallas {
 }
 
 /** Lo que la manada necesita saber del juego. */
-export interface Mundo { lugar: string; ajena: unknown; hogar: Casa; p: { mascotas: Mascota[]; conmigo: number; dia: number }; yo: { x: number; y: number; z: number; giro: number; marcha: number; rapidez: number; monta: string }; dentro: { x0: number; x1: number; z0: number; z1: number }; pisable: (x: number, z: number, r?: number) => boolean; alto: (x: number, z: number) => number }
+export interface Mundo { lugar: string; ajena: unknown; hogar: Casa; p: { mascotas: Mascota[]; conmigo: number; dia: number }; yo: { x: number; y: number; z: number; giro: number; marcha: number; rapidez: number; monta: string }; dentro: { x0: number; x1: number; z0: number; z1: number }; pisable: (x: number, z: number, r?: number) => boolean; alto: (x: number, z: number) => number; /** Quiénes están aquí, para no meterse entre sus pies. */ gente: Bulto[] }
 /** El corral del refugio, en el cerro: x0, x1, z0, z1. */
 const CORRAL = [-6.9, -3.3, -2.0, 1.2];
 export class Manada {
@@ -100,6 +101,8 @@ export class Manada {
 			else if (this.corral.includes(b)) this.pastar(b, dt); else { if (b.arriba) ocupado.delete(b.arriba.n); b.vivir(j.hogar, dt, this.libre, this.azar, ocupado); if (b.arriba) ocupado.add(b.arriba.n); }
 			b.paso(dt, t);
 		}
+		const gente = j.gente, l = this.todas(otros), estorba = new Map(l.map((b) => [b, [b.x, b.z, ANCHO.mascota] as Bulto]));
+		l.forEach((b, k) => { if (b.arriba || b.y > j.alto(b.x, b.z) + 0.12 || b.gesto === 'feliz') return; const cerco = this.corral.includes(b); if (aparta(b, ANCHO.mascota, [...(cerco ? [] : gente), ...[...estorba].filter(([o]) => o !== b && !o.arriba).map(([, q]) => q)], dt, cerco ? (x, z) => x > CORRAL[0] && x < CORRAL[1] && z > CORRAL[2] + 0.6 && z < CORRAL[3] : this.libre, k * 3 + 1, 1.1) && (b.gesto === 'sentada' || b.gesto === 'dormida') && b.marcha < 0.1 && Math.random() < dt * 2) b.hacer(''); });
 		for (const [id, b] of this.ajenas) { const v = otros.get(id); if (!v) { this.ajenas.delete(id); continue; } if (v.lugar !== j.lugar) continue; this.acompana(b, v.actor, dt, montan); b.paso(dt, t); }
 	}
 	private acompana(b: Bicho, a: { x: number; y: number; z: number; giro: number; marcha: number; rapidez: number; monta: string }, dt: number, montan: (monta: string, a: { x: number; y: number; z: number; giro: number }) => [number, number, number] | null) { const q = montan(a.monta, a); if (q) { [b.x, b.y, b.z] = q; b.giro = b.meta = a.giro; b.marcha = 0; b.rapidez = 0; b.ruta = []; b.hacer('sentada'); return; } b.seguir(a, dt, this.libre, this.j.alto); }
