@@ -56,6 +56,7 @@ import { LISTOS, nivelDe, OFICIO, OFICIOS, pagaAlSalir, type Oficio } from '../n
 import type { Base } from './oficios/base.svelte';
 import { capituloDe, CAPITULO, type Capitulo } from '../nucleo/historias';
 import { barrioDeFiesta, enHora, GUSTO, HORAS_FIESTA, puestoDe, type Puesto } from '../nucleo/horarios';
+import { abrirRegalo, diaDeHoy, hayRegalo, nombreDeRegalo } from '../nucleo/regalos';
 import { climaDe, FIESTA, type FiestaId, fiestaDe, hayEstrellas, hayMercado, lluvia, nocheDe, semana, suerte } from '../nucleo/calendario';
 import { BAILE, decorado } from '../motor/fiestas';
 
@@ -64,7 +65,7 @@ export type Lugar = Fuera | 'casa' | 'muebleria' | 'ropa' | Interior;
 interface Vive { a: Actor; ruta: number; espera: number; lugar: Lugar; p: Puesto; camino: [number, number][]; sale: boolean; seco: boolean }
 /** Algo que sale en el mapa. */
 export interface Senal { id: string; tipo: 'yo' | 'amigo' | 'vecino' | 'sitio'; nombre: string; dice: string; b: Fuera; x: number; z: number; icono?: string; aspecto?: Aspecto; /** Tiene algo para ti. */ llama: boolean }
-export type Panel = 'edificio' | 'trabajo' | '' | 'vestir' | 'decorar' | 'muebleria' | 'charla' | 'ajustes' | 'amigos' | 'persona' | 'gestos' | 'casas' | 'foto' | 'pasarela' | 'garaje' | 'diario' | 'mascotas' | 'mapa' | 'regalo' | 'dupla';
+export type Panel = 'edificio' | 'trabajo' | '' | 'vestir' | 'decorar' | 'muebleria' | 'charla' | 'ajustes' | 'amigos' | 'persona' | 'gestos' | 'casas' | 'foto' | 'pasarela' | 'garaje' | 'diario' | 'mascotas' | 'mapa' | 'regalo' | 'regalos' | 'dupla';
 export interface Cerca { id: string; texto: string; x: number; y: number; z: number; r: number; hace: () => void; /** Se toca con el dedo, pero no sale en el botón. */ callado?: boolean }
 /** Los trabajos que pasan en un barrio de verdad: si estás en otro lado, te llevan. */
 const LUGAR_DE: Partial<Record<Oficio, Fuera>> = { raspados: 'calle', pesca: 'calle', pintura: 'calle', cafe: 'centro', bano: 'cerro' };
@@ -650,6 +651,23 @@ export class Juego {
 	/** Dónde está cada quien ahora, para el diario. */
 	donde(id: string): { lugar: string; hace: string } { const q = this.vecinos.get(id)!; return { lugar: q.p.lugar, hace: q.p.hace }; }
 	/** Al empezar un día: qué día es y qué trae. */
+	// ── El regalo de cada día ──
+	/** El día de verdad. Se mira cada tanto, por si pasa la medianoche jugando. */
+	private diaReal = $state(diaDeHoy()); private miraDia = 0; private yaMostro = '';
+	regaloHoy = $derived.by(() => hayRegalo(this.p, this.diaReal));
+	/** Qué salió, para decirlo en la misma ventana. */
+	regaloDicho = $state('');
+	verRegalos() { this.diaReal = this.yaMostro = diaDeHoy(); this.regaloDicho = ''; this.panel = 'regalos'; }
+	abrirRegalo() {
+		const q = abrirRegalo(this.p, this.diaReal, this.completa); if (!q) return; const n = nombreDeRegalo(q.r);
+		if (q.r.t === 'monedas') this.regaloDicho = `Te llevas ${n}.`; else if (q.r.t === 'mueble') this.regaloDicho = `${n}: ya está guardado en tu casa. Toca Decorar para ponerlo.`; else this.regaloDicho = q.cambio ? `${n}: ya lo tenías, así que te llevas ${q.cambio} monedas.` : `${n}: ya está en tu ropero.`;
+		this.version++; this.premio++; this.sonido.son('logro'); this.yo.hacer('feliz'); this.guardar();
+	}
+	/** Una vez al día, al llegar a casa, el calendario se abre solo. A quien recién empieza lo espera hasta terminar la guía. */
+	private ofreceRegalo() {
+		if (this.t < this.miraDia) return; this.miraDia = this.t + 2; const d = diaDeHoy(); if (d !== this.diaReal) this.diaReal = d;
+		if (this.regaloHoy && this.yaMostro !== d && this.pantalla === 'jugando' && this.panel === '' && this.lugar === 'casa' && this.p.guia >= 4 && !this.sala && !this.fiesta && !this.charla && !this.dos && !this.vende && !this.trabajo && this.cambioLugar <= 0) this.verRegalos();
+	}
 	private amanece() { const d = this.p.dia, f = fiestaDe(d); this.decir(f ? `¡Hoy es ${f.nombre}!` : `${semana(d)}. ${hayMercado(d) ? 'Hoy hay mercado con Toño' : climaDe(d) === 'lluvia' ? 'Hoy va a llover un rato' : climaDe(d) === 'estrellas' ? 'Esta noche caen estrellas' : 'Buenos días, Villamona'}`); this.guardarPronto(); }
 	private cumplir(e: Encargo, a: Actor) {
 		const c = CAPITULO.get(e.id); if (c) { this.p.historias.push(c.id); if (c.cap === 5) { const r = RECUERDO[c.de]; this.p.casa.almacen.unshift(nuevoObjeto(this.p.casa, r)); this.version++; setTimeout(() => { this.fiesta = { titulo: 'Fin de la historia', texto: `${VECINO.get(c.de)!.nombre} te dejó un recuerdo. Está con tus cosas guardadas.`, ids: [r] }; }, 2600); } } else this.p.hechos.push(e.id);
@@ -1141,7 +1159,7 @@ export class Juego {
 	private paso(dt: number, ms: number) {
 		untrack(() => {
 			this.t += dt; this.cuadro++;
-			this.juntos.paso(); if (this.guardarEn && this.t > this.guardarEn) this.guardar();
+			this.juntos.paso(); this.ofreceRegalo(); if (this.guardarEn && this.t > this.guardarEn) this.guardar();
 			if (this.pantalla === 'jugando') { this.p.hora = this.p.hora + dt * (24 / 1200); if (this.p.hora >= 24) { this.p.hora -= 24; this.p.dia++; if (!this.deVisitaFuera) this.amanece(); } if (this.sala?.plaza) { const q = horaDePlaza(Date.now()); this.diaAjeno = q.dia; this.horaAjena = q.hora; } this.andar(dt); }
 			if (this.trabajo && this.turno?.fase === 'juego' && !this.turno.sale) { this.trabajo.paso(dt); this.anotarTurno(); if (this.trabajo.acabo) this.cobrar(); }
 			if (this.desfile) { this.desfile.paso(dt); if (this.desfile.fin && !this.fallo) this.veredicto(); }

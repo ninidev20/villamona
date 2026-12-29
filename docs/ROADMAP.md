@@ -260,6 +260,7 @@ Se adelantó para que en ninidev20.dev se juegue la demo antes de anunciar el ju
 - **Todo color que se escoge se tiene que ver.** `pruebas/colores.test.ts` mide los dos colores de cada prenda.
 - **Los muebles grandes se usan desde cualquier orilla**, no por la distancia a su centro.
 - **El navegador también arrastra (0.19.1).** Si la página queda escogida (Ctrl+A), Firefox se lleva la imagen del lienzo y le quita el mueble a quien arrastra. El juego frena todo arrastre del navegador, y la prueba arrastra con la página escogida, con ratón y con dedo.
+- **Un regalo cada día (0.20.0).** Lo pidió quien ya lo juega. Decisiones propias: cuenta los días que se entra, no los del calendario, así que faltar no quita nada; se ve desde antes qué trae cada día, sin sorteos ni compras; 28 regalos antes de repetir, distintos para cada persona, con uno grande cada siete; en la demo solo salen cosas de la demo; una prenda repetida se vuelve monedas. Se abre solo una vez al día, al llegar a casa, y queda en el diario.
 - **El nombre se puede cambiar (0.19.1).** En Ajustes, y quien entra a su cuenta se llama como allá. Decisiones propias: lo que alguien escribe a propósito gana; el principio del correo nunca se usa como nombre; de un nombre largo quedan las palabras que caben en 14 letras.
 - **Del juego se llega a los demás (0.20.0).** «Más juegos» en la portada y «Salir a NiniDev20» en Ajustes llevan a `/recreo/`. Con una sala abierta, o si la partida no se está guardando, pregunta antes.
 

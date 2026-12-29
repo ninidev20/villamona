@@ -10,7 +10,7 @@ const abre = async (o = {}, nombre = '', donde = url, juegos = null, nube = { da
 	// En la propia máquina no hay cuentas: contesta una de mentira, con los juegos que se le pongan.
 	if (enCasa) { await c.route('**/cuenta/api/yo', (r) => r.fulfill({ json: { cuenta: juegos && { juegos, correo: 'lola@ejemplo.com', nombre: 'Lola' } } })); await c.route('**/cuenta/api/partida*', (r) => { const q = r.request(); if (q.method() === 'GET') return r.fulfill({ json: nube }); const d = q.postDataJSON(); if (d.version !== nube.version) return r.fulfill({ status: 409, json: { error: 'x' } }); nube.datos = d.datos; nube.version++; return r.fulfill({ json: { version: nube.version } }); }); }
 	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall|Navigated away from page/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
-	if (nombre) await p.addInitScript((n) => { if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: n, guia: 4 })); }, nombre);
+	if (nombre) await p.addInitScript((n) => { const d = new Date(), hoy = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((e) => String(e).padStart(2, '0')).join('-'); if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: n, guia: 4, regalos: { n: 1, dia: hoy } })); }, nombre);
 	const t = Date.now(); await p.goto(donde); await p.locator('.jugar').waitFor({ timeout: 45000 }); return Object.assign(p, { tardo: Date.now() - t });
 };
 const foto = (p, n) => p.screenshot({ path: `${sal}/${cual}-${n}.png` }), boton = (p, n) => p.getByRole('button', { name: n, exact: true }).first();
@@ -79,6 +79,13 @@ try {
 			await lleva(q.s, q.a); if (!(await p.evaluate((n) => !!villa.trabajo.piezas[n].en, q.n))) mal.push(`${n}: la caja no llegó al camión`); await foto(p, `mudanza-${n}`);
 		}
 		const robos = await p.evaluate(() => robos); if (robos) mal.push(`${n}: el navegador se llevó el arrastre ${robos} veces`); cuenta(`arrastrar con ${n}: muebles, mudanza y los demás trabajos`); await p.context().close();
+	}
+	// El calendario: se abre solo una vez al día, da lo que dice, y no vuelve a salir hasta mañana.
+	if (enCasa) {
+		const p = await abre({ viewport: { width: 320, height: 568 }, hasTouch: true }, 'Lola'); await p.evaluate(() => { villa.p.regalos = { n: 1, dia: '2026-01-01' }; villa.guardar(); }); await p.locator('.jugar').click(); await p.getByRole('heading', { name: 'Un regalo cada día' }).waitFor({ timeout: 20000 }); await p.waitForTimeout(1500); await cabe(p, 'calendario'); await foto(p, 'calendario');
+		const antes = await p.evaluate(() => villa.p.casa.almacen.length); await boton(p, 'Abrir el de hoy').click(); await p.getByText('ya está guardado en tu casa').waitFor({ timeout: 10000 }); await cabe(p, 'calendario abierto'); await foto(p, 'calendario-abierto'); if ((await p.evaluate(() => villa.p.casa.almacen.length)) !== antes + 1) mal.push('calendario: no guardó el mueble');
+		await boton(p, 'Cerrar').click(); await p.waitForTimeout(3500); if (await p.evaluate(() => villa.panel)) mal.push('calendario: se volvió a abrir solo'); await p.reload(); await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await p.waitForTimeout(3500); if (await p.evaluate(() => villa.panel || villa.regaloHoy)) mal.push('calendario: dio dos el mismo día');
+		await p.evaluate(() => { villa.panel = 'diario'; }); await boton(p, 'Regalos de cada día').click(); await p.getByText('Mañana te espera').waitFor({ timeout: 5000 }); cuenta('calendario: un regalo por día, y se ve desde el diario'); await p.context().close();
 	}
 	// La demo: enseña lo que trae el completo y no deja pasar al centro. Con una cuenta que lo tiene, se abre.
 	{

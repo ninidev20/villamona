@@ -11,6 +11,7 @@ export const ICONOS: Record<string, string[]> = {
 	visto: ['............', '..........##', '.........###', '........###.', '.......###..', '##....###...', '###..###....', '.######.....', '..####......', '...##.......', '............', '............'],
 	dado: ['.##########.', '#oooooooooo#', '#o##oooo##o#', '#o##oooo##o#', '#oooooooooo#', '#oooo##oooo#', '#oooo##oooo#', '#oooooooooo#', '#o##oooo##o#', '#o##oooo##o#', '#oooooooooo#', '.##########.'],
 	corazon: ['............', '.###....###.', '#aaa#..#aaa#', '#aoaa##aaaa#', '#oaaaaaaaaa#', '#aaaaaaaaaa#', '.#aaaaaaaa#.', '..#aaaaaa#..', '...#aaaa#...', '....#aa#....', '.....##.....', '............'],
+	regalo: ['..##....##..', '.#aa#..#aa#.', '.#a.####.a#.', '..########..', '#oooo##oooo#', '#oooo##oooo#', '############', '.#aaa##aaa#.', '.#aaa##aaa#.', '.#aaa##aaa#.', '.#aaa##aaa#.', '.##########.'],
 	ajustes: ['....####....', '.##.#oo#.##.', '#oo##oo##oo#', '#oooooooooo#', '.#ooo##ooo#.', '###o#..#o###', '###o#..#o###', '.#ooo##ooo#.', '#oooooooooo#', '#oo##oo##oo#', '.##.#oo#.##.', '....####....'],
 	amigos: ['..###..###..', '.#ooo##ooo#.', '.#ooo##ooo#.', '.#ooo##ooo#.', '..###..###..', '.#aaa##aaa#.', '#aaaaaaaaaa#', '#aaaaaaaaaa#', '#aaaaaaaaaa#', '#aaaa##aaaa#', '############', '............'],
 	mano: ['...##.##....', '..#oo#oo##..', '..#oo#oo#o#.', '..#oo#oo#o#.', '..#oo#oo#o#.', '#####oooooo#', '#oo#ooooooo#', '#ooooooooo#.', '.#oooooooo#.', '..#oooooo#..', '..#oooooo#..', '...######...'],
