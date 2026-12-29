@@ -57,7 +57,7 @@ import { LISTOS, nivelDe, OFICIO, OFICIOS, pagaAlSalir, type Oficio } from '../n
 import type { Base } from './oficios/base.svelte';
 import { capituloDe, CAPITULO, type Capitulo } from '../nucleo/historias';
 import { barrioDeFiesta, enHora, GUSTO, HORAS_FIESTA, puestoDe, type Puesto } from '../nucleo/horarios';
-import { abrirRegalo, diaDeHoy, hayRegalo, nombreDeRegalo } from '../nucleo/regalos';
+import { abrirRegalo, diaDeHoy, hayRegalo, nombreDeRegalo, prepararRegalos } from '../nucleo/regalos';
 import { climaDe, FIESTA, type FiestaId, fiestaDe, hayEstrellas, hayMercado, lluvia, nocheDe, semana, suerte } from '../nucleo/calendario';
 import { BAILE, decorado } from '../motor/fiestas';
 
@@ -658,10 +658,11 @@ export class Juego {
 	regaloHoy = $derived.by(() => hayRegalo(this.p, this.diaReal));
 	/** Qué salió, para decirlo en la misma ventana. */
 	regaloDicho = $state('');
-	verRegalos() { this.diaReal = this.yaMostro = diaDeHoy(); this.regaloDicho = ''; this.panel = 'regalos'; }
+	verRegalos() { this.diaReal = this.yaMostro = diaDeHoy(); this.regaloDicho = ''; prepararRegalos(this.p, this.completa); this.guardarPronto(); this.panel = 'regalos'; }
 	abrirRegalo() {
 		const q = abrirRegalo(this.p, this.diaReal, this.completa); if (!q) return; const n = nombreDeRegalo(q.r);
 		if (q.r.t === 'monedas') this.regaloDicho = `Te llevas ${n}.`; else if (q.r.t === 'mueble') this.regaloDicho = `${n}: ya está guardado en tu casa. Toca Decorar para ponerlo.`; else this.regaloDicho = q.cambio ? `${n}: ya lo tenías, así que te llevas ${q.cambio} monedas.` : `${n}: ya está en tu ropero.`;
+		if (q.ultimo) { this.regaloDicho = ''; this.fiesta = { titulo: '¡Calendario completo!', texto: 'Abriste los 30 regalos, y este ya está guardado en tu casa. Mañana empieza otro con premios nuevos, y ya puedes ver cuáles son.', ids: q.r.t === 'mueble' ? [q.r.id] : [] }; }
 		this.version++; this.premio++; this.sonido.son('logro'); this.yo.hacer('feliz'); this.guardar();
 	}
 	/** Una vez al día, al llegar a casa, el calendario se abre solo. A quien recién empieza lo espera hasta terminar la guía. */
