@@ -326,7 +326,7 @@ export class Pintor {
 			const f = (fb = gl.createFramebuffer()!), c = gl.createRenderbuffer()!, d = gl.createRenderbuffer()!;
 			gl.bindFramebuffer(gl.FRAMEBUFFER, f);
 			gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, l, l); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c);
-			gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, l, l); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
+			gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, l, l); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
 			this.fRet.set(l, f);
 		}
 		const a = this.ancho, b = this.alto, vp = this.vp; this.ancho = this.alto = l;
