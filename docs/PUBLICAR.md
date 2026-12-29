@@ -23,10 +23,10 @@ Se publica la demo, gratis y con las salas encendidas. El juego completo se ve c
 ## Revisar
 `https://ninidev20.dev/villamona/revisar.html` prueba las salas en vivo con dos visitantes de mentira, en un código al azar, y dice qué falla. Sirve también para quien reporte que no puede jugar con amigos.
 
-## Enlaces de prueba del juego completo
-Para que alguien pruebe el completo sin abrirlo a todo el mundo: `https://ninidev20.dev/villamona/#llave-…`. Se abre una vez en cada navegador y desde ahí queda completo, con la misma partida.
-- La llave no va en el repositorio: solo su huella SHA-256, en `HUELLA` de `src/juego/completa.ts`. Es al azar y de 28 letras, así que no se puede adivinar.
-- Para cambiarla, se inventa otra, se pone su huella y se publica. Los enlaces viejos dejan de servir, y a quien los usó le queda la demo con su partida intacta.
+## Quién juega el completo
+El juego le pregunta a la cuenta de ninidev20.dev (`/cuenta/api/yo`) si tiene `villamona` entre sus juegos. Lo tiene quien esté en la lista de invitados, y más adelante quien lo compre. Cómo se invita a alguien está en `docs/pagos.md` del repositorio de la web; los correos van en esa base y nunca en un repositorio.
+- La persona entra a su cuenta en `ninidev20.dev/cuenta` con el mismo navegador donde ya jugaba. Su partida es la misma: la demo y el completo guardan en el mismo sitio.
+- Se recuerda la última respuesta para abrir al instante. Sin conexión vale lo último que se supo.
 - En la propia máquina basta con `http://localhost:…/?completa`.
 
 ## Apagar
