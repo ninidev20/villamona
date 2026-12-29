@@ -23,8 +23,8 @@ import { juzgar, PREMIO, temaDe } from '../nucleo/pasarela';
 import { acomodar, alturaDe, aplicar, arrastrar, cabe, casaInicial, cuartoDe, ES_FOTO, nuevoObjeto, fotoColgada, huella, leerCasa, leerObjeto, mediasParedes, paraVisita, sitioDe, TOPE_FOTOS, VIVIENDAS, type Cambio, type Casa, type Cuarto, type Objeto, type Sitio, type Vivienda } from '../nucleo/casa';
 import { COLECCIONES, MUEBLE, MUEBLES, RECUERDO, VENTA, type Clase } from '../nucleo/muebles';
 import { abierto, acercarse, apuntar, corazones, PUNTOS } from '../nucleo/amistad';
-import { adoptar, comprarAdorno, botarFoto, codigoNuevo, comprarCasa, comprarMueble, comprarRopa, comprarVehiculo, desempacar, empacar, enmarcar, leerPartida, mudarse, nombreLimpio, nuevaPartida, tieneCasa, tieneRopa, valeUsado, vender, type Partida } from '../nucleo/partida';
-import { alAzar, leerAspecto, llevaDe, precioDe, type Aspecto } from '../nucleo/ropa';
+import { adoptar, cobrarTurno, comprarAdorno, botarFoto, codigoNuevo, comprarCasa, comprarMueble, comprarRopa, comprarVehiculo, desempacar, empacar, enmarcar, leerPartida, mudarse, nombreLimpio, nuevaPartida, tieneCasa, tieneRopa, valeUsado, vender, type Partida } from '../nucleo/partida';
+import { alAzar, conLoSuyo, leerAspecto, llevaDe, precioDe, sinEso, type Aspecto } from '../nucleo/ropa';
 import { MANIQUIES, SITIOS, TIENDAS } from '../nucleo/tiendas';
 import { avance, ENCARGO, MATAS, siguiente, VECINO, VECINOS, type Encargo } from '../nucleo/vecinos';
 import { LLAVE } from '../nombre';
@@ -37,7 +37,7 @@ import { nombreLibre, apodoNuevo, type Apodo, codigoDe, escribeApodo, FRASES, GE
 import { abrirCanal, abrirPlaza, hayCanal, hayPlaza, huellaDe, Juntador, trozos, type Canal } from './red';
 import { Retratos, tintasMueble } from './retratos';
 import { Sonido } from './sonido';
-import { estrellasDe, LISTOS, nivelDe, OFICIO, OFICIOS, pagaDe, type Oficio } from '../nucleo/oficios/comun';
+import { LISTOS, nivelDe, OFICIO, OFICIOS, pagaAlSalir, type Oficio } from '../nucleo/oficios/comun';
 import type { Base } from './oficios/base.svelte';
 import { capituloDe, CAPITULO, type Capitulo } from '../nucleo/historias';
 import { barrioDeFiesta, enHora, GUSTO, HORAS_FIESTA, puestoDe, type Puesto } from '../nucleo/horarios';
@@ -104,7 +104,7 @@ export class Juego {
 	decoran = $state(true);
 	// ── Trabajar ──
 	/** El turno: primero se explica, luego se juega y al final se cobra. */
-	turno: { oficio: Oficio; fase: 'antes' | 'juego' | 'fin'; nivel: number; estreno: boolean; paga: number; estrellas: number; record: boolean; subio: boolean; cuenta: string[] } | null = $state(null);
+	turno: { oficio: Oficio; fase: 'antes' | 'juego' | 'fin'; nivel: number; estreno: boolean; paga: number; estrellas: number; record: boolean; subio: boolean; cuenta: string[]; /** Se está preguntando si quiere salir: el reloj espera. */ sale: boolean; /** Lo que cobraría si saliera ahora. */ lleva: number; /** Terminó, o salió a la mitad. */ entero: boolean } | null = $state(null);
 	trabajo: Base | null = $state.raw(null);
 	burbujas: { id: string; texto: string; x: number; y: number }[] = $state([]);
 
@@ -216,7 +216,7 @@ export class Juego {
 	jugar(con: '' | 'amigos' | 'plaza' = '') {
 		this.sonido.despertar(); this.sonido.son('puerta');
 		if (!this.p.nombre) { this.pantalla = 'crear'; return; }
-		this.pantalla = 'jugando';
+		this.pantalla = 'jugando'; this.turnoPendiente();
 		if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else if (con === 'plaza') void this.irAPlaza().then(() => { if (this.lugar === 'calle' && !this.sala) this.ir('casa'); }); else { this.ir('casa'); if (con) setTimeout(() => { this.panel = 'amigos'; }, 700); }
 	}
 	crear(nombre: string) { this.p.nombre = nombreLimpio(nombre) || nombreLibre(); this.yo.nombre = this.p.nombre; this.pantalla = 'jugando'; this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else this.ir('casa'); }
@@ -476,10 +476,10 @@ export class Juego {
 		this.fiesta = { titulo: `${VECINO.get(id)!.nombre} te quiere más`, texto: `Se abrió algo nuevo de la ${c.nombre.toLowerCase()}. Está en la mueblería.`, ids };
 	}
 	private regar(i: number) { const [x, z] = MATAS[i]; this.yo.meta = Math.atan2(x - this.yo.x, z - this.yo.z); this.yo.hacer('riega'); this.sonido.son('agua'); for (let k = 0; k < 14; k++) this.chispa(x + (Math.random() - 0.5) * 0.4, 1 + Math.random() * 0.3, z + (Math.random() - 0.5) * 0.4, 0, -1.2, 0, T.pBrillo, 0x8fdcf0, 0.6, 0.07); this.p.encargo!.regadas.push(i); this.guardarPronto(); const [n, de] = this.avance!; this.decir(n >= de ? '¡Listas! Vuelve con Nube' : `Van ${n} de ${de}`); }
-	cerrar() { if (this.panel === 'trabajo') { this.dejarTurno(); return; } if (this.panel === 'vestir') { this.salirDeVestir(false); return; } if (this.panel === 'foto') { this.salirDeFoto(); return; } if (this.panel === 'pasarela') { this.dejarPasarela(); return; } if (this.panel === 'decorar') { this.salirDeDecorar(); return; } this.panel = ''; this.charla = null; this.persona = null; }
+	cerrar() { if (this.panel === 'trabajo') { this.salirTurno(); return; } if (this.panel === 'vestir') { this.salirDeVestir(false); return; } if (this.panel === 'foto') { this.salirDeFoto(); return; } if (this.panel === 'pasarela') { this.dejarPasarela(); return; } if (this.panel === 'decorar') { this.salirDeDecorar(); return; } this.panel = ''; this.charla = null; this.persona = null; }
 
 	// ── Trabajos ──
-	ofrecer(id: Oficio) { void this.traerOficios(); const m = this.p.trabajos[id]; this.charla = null; this.turno = { oficio: id, fase: 'antes', nivel: nivelDe(m.estrellas), estreno: m.dia !== this.p.dia, paga: 0, estrellas: 0, record: false, subio: false, cuenta: [] }; this.panel = 'trabajo'; this.sonido.son('puerta'); }
+	ofrecer(id: Oficio) { void this.traerOficios(); const m = this.p.trabajos[id]; this.charla = null; this.turno = { oficio: id, fase: 'antes', nivel: nivelDe(m.estrellas), estreno: m.dia !== this.p.dia, paga: 0, estrellas: 0, record: false, subio: false, cuenta: [], sale: false, lleva: 0, entero: true }; this.panel = 'trabajo'; this.sonido.son('puerta'); }
 	private vista = { giro: 0, alza: 0, lejos: 0 };
 	empezarTurno() {
 		const t = this.turno; if (!t || t.fase === 'juego' || !this.oficios) return;
@@ -495,14 +495,23 @@ export class Juego {
 	traerOficios(): Promise<void> { return (this.trae ??= import('./oficios/todos').then((m) => { this.oficios = m; }, () => { this.trae = null; if (this.panel === 'trabajo') { this.dejarTurno(); this.decir('No llegó el trabajo. Revisa tu conexión'); } })); }
 	/** La cámara cae en su sitio de una vez, sin viajar. */
 	private saltar = false;
-	private cobrar() {
-		const t = this.turno!, w = this.trabajo!, m = this.p.trabajos[t.oficio], q = Math.max(0, Math.min(1, w.puntaje)), antes = nivelDe(m.estrellas);
-		t.paga = pagaDe(q, t.nivel, t.estreno); t.estrellas = estrellasDe(q); t.record = m.veces > 0 && q > m.mejor + 0.001; t.cuenta = w.cuenta; t.fase = 'fin';
+	private cobrar(entero = true) {
+		const t = this.turno!, w = this.trabajo!; Object.assign(t, cobrarTurno(this.p, t.oficio, w.puntaje, t.nivel, t.estreno, entero), { cuenta: w.cuenta, fase: 'fin', sale: false, entero });
 		const eg = this.encargo; if (eg?.pide.t === 'gana' && eg.pide.o === t.oficio && t.estrellas >= eg.pide.n && !this.p.encargo!.regadas.length) { this.p.encargo!.regadas.push(1); t.cuenta.push(`Lo que pidió ${VECINO.get(eg.de)!.nombre} ya está: ve a contarle`); }
-		m.veces++; m.estrellas += t.estrellas; m.mejor = Math.max(m.mejor, q); if (t.estrellas) m.dia = this.p.dia; t.subio = nivelDe(m.estrellas) > antes;
-		if (t.paga) this.pagar(t.paga); if (t.estrellas) { this.sonido.son('logro'); this.querer(OFICIO.get(t.oficio)!.de, t.estrellas * PUNTOS.estrella); } this.guardar();
+		if (t.paga) { this.premio++; this.sonido.son('moneda'); } if (t.estrellas) { this.sonido.son('logro'); this.querer(OFICIO.get(t.oficio)!.de, t.estrellas * PUNTOS.estrella); } this.guardar();
 	}
-	dejarTurno() { this.trabajo?.irse(); const habia = !!this.trabajo; this.trabajo = null; this.turno = null; this.panel = ''; this.teclas.clear(); if (habia) { this.giroCam = this.vista.giro; this.alzaCam = this.vista.alza; this.lejos = this.vista.lejos; this.saltar = true; } }
+	/** La X y Escape: a mitad del turno primero preguntan, y el reloj espera. */
+	salirTurno() { const t = this.turno; if (t?.fase !== 'juego') { this.dejarTurno(); return; } if (t.sale) { t.sale = false; return; } this.anotarTurno(); this.soltarTodo(); t.sale = true; this.sonido.son('toque'); }
+	seguirTurno() { if (this.turno) this.turno.sale = false; }
+	/** Se paga lo hecho y se enseña el mismo resumen de siempre; si no hay nada, se vuelve al barrio. */
+	cobrarYSalir() { const t = this.turno; if (t?.fase !== 'juego') return; this.anotarTurno(); if (t.lleva) this.cobrar(false); else this.dejarTurno(); }
+	private soltarTodo() { this.trabajo?.sube?.(0, 0); for (const c of this.teclas) this.trabajo?.tecla?.(c, false); this.teclas.clear(); }
+	/** Lo ganado hasta ahora queda guardado: si se cierra la página, no se pierde. */
+	private anotarTurno() { const t = this.turno!, q = Math.max(0, Math.min(1, this.trabajo!.puntaje)), lleva = pagaAlSalir(q, t.nivel, t.estreno); if (lleva === t.lleva) return; t.lleva = lleva; this.p.turno = lleva ? { o: t.oficio, q, nivel: t.nivel, estreno: t.estreno } : null; this.guardar(); }
+	/** Al volver a entrar, se cobra el turno que quedó a medias. */
+	private turnoPendiente() { const w = this.p.turno; if (!w) return; const r = cobrarTurno(this.p, w.o, w.q, w.nivel, w.estreno, false); this.guardar(); if (r.paga) { this.premio++; this.decir(`Se cortó tu turno de ${OFICIO.get(w.o)!.nombre.toLowerCase()}: aquí están tus ${r.paga} monedas`); } }
+	/** Cierra el trabajo. Si iba por la mitad, lo hecho se paga igual. */
+	dejarTurno() { if (this.trabajo && this.turno?.fase === 'juego') { this.anotarTurno(); const q = this.turno.lleva; this.cobrar(false); if (q) this.decir(`Te pagaron ${q} por lo que hiciste`); } this.trabajo?.irse(); const habia = !!this.trabajo; this.trabajo = null; this.turno = null; this.panel = ''; this.teclas.clear(); if (habia) { this.giroCam = this.vista.giro; this.alzaCam = this.vista.alza; this.lejos = this.vista.lejos; this.saltar = true; } }
 
 	// ── Vestirse ──
 	private giroModelo = 0;
@@ -513,10 +522,19 @@ export class Juego {
 	sorpresa() { this.probar(alAzar(Math.random, (id) => tieneRopa(this.p, id))); }
 	/** Lo que lleva puesto y todavía no es suyo. */
 	get porPagar(): string[] { return this.prueba ? llevaDe(this.prueba).filter((id) => !tieneRopa(this.p, id)) : []; }
+	/** Compra una sola cosa de las que se está probando; lo demás sigue siendo prueba. */
+	comprarUna(id: string): boolean {
+		if (!this.prueba || !this.porPagar.includes(id)) return false; const n = precioDe(id); if (!comprarRopa(this.p, id)) { this.sonido.son('no'); this.decir(`Te faltan ${n - this.p.dinero} monedas`); return false; }
+		// Lo comprado se queda puesto aunque después salga sin comprar el resto.
+		this.p.aspecto = conLoSuyo($state.snapshot(this.p.aspecto) as Aspecto, $state.snapshot(this.prueba) as Aspecto, id); this.sonido.son('moneda'); this.premio++; this.guardarPronto(); return true;
+	}
+	/** Se quita algo que se estaba probando: vuelve lo que llevaba antes. */
+	quitarPrueba(id: string) { if (this.prueba) this.probar(sinEso($state.snapshot(this.prueba) as Aspecto, $state.snapshot(this.p.aspecto) as Aspecto, id), false); }
 	get cuesta(): number { return this.porPagar.reduce((n, id) => n + precioDe(id), 0); }
-	comprarPuesto(): boolean { if (this.cuesta > this.p.dinero) { this.sonido.son('no'); this.decir('No te alcanzan las monedas'); return false; } for (const id of this.porPagar) comprarRopa(this.p, id); this.sonido.son('moneda'); this.premio++; this.guardarPronto(); return true; }
+	comprarPuesto(): boolean { if (this.cuesta > this.p.dinero) { this.sonido.son('no'); this.decir(`Te faltan ${this.cuesta - this.p.dinero} monedas`); return false; } for (const id of [...this.porPagar]) comprarRopa(this.p, id); this.sonido.son('moneda'); this.premio++; this.guardarPronto(); return true; }
 	salirDeVestir(quedarse: boolean) {
 		if (quedarse && this.prueba) { if (this.porPagar.length) return; this.p.aspecto = $state.snapshot(this.prueba) as Aspecto; if (this.p.guia === 0) this.guia(1); this.guardarPronto(); }
+		const n = quedarse ? 0 : this.porPagar.length; if (n) this.decir(n === 1 ? 'Devolviste lo que no compraste' : `Devolviste las ${n} cosas que no compraste`);
 		this.prueba = null; this.panel = this.vuelve; this.vuelve = ''; this.vestirme(); this.yo.hacer(quedarse ? 'feliz' : '');
 	}
 	// ── Cámara ──
@@ -698,7 +716,7 @@ export class Juego {
 	tecla(c: string, abajo: boolean) {
 		if (abajo) this.teclas.add(c); else { this.teclas.delete(c); this.trabajo?.tecla?.(c, false); return; }
 		if (this.pantalla !== 'jugando') return;
-		if (this.turno) { if (c === 'Escape') this.dejarTurno(); else if (this.turno.fase === 'juego') this.trabajo?.tecla?.(c, true); else if (c === 'Enter' || c === 'KeyE') this.empezarTurno(); return; }
+		if (this.turno) { if (c === 'Escape') this.salirTurno(); else if (this.turno.sale) return; else if (this.turno.fase === 'juego') this.trabajo?.tecla?.(c, true); else if (c === 'Enter' || c === 'KeyE') this.empezarTurno(); return; }
 		if (this.fiesta) { if (c === 'Escape' || c === 'Enter' || c === 'KeyE') this.fiesta = null; return; }
 		if (this.panel === 'foto' && !this.foto.lista && (c === 'Space' || c === 'Enter')) { this.tomar(); return; }
 		if (this.desfile && !this.desfile.fin && (c === 'Space' || c === 'Enter' || c === 'KeyE')) { this.desfile.saltar(); return; }
@@ -851,7 +869,7 @@ export class Juego {
 			this.t += dt; this.cuadro++; this.cambioLugar = Math.max(0, this.cambioLugar - dt);
 			if (this.guardarEn && this.t > this.guardarEn) this.guardar();
 			if (this.pantalla === 'jugando') { this.p.hora = this.p.hora + dt * (24 / 1200); if (this.p.hora >= 24) { this.p.hora -= 24; this.p.dia++; if (!this.deVisitaFuera) this.amanece(); } if (this.sala?.plaza) { const q = horaDePlaza(Date.now()); this.diaAjeno = q.dia; this.horaAjena = q.hora; } this.andar(dt); }
-			if (this.trabajo && this.turno?.fase === 'juego') { this.trabajo.paso(dt); if (this.trabajo.acabo) this.cobrar(); }
+			if (this.trabajo && this.turno?.fase === 'juego' && !this.turno.sale) { this.trabajo.paso(dt); this.anotarTurno(); if (this.trabajo.acabo) this.cobrar(); }
 			if (this.desfile) { this.desfile.paso(dt); if (this.desfile.fin && !this.fallo) this.veredicto(); }
 			this.vecindad(dt); if (!this.trabajo) this.apartarse(dt); if (this.pantalla === 'jugando' && !this.trabajo) this.manada.paso(dt, this.t, this.visitas, this.muebleOcupado(), this.asientoMascota);
 			this.yo.ocupado = !!this.trabajo; this.yo.paso(dt, this.t);

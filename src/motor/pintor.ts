@@ -1,15 +1,15 @@
 // Dibuja el mundo con WebGL 2, sin librerías. No sabe de reglas: recibe mallas, huesos, colores y luces.
 // La idea del tejido por el lado que mira y los píxeles nítidos con orilla suave viene de Pumzaka.
-import { PASO, type Forma } from './forma';
+import { PASO, type Capsula, type Forma } from './forma';
 import { LADO, losas, NOMBRES } from './losas';
-import { giroXYZ, inversa, lente, por, uno, type M4 } from './mates';
+import { entre, giroXYZ, inversa, lente, por, topar, uno, type M4 } from './mates';
 
 export const HUESOS = 12;
 export const TINTAS = 18;
 /** Lado de las fotos colgadas y cuántas caben a la vez. */
 export const FOTO = 96;
 export const FOTOS = 14;
-export interface Malla { va: WebGLVertexArrayObject; v: WebGLBuffer; i: WebGLBuffer; n: number; caja: [number, number, number, number, number, number] }
+export interface Malla { va: WebGLVertexArrayObject; v: WebGLBuffer; i: WebGLBuffer; n: number; caja: [number, number, number, number, number, number]; /** Lo que se desvanece entero, y cuánto va desvanecido. */ sueltos: Capsula[][]; ido: Float32Array }
 /** Un color que se puede cambiar: principal, segundo, diseño (−1 deja el de la pieza) y píxeles por metro. */
 export interface Tinta { a: number; b: number; losa: number; den: number }
 export interface Figura {
@@ -59,10 +59,12 @@ export function tintas(l: (Tinta | undefined)[]): Float32Array {
 
 const VS = `#version 300 es
 precision highp float;
-layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;layout(location=3) in vec4 aE;layout(location=4) in vec2 aT;
+layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in vec4 aC;layout(location=3) in vec4 aE;layout(location=4) in vec2 aT;layout(location=5) in float aS;
+uniform vec4 uId[32];flat out float vI;
 uniform mat4 uVP,uSo;uniform mat4 uB[${HUESOS}];uniform vec4 uTi[${TINTAS * 2}];
 out vec3 vP,vN,vO;flat out vec3 vM;out vec4 vS;out vec3 vA,vD;out vec2 vT;flat out vec4 vE;
 void main(){
+	int su=int(aS*255.+.5)-1;vI=su<0?-1.:uId[su/4][su%4];
 	mat4 m=uB[int(aE.x*255.+.5)];vec4 p=m*vec4(aP,1.);int s=int(aC.a*255.+.5);
 	vP=p.xyz;vO=aP;vM=aN;vN=mat3(m)*aN;vT=aT;vS=uSo*vec4(p.xyz+normalize(vN)*.025,1.);
 	vec4 a=uTi[s],b=uTi[s+${TINTAS}];
@@ -76,7 +78,7 @@ uniform vec3 uSol,uSc,uAr,uAb,uOjo,uHo;uniform vec4 uL[8];uniform vec3 uLc[8];un
 vec3 sale(vec3 c,vec3 p){float l=length(p-uOjo);c=mix(c,uHo,1.-exp(-l*l*uNi));return c;}`;
 const FS = `#version 300 es
 precision highp float;precision highp sampler2DArray;precision highp sampler2DShadow;
-in vec3 vP,vN,vO;flat in vec3 vM;in vec4 vS;in vec3 vA,vD;in vec2 vT;flat in vec4 vE;out vec4 o;
+in vec3 vP,vN,vO;flat in vec3 vM;in vec4 vS;in vec3 vA,vD;in vec2 vT;flat in vec4 vE;flat in float vI;out vec4 o;
 uniform sampler2DArray uLo,uCa,uFo;uniform sampler2DShadow uSm;uniform vec4 uMa;uniform float uCara,uPx,uVer;uniform vec3 uMi;
 ${LUZ}
 float sombra(){
@@ -85,7 +87,11 @@ float sombra(){
 	vec2 e=smoothstep(.0,.06,q.xy)*smoothstep(.0,.06,1.-q.xy);return mix(1.,s*.25,e.x*e.y);
 }
 void main(){
-	if(uVer>.5){vec3 e=uMi-uOjo,q=vP-uOjo;float L=length(e),t=dot(q,e)/L;if(t<L-.55){float d=length(q-e*t/L),k=smoothstep(.95,.35,d/(.35+t*.12))+smoothstep(1.7,.7,t);vec2 w=floor(mod(gl_FragCoord.xy/2.,4.));float m=fract((w.x*2.+w.y*5.+mod(w.x*w.y,3.))*.1875);if(k*.92>m+.04)discard;}}
+	if(uVer>.5){
+		vec3 e=uMi-uOjo,q=vP-uOjo;float L=length(e),t=dot(q,e)/L,k=0.;
+		if(vI>=0.)k=max(vI*.9,smoothstep(1.3,.5,t));else if(t<L-.55)k=smoothstep(.95,.35,length(q-e*t/L)/(.35+t*.12))+smoothstep(1.7,.7,t);
+		vec2 w=floor(gl_FragCoord.xy),h=floor(w*.5);float m=fract(h.x*.5+h.y*h.y*.75)*.25+fract(w.x*.5+w.y*w.y*.75);if(k*.82>m+.03)discard;
+	}
 	vec3 a=vA;float br=vE.z;
 	if(vE.x>253.5&&vE.x<254.5){
 		vec2 q=vT*${FOTO}.,z=floor(q+.5);q=z+clamp((q-z)/max(fwidth(q),1e-4),-.5,.5);a=texture(uFo,vec3(q/${FOTO}.,uCara)).rgb;
@@ -226,7 +232,7 @@ export class Pintor {
 		for (let k = 0; k < n; k++) {
 			const q = k * PASO, o = k * L;
 			for (let e = 0; e < 3; e++) { d[k * 8 + e] = v[q + e]; caja[e] = Math.min(caja[e], v[q + e]); caja[e + 3] = Math.max(caja[e + 3], v[q + e]); s[o + 12 + e] = Math.round(v[q + 3 + e] * 127); u[o + 16 + e] = Math.min(255, Math.round(v[q + 6 + e] * (v[q + 9] ? 180 : 255))); }
-			u[o + 19] = v[q + 9]; u[o + 20] = v[q + 10]; u[o + 21] = Math.round(v[q + 11] * 255); u[o + 22] = v[q + 12]; u[o + 23] = v[q + 13];
+			u[o + 15] = f.de[k] ?? 0; u[o + 19] = v[q + 9]; u[o + 20] = v[q + 10]; u[o + 21] = Math.round(v[q + 11] * 255); u[o + 22] = v[q + 12]; u[o + 23] = v[q + 13];
 			d[k * 8 + 6] = v[q + 14]; d[k * 8 + 7] = v[q + 15];
 		}
 		// Los triángulos se orientan solos según las normales.
@@ -240,9 +246,9 @@ export class Pintor {
 		gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW);
 		gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(i), gl.STATIC_DRAW);
 		const at = (l: number, n: number, t: number, nor: boolean, o: number) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, t, nor, L, o); };
-		at(0, 3, gl.FLOAT, false, 0); at(1, 3, gl.BYTE, true, 12); at(2, 4, gl.UNSIGNED_BYTE, true, 16); at(3, 4, gl.UNSIGNED_BYTE, true, 20); at(4, 2, gl.FLOAT, false, 24);
+		at(0, 3, gl.FLOAT, false, 0); at(1, 3, gl.BYTE, true, 12); at(2, 4, gl.UNSIGNED_BYTE, true, 16); at(3, 4, gl.UNSIGNED_BYTE, true, 20); at(4, 2, gl.FLOAT, false, 24); at(5, 1, gl.UNSIGNED_BYTE, true, 15);
 		gl.bindVertexArray(null);
-		return { va, v: vb, i: ib, n: i.length, caja };
+		return { va, v: vb, i: ib, n: i.length, caja, sueltos: f.sueltos, ido: new Float32Array(128) };
 	}
 	soltar(m: Malla) { const gl = this.gl; gl.deleteVertexArray(m.va); gl.deleteBuffer(m.v); gl.deleteBuffer(m.i); }
 
@@ -258,6 +264,12 @@ export class Pintor {
 		const m = giroXYZ(x, y, z, Math.atan2(dy, Math.hypot(dx, dz)), Math.atan2(-dx, -dz), 0), pr = lente(e.fov, this.ancho / this.alto, 0.12, 260);
 		if (e.corre) { pr[8] = -e.corre[0] * 2; pr[9] = -e.corre[1] * 2; }
 		return { m, pr };
+	}
+	private antes = 0;
+	/** Cada árbol o poste entre la cámara y quien juega se va aclarando entero, y vuelve de a poquito. */
+	private aclara(q: Figura, e: Escena) {
+		const h = q.huesos, k = 1 - Math.exp(-9 * topar(e.t - this.antes, 0, 0.1)), o = e.ojo, dx = e.mira[0] - o[0], dy = e.mira[1] - o[1], dz = e.mira[2] - o[2], l = Math.hypot(dx, dy, dz) || 1, c = Math.max(0, l - 0.3) / l, fin = [o[0] + dx * c, o[1] + dy * c, o[2] + dz * c];
+		q.malla.sueltos.forEach((s, i) => { const tapa = s.some(([a, b, d, x, y, z, r]) => entre(o, fin, [a + h[12], b + h[13], d + h[14]], [x + h[12], y + h[13], z + h[14]]) < r + 0.3); q.malla.ido[i] += ((tapa ? 1 : 0) - q.malla.ido[i]) * k; });
 	}
 	/** `solo`: nada más las figuras, sin cielo ni chispas, con el fondo transparente. */
 	cuadro(e: Escena, destino: WebGLFramebuffer | null = null, solo = !!destino) {
@@ -282,8 +294,10 @@ export class Pintor {
 		for (const q of e.figuras) {
 			if (q.oculta) continue;
 			gl.uniformMatrix4fv(p.u.uB, false, q.huesos); gl.uniform4fv(p.u.uTi, q.tintas); gl.uniform4fv(p.u.uMa, q.marca ?? CERO); gl.uniform1f(p.u.uCara, q.cara ?? 0); gl.uniform1f(p.u.uVer, q.cede ? 1 : 0);
+			if (q.cede && q.malla.sueltos.length) { this.aclara(q, e); gl.uniform4fv(p.u.uId, q.malla.ido); }
 			gl.bindVertexArray(q.malla.va); gl.drawElements(gl.TRIANGLES, q.malla.n, gl.UNSIGNED_INT, 0);
 		}
+		this.antes = e.t;
 		if (!solo) {
 			p = this.cielo; gl.useProgram(p.p); this.aire(p, e);
 			const t = Math.tan(e.fov / 2), a = (t * this.ancho) / this.alto, i = new Float32Array(16), cx = e.corre?.[0] ?? 0, cy = e.corre?.[1] ?? 0;

@@ -4,7 +4,7 @@ import { M as MED } from '../../motor/persona';
 import { escala, giroXYZ, hacia, por, topar, uno } from '../../motor/mates';
 import { tintas, type Figura, type Luz, type Malla } from '../../motor/pintor';
 import { T } from '../../motor/losas';
-import { CARNADAS, META, Pelea, PECES, sale, valeCaptura, type Pez } from '../../nucleo/oficios/pesca';
+import { CARNADAS, ESPERA_PICA, META, Pelea, PECES, sale, valeCaptura, type Pez } from '../../nucleo/oficios/pesca';
 import type { Juego } from '../juego.svelte';
 import { Base, type Camara, type Mancha } from './base.svelte';
 
@@ -18,6 +18,12 @@ export class Pesca extends Base {
 	estado: 'listo' | 'vuela' | 'espera' | 'pica' | 'pelea' | 'saca' | 'ficha' = $state('listo');
 	aviso = $state('');
 	tension = $state(0); lejos = $state(1); tira = $state(false); jalando = $state(false);
+	/** El primer pez de la vida enseña los pasos, uno por uno, y no se escapa. */
+	leccion = $state(false);
+	/** Por qué se fue el último: sale en grande, con su dibujo. */
+	fallo: { que: 'tarde' | 'roto' | 'flojo'; dice: string } | null = $state(null);
+	/** La forma del que está peleando, para dibujarlo en la barra. */
+	lucha: Pez | null = $state(null);
 	/** Lo que acabas de sacar. */
 	ficha: { pez: Pez; cm: number; record: boolean; primero: boolean } | null = $state(null);
 	suma = $state(0); sacados: { id: string; cm: number }[] = $state([]);
@@ -27,7 +33,7 @@ export class Pesca extends Base {
 	private m: { cana: Malla; hilo: Malla; corcho: Malla; pez: Map<string, Malla> }; private antes: [number, number, number];
 	constructor(j: Juego, nivel: number, r?: () => number) {
 		super(j, nivel, r); const p = j.pintor, y = j.yo; this.m = { cana: p.malla(cana()), hilo: p.malla(hilo()), corcho: p.malla(corcho()), pez: new Map([...new Set(PECES.map((q) => q.forma))].map((q) => [q, p.malla(pez(q))])) };
-		this.antes = [y.x, y.z, y.meta]; y.x = X; y.z = Z; y.y = Y; y.marcha = 0; y.giro = y.meta = 0; for (let k = 0; k < 5; k++) this.nace(true); this.pose();
+		this.leccion = !Object.keys(j.p.peces).length; this.antes = [y.x, y.z, y.meta]; y.x = X; y.z = Z; y.y = Y; y.marcha = 0; y.giro = y.meta = 0; for (let k = 0; k < 5; k++) this.nace(true); this.pose();
 	}
 	get puntaje() { return Math.min(1, this.suma / META[this.nivel - 1]); }
 	get cuenta() { const g = [...this.sacados].sort((a, b) => b.cm - a.cm)[0]; return [`${this.sacados.length} de ${CARNADAS} ${this.sacados.length === 1 ? 'salió' : 'salieron'} del agua`, ...(g ? [`Lo más grande: ${PECES.find((p) => p.id === g.id)!.nombre.toLowerCase()} de ${g.cm} cm`] : []), `Has visto ${Object.keys(this.j.p.peces).length} de ${PECES.length} cosas que hay en el mar`]; }
@@ -40,18 +46,19 @@ export class Pesca extends Base {
 	/** Una sola acción: jala si pica, recoge si no. */
 	accion() {
 		if (this.estado === 'ficha') { if (this.te > 0.6) this.sigue(); return; }
-		if (this.estado === 'pica') { const s = this.va!; this.pelea = new Pelea(s.pez.brio * (0.85 + this.nivel * 0.03), this.nivel, this.r); this.estado = 'pelea'; this.te = 0; this.jalando = true; this.j.sonido.son('zas'); this.salpica(14); this.aviso = ''; return; }
-		if (this.estado === 'espera' && this.te > 0.4) { if (this.va && this.mordiscos > 0) { this.va.asusta = 2.5; this.di('Muy pronto: espera a que el corcho se hunda.'); this.j.sonido.son('no'); } this.recoge(); }
+		if (this.estado === 'pica') { const s = this.va!; this.pelea = new Pelea(this.leccion ? 0.15 : s.pez.brio * (0.85 + this.nivel * 0.03), this.nivel, this.r, this.leccion); this.lucha = s.pez; this.estado = 'pelea'; this.te = 0; this.jalando = true; this.j.sonido.son('zas'); this.salpica(14); this.aviso = ''; return; }
+		// Tocar antes de tiempo no espanta a nadie: solo se le recuerda qué esperar.
+		if (this.estado === 'espera' && this.te > 0.4) { if (this.va) { this.di('Todavía no: espera a que el corcho se hunda.'); this.j.sonido.son('no'); } else this.recoge(); }
 	}
 	private di(t: string) { this.aviso = t; this.dura = 3.2; }
-	private dura = 0;
+	private dura = 0; private duraFallo = 0;
 	private recoge() { this.va = null; this.estado = 'listo'; this.te = 0; this.hunde = 0; }
-	private pierde(t: string) { this.di(t); this.j.sonido.son('no'); if (this.va) { this.va.asusta = 3; } this.pelea = null; this.jalando = false; this.gasta(); this.recoge(); }
+	private pierde(que: 'tarde' | 'roto' | 'flojo', dice: string) { this.fallo = { que, dice }; this.duraFallo = 3.6; this.lucha = null; this.j.sonido.son('no'); if (this.va) { this.va.asusta = 3; } this.pelea = null; this.jalando = false; this.gasta(); this.recoge(); }
 	private gasta() { this.carnadas--; }
 	private sigue() { this.ficha = null; this.estado = 'listo'; this.te = 0; if (this.carnadas <= 0) this.acabo = true; }
 	private salpica(n: number, x = this.f.x, z = this.f.z) { for (let k = 0; k < n; k++) { const g = this.r() * 6.28, v = 0.4 + this.r() * 0.9; this.j.chispa(x, MAR + 0.05, z, Math.cos(g) * v, 1.2 + this.r() * 1.4, Math.sin(g) * v, T.pBrillo, 0xe9fbff, 0.6, 0.08); } this.j.sonido.son('agua'); }
 	paso(dt: number) {
-		this.t += dt; this.te += dt; this.dura -= dt; if (this.dura <= 0 && this.aviso) this.aviso = ''; this.cae = Math.max(0, this.cae - dt * 3);
+		this.t += dt; this.te += dt; this.dura -= dt; if (this.dura <= 0 && this.aviso) this.aviso = ''; this.duraFallo -= dt; if (this.fallo && (this.duraFallo <= 0 || this.estado === 'pica' || this.estado === 'pelea')) this.fallo = null; this.cae = Math.max(0, this.cae - dt * 3);
 		const f = this.f, y = this.j.yo; y.x = X; y.z = Z; y.y = Y; y.marcha = 0; if (this.estado === 'saca' || this.estado === 'ficha') y.meta = Math.PI;
 		else if (this.estado === 'listo') y.meta = Math.atan2(this.mira[0] - X, this.mira[1] - Z);
 		// Las sombras.
@@ -68,19 +75,19 @@ export class Pesca extends Base {
 			if (!this.va && this.te > 0.5) { const alcance = 1.5 + this.te * 0.32, l = this.sombras.filter((s) => s.asusta <= 0 && Math.hypot(s.x - f.x, s.z - f.z) < alcance).sort((a, b) => Math.hypot(a.x - f.x, a.z - f.z) - Math.hypot(b.x - f.x, b.z - f.z)); if (l[0]) { this.va = l[0]; this.tic = 0.7 + this.r() * 0.7; } }
 			else if (this.va && Math.hypot(this.va.x - f.x, this.va.z - f.z) < this.radio(this.va) * 0.55 + 0.12) { this.tic -= dt; if (this.tic <= 0) { if (this.mordiscos >= this.cuantos) { this.estado = 'pica'; this.te = 0; this.j.sonido.son('zas'); this.salpica(8); this.cuantos = Math.floor(this.r() * 3) + (this.nivel > 2 ? 1 : 0); } else { this.mordiscos++; this.hunde = 1; this.j.sonido.son('pica'); this.tic = 0.5 + this.r() * 1.1; } } }
 		}
-		if (this.estado === 'pica') { f.y = hacia(f.y, MAR - 0.35, 14, dt); if (this.te > 1.05 - this.nivel * 0.06) this.pierde('Se comió la carnada y se fue.'); }
+		if (this.estado === 'pica') { f.y = hacia(f.y, MAR - 0.35, 14, dt); if (!this.leccion && this.te > ESPERA_PICA[this.nivel - 1]) this.pierde('tarde', 'Tocaste tarde. Toca apenas el corcho se hunda.'); }
 		if (this.estado === 'pelea') {
-			const p = this.pelea!; p.paso(dt, this.jalando); this.tension = p.tension; this.lejos = p.lejos; this.tira = p.tirando;
+			const p = this.pelea!; p.paso(dt, this.jalando); this.tension = p.tension; this.lejos = p.lejos; this.tira = p.tirando || (p.avisa && !this.leccion);
 			const a = this.punta(), k = topar(p.lejos, 0, 1), l = Math.sin(this.t * (p.tirando ? 5 : 2)) * (p.tirando ? 0.7 : 0.25) * k; f.x = hacia(f.x, X + (this.a[0] - X) * k + l, 6, dt); f.z = hacia(f.z, 20 + (this.a[1] - 20) * k + (p.tirando ? 0.4 : 0), 6, dt); f.y = MAR - 0.1; void a;
 			this.tic -= dt; if (this.tic <= 0) { this.tic = p.tirando ? 0.12 : 0.3; if (p.tirando) { for (let q = 0; q < 3; q++) this.j.chispa(f.x + (this.r() - 0.5) * 0.4, MAR + 0.05, f.z, (this.r() - 0.5) * 1.6, 1.6, (this.r() - 0.5), T.pBrillo, 0xe9fbff, 0.45, 0.08); } if (this.jalando) this.j.sonido.son('carrete', this.tension); }
-			if (p.fin === 'revento') this.pierde('Se reventó el hilo. Cuando el pez tire, afloja.'); else if (p.fin === 'solto') this.pierde('Se soltó: no dejes el hilo flojo tanto rato.');
+			if (p.fin === 'revento') this.pierde('roto', 'Se rompió el hilo: seguiste jalando mientras el pez tiraba.'); else if (p.fin === 'solto') this.pierde('flojo', 'Se soltó: dejaste el hilo flojo mucho rato.');
 			else if (p.fin === 'saco') { this.estado = 'saca'; this.te = 0; this.salpica(18); this.jalando = false; this.de = [f.x, MAR, f.z]; }
 		}
 		if (this.estado === 'saca' && this.te > 0.75) {
-			const s = this.va!, p = this.j.p, ant = p.peces[s.pez.id] ?? 0; this.ficha = { pez: s.pez, cm: s.cm, record: !!ant && s.cm > ant, primero: !ant }; p.peces[s.pez.id] = Math.max(ant, s.cm); this.suma += valeCaptura(s.pez, s.cm); this.sacados.push({ id: s.pez.id, cm: s.cm }); this.sombras.splice(this.sombras.indexOf(s), 1); this.va = null; this.gasta(); this.estado = 'ficha'; this.te = 0; this.j.sonido.son('logro'); this.j.lluvia(X, 1.8, Z, T.pEstrella, [0xffd35c, 0xfff6e6, 0x8fdcf0], 14);
+			const s = this.va!, p = this.j.p, ant = p.peces[s.pez.id] ?? 0; this.ficha = { pez: s.pez, cm: s.cm, record: !!ant && s.cm > ant, primero: !ant }; p.peces[s.pez.id] = Math.max(ant, s.cm); this.suma += valeCaptura(s.pez, s.cm); this.sacados.push({ id: s.pez.id, cm: s.cm }); this.sombras.splice(this.sombras.indexOf(s), 1); this.va = null; this.gasta(); this.leccion = false; this.lucha = null; this.estado = 'ficha'; this.te = 0; this.j.sonido.son('logro'); this.j.lluvia(X, 1.8, Z, T.pEstrella, [0xffd35c, 0xfff6e6, 0x8fdcf0], 14);
 		}
 		if (this.estado === 'ficha' && this.te > 4.2) this.sigue();
-		if (this.estado === 'listo' && this.carnadas <= 0 && this.te > 1.4) this.acabo = true;
+		if (this.estado === 'listo' && this.carnadas <= 0 && this.te > (this.fallo ? 3.4 : 1.4)) this.acabo = true;
 		this.doble = hacia(this.doble, this.estado === 'pelea' ? 0.25 + this.tension * 0.75 : 0, 8, dt); this.giraPez += dt; this.pose();
 	}
 	private cuantos = 1;

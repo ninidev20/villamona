@@ -34,12 +34,12 @@ function edificio(f: Forma, cx: number, w: number, pisos: number, t: Traje, o: {
 }
 /** Tanque de agua: siempre hay uno en el techo. */
 const tanque = (f: Forma, x: number, y: number, z: number, c: Color) => f.en(x, y, z, 0, 0, 0, () => { for (const a of [-1, 1]) for (const b of [-1, 1]) f.palo([a * 0.3, 0, b * 0.3], [a * 0.26, 0.5, b * 0.26], 0.04, OS, 6); f.tela(T.listones, 32, () => f.torno([[0, 0.5], [0.46, 0.5], [0.46, 1.2], [0.3, 1.32], [0, 1.36]], c, 18)); f.tela(T.zinc, 24, () => f.torno([[0.52, 1.2], [0.1, 1.55], [0, 1.57]], 0xef7b45, 18)); });
-function arbol(f: Forma, x: number, z: number, h: number, k: number, fl?: number) {
+function arbol(f: Forma, x: number, z: number, h: number, k: number, fl?: number) { f.suelto([[x, 0, z, x, h * 0.6, z, 0.12], [x, h * 0.65, z, x, h * 0.95, z, h * 0.42]], () => {
 	const V = [[0x4f9e63, 0x6cbb58, 0x86cf5b], [0x5fb457, 0x86cf5b, 0xa6dd6c], [0xff9db8, 0xffc2cf, 0xffb0c8]][k];
 	f.tela(T.madera, 24, () => { f.palo([x, 0, z], [x + 0.05, h * 0.55, z], 0.13, 0x8a5233, 9, 0.09); f.palo([x + 0.03, h * 0.4, z], [x + 0.42, h * 0.68, z + 0.1], 0.06, 0x8a5233, 7, 0.04); });
 	f.tela(T.grama, 24, () => { for (const [a, b, c, r, q] of [[0, 0.78, 0, 0.36, 0], [0.24, 0.7, 0.1, 0.27, 1], [-0.25, 0.68, 0.06, 0.28, 2], [0.05, 0.98, 0.02, 0.25, 1], [0.0, 0.7, 0.24, 0.25, 2], [0.02, 0.72, -0.24, 0.26, 0]]) f.bola(x + a * h, b * h, z + c * h, r * h * 0.92, V[q], 0.88, 1, z > 17 || z < 0 || Math.abs(x) > 17 ? 8 : 11, -0.75); });
 	if (fl) for (let e = 0; e < 14; e++) { const g = e * 2.4, r = 0.34 * h; f.bola(x + Math.cos(g) * r, h * (0.62 + (e % 5) * 0.1), z + Math.abs(Math.sin(g)) * r + 0.12, 0.055, fl, 1, 1, 7); }
-}
+}); }
 /** Un puesto del mercado con cajones de fruta. */
 function puestoFruta(f: Forma, x: number, z: number, c: Color, frutas: [Color, number][]) {
 	f.en(x, 0, z, 0, 0, 0, () => {
