@@ -20,5 +20,5 @@ describe('los conjuntos', () => {
 		const a = structuredClone(ASPECTO); a.puesto.espalda = { id: 'alas', a: 0, b: 0, d: 'liso' }; const n = conConjunto(a, CONJUNTO.get('buceo')!); expect(n.puesto.espalda).toBeUndefined(); expect(n.puesto.lentes?.id).toBe('buceo'); expect(n.pelo).toBe(a.pelo); expect(n.piel).toBe(a.piel); expect(n.puesto.abajo).toEqual(a.puesto.abajo); expect(a.puesto.espalda).toBeDefined();
 		expect(llevaConjunto(n, CONJUNTO.get('buceo')!)).toBe(true); expect(llevaConjunto(a, CONJUNTO.get('buceo')!)).toBe(false); n.puesto.arriba!.a = 0x35c3b8; expect(llevaConjunto(n, CONJUNTO.get('buceo')!)).toBe(true);
 	});
-	test('en la demo se pueden completar ocho, y salen primero', () => { const l = CONJUNTOS.map((q) => q.lleva.every((e) => ropaEnDemo(e.id))); expect(l.filter(Boolean).length).toBe(8); expect(l.slice(0, 8).every(Boolean)).toBe(true); });
+	test('en la demo se pueden completar once, y salen primero', () => { const l = CONJUNTOS.map((q) => q.lleva.every((e) => ropaEnDemo(e.id))); expect(l.filter(Boolean).length).toBe(11); expect(l.slice(0, 11).every(Boolean)).toBe(true); });
 });

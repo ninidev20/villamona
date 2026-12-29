@@ -3,6 +3,7 @@ import { caraDe, huesosNuevos, PIES, posar, type Gesto } from '../motor/animar';
 import { giroCorto, hacia } from '../motor/mates';
 import { caras, persona, tintasDe } from '../motor/persona';
 import { CAPAS, type Figura, type Malla, type Pintor } from '../motor/pintor';
+import { faltaRopa } from '../motor/prendas';
 import { PARTES, type Aspecto } from '../nucleo/ropa';
 import type { Vehiculo } from '../nucleo/vehiculos';
 
@@ -11,11 +12,14 @@ export class Vestidor {
 	private mallas = new Map<string, Malla>();
 	private capas = Array.from({ length: CAPAS / 4 }, (_, k) => k * 4);
 	constructor(readonly pintor: Pintor) {}
+	/** Vestidas con algo que viene en camino: al llegar se rehacen en su mismo lugar, y quien las lleva no se entera. */
+	private porLlegar = new Map<Malla, Aspecto>();
+	llegoRopa() { for (const [m, a] of this.porLlegar) if (!m.muerta) Object.assign(m, this.pintor.malla(persona(a))); this.porLlegar.clear(); }
 	malla(a: Aspecto): Malla {
 		const k = [a.pelo, a.modo, ...PARTES.map((q) => a.puesto[q]?.id ?? '')].join('|');
 		let m = this.mallas.get(k);
 		if (m) { this.mallas.delete(k); this.mallas.set(k, m); return m; }
-		m = this.pintor.malla(persona(a)); this.mallas.set(k, m);
+		m = this.pintor.malla(persona(a)); this.mallas.set(k, m); if (faltaRopa(PARTES.map((q) => a.puesto[q]?.id))) this.porLlegar.set(m, { ...a, puesto: { ...a.puesto } });
 		// Las que hace rato no se usan se sueltan. Las que alguien lleva puestas, nunca: sin su malla, esa persona
 		// se dibujaría con lo último que quedó en la tarjeta de video, como el pasto o los faroles del barrio.
 		if (this.mallas.size > 60) for (const [v, q] of this.mallas) { if (q === m || this.puesta(q)) continue; this.mallas.delete(v); this.pintor.soltar(q); break; }

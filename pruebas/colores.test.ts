@@ -1,3 +1,4 @@
+import '../src/motor/prendasMas';
 import { expect, test } from 'bun:test';
 import { PASO } from '../src/motor/forma';
 import { persona } from '../src/motor/persona';
