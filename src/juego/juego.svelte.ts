@@ -1401,7 +1401,7 @@ export class Juego {
 	/** Tocar la flecha es decir «llévame»: se camina hasta lo que señala. */
 	sigueFlecha() { const a = this.haciaDonde(); if (!a || typeof a === 'string') return; this.sonido.son('toque'); this.caminarA(a[0], a[2]); }
 	/** Al salir a la calle por primera vez, la cámara ya mira hacia el vecino que toca. */
-	private mirarAlPrimero() { const a = this.haciaDonde(); if (a && typeof a !== 'string') { this.giroCam = Math.atan2(this.yo.x - a[0], this.yo.z - a[2]); this.yo.giro = this.yo.meta = this.giroCam + Math.PI; } }
+	private mirarAlPrimero() { const y = this.yo; for (let k = 0; k < 10 && this.pisable(y.x, y.z + 0.25, 0.3); k++) y.z += 0.25; y.y = this.suelo(y.x, y.z); this.camX = y.x; this.camZ = y.z; const a = this.haciaDonde(); if (a && typeof a !== 'string') { this.giroCam = Math.atan2(this.yo.x - a[0], this.yo.z - a[2]); this.yo.giro = this.yo.meta = this.giroCam + Math.PI; } }
 	private senalar() {
 		if (this.porMirar && this.lugar === 'calle') { this.porMirar = false; this.mirarAlPrimero(); }
 		if (this.cuadro % 3) return;

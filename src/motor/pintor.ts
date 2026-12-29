@@ -2,6 +2,7 @@
 // La idea del tejido por el lado que mira y los píxeles nítidos con orilla suave viene de Pumzaka.
 import { PASO, type Capsula, type Forma } from './forma';
 import { LADO, losas, NOMBRES } from './losas';
+import { seVe, tramos, trocear, type Trozo } from './trozos';
 import { entre, giroXYZ, inversa, lente, por, topar, uno, type M4 } from './mates';
 
 export const HUESOS = 12;
@@ -9,7 +10,7 @@ export const TINTAS = 18;
 /** Lado de las fotos colgadas y cuántas caben a la vez. */
 export const FOTO = 96;
 export const FOTOS = 14;
-export interface Malla { va: WebGLVertexArrayObject; v: WebGLBuffer; i: WebGLBuffer; n: number; caja: [number, number, number, number, number, number]; /** Lo que se desvanece entero, y cuánto va desvanecido. */ sueltos: Capsula[][]; ido: Float32Array }
+export interface Malla { va: WebGLVertexArrayObject; v: WebGLBuffer; i: WebGLBuffer; n: number; trozos: Trozo[] | null; caja: [number, number, number, number, number, number]; /** Lo que se desvanece entero, y cuánto va desvanecido. */ sueltos: Capsula[][]; ido: Float32Array }
 /** Un color que se puede cambiar: principal, segundo, diseño (−1 deja el de la pieza) y píxeles por metro. */
 export interface Tinta { a: number; b: number; losa: number; den: number }
 export interface Figura {
@@ -241,6 +242,7 @@ export class Pintor {
 			const nx = v[p + 3] + v[q + 3] + v[r + 3], ny = v[p + 4] + v[q + 4] + v[r + 4], nz = v[p + 5] + v[q + 5] + v[r + 5];
 			if ((ay * bz - az * by) * nx + (az * bx - ax * bz) * ny + (ax * by - ay * bx) * nz < 0) { const t = i[k + 1]; i[k + 1] = i[k + 2]; i[k + 2] = t; }
 		}
+		const trozos = i.length > 45000 && !v.some((h, k) => k % PASO === 10 && h > 0) ? trocear(i, (k) => [v[k * PASO], v[k * PASO + 1], v[k * PASO + 2]]) : null;
 		const va = gl.createVertexArray()!, vb = gl.createBuffer()!, ib = gl.createBuffer()!;
 		gl.bindVertexArray(va);
 		gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, b, gl.STATIC_DRAW);
@@ -248,8 +250,14 @@ export class Pintor {
 		const at = (l: number, n: number, t: number, nor: boolean, o: number) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, t, nor, L, o); };
 		at(0, 3, gl.FLOAT, false, 0); at(1, 3, gl.BYTE, true, 12); at(2, 4, gl.UNSIGNED_BYTE, true, 16); at(3, 4, gl.UNSIGNED_BYTE, true, 20); at(4, 2, gl.FLOAT, false, 24); at(5, 1, gl.UNSIGNED_BYTE, true, 15);
 		gl.bindVertexArray(null);
-		return { va, v: vb, i: ib, n: i.length, caja, sueltos: f.sueltos, ido: new Float32Array(128) };
+		return { va, v: vb, i: ib, n: i.length, trozos, caja, sueltos: f.sueltos, ido: new Float32Array(128) };
 	}
+	/** Las mallas grandes se dibujan por trozos: solo los que caen en la vista `vp`. */
+	private traza(q: Figura, vp: Float32Array) {
+		const gl = this.gl, t = q.malla.trozos, h = q.huesos;
+		// Lo que está entero fuera de la vista no se dibuja. De un personaje, que tiene muchos huesos, se mira el espacio que puede ocupar.
+		if (!t && (h.length === 16 ? !seVe(por(vp, h), q.malla.caja) : !seVe(vp, [h[12] - 2, h[13] - 1, h[14] - 2, h[12] + 2, h[13] + 2.8, h[14] + 2]))) return;
+		gl.bindVertexArray(q.malla.va); if (!t) { gl.drawElements(gl.TRIANGLES, q.malla.n, gl.UNSIGNED_INT, 0); return; } for (const [de, n] of tramos(t, por(vp, h.length === 16 ? h : h.subarray(0, 16)))) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, de * 4); }
 	soltar(m: Malla) { const gl = this.gl; gl.deleteVertexArray(m.va); gl.deleteBuffer(m.v); gl.deleteBuffer(m.i); }
 
 	private aire(p: Prog, e: Escena) {
@@ -284,7 +292,7 @@ export class Pintor {
 		let p = this.som;
 		gl.bindFramebuffer(gl.FRAMEBUFFER, this.fSom); gl.viewport(0, 0, this.lado, this.lado); gl.clear(gl.DEPTH_BUFFER_BIT);
 		gl.useProgram(p.p); gl.uniformMatrix4fv(p.u.uVP, false, so); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
-		for (const q of e.figuras) if (!q.sinSombra && !q.oculta) { gl.uniformMatrix4fv(p.u.uB, false, q.huesos); gl.bindVertexArray(q.malla.va); gl.drawElements(gl.TRIANGLES, q.malla.n, gl.UNSIGNED_INT, 0); }
+		for (const q of e.figuras) if (!q.sinSombra && !q.oculta) { gl.uniformMatrix4fv(p.u.uB, false, q.huesos); this.traza(q, so); }
 		gl.disable(gl.POLYGON_OFFSET_FILL);
 
 		gl.bindFramebuffer(gl.FRAMEBUFFER, destino); gl.viewport(0, 0, this.ancho, this.alto); gl.clearColor(0, 0, 0, 0); gl.clear(gl.DEPTH_BUFFER_BIT | (solo ? gl.COLOR_BUFFER_BIT : 0));
@@ -295,7 +303,7 @@ export class Pintor {
 			if (q.oculta) continue;
 			gl.uniformMatrix4fv(p.u.uB, false, q.huesos); gl.uniform4fv(p.u.uTi, q.tintas); gl.uniform4fv(p.u.uMa, q.marca ?? CERO); gl.uniform1f(p.u.uCara, q.cara ?? 0); gl.uniform1f(p.u.uVer, q.cede ? 1 : 0);
 			if (q.cede && q.malla.sueltos.length) { this.aclara(q, e); gl.uniform4fv(p.u.uId, q.malla.ido); }
-			gl.bindVertexArray(q.malla.va); gl.drawElements(gl.TRIANGLES, q.malla.n, gl.UNSIGNED_INT, 0);
+			this.traza(q, this.vp);
 		}
 		this.antes = e.t;
 		if (!solo) {
