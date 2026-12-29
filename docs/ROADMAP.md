@@ -227,7 +227,7 @@ Pedida el 29 dic 2026 y adelantada. La primera parte ya está hecha (versión 0.
 ## Etapa 10. Demo, idiomas y compra
 **Entra**
 - La demo separada del juego completo, con la misma partida. **Ya está (0.9.0):** ver «La demo» más abajo.
-- Inglés completo, revisado por alguien que lo hable.
+- Inglés completo, revisado por alguien que lo hable. **Ya se juega (0.17.0):** los casi 2,800 textos, en `/villamona/en/`, con la misma partida y sin pesar más. Se cambia desde la portada o los ajustes. Falta que lo lea alguien que lo hable. Si a un texto nuevo le falta su traducción, el juego no se arma.
 - Cuenta NiniDev20 y compra única. Todo probado primero en modo de prueba.
 - Medir cuántas horas toma verlo todo y equilibrar precios y pagas con ese dato.
 

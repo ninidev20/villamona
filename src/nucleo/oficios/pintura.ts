@@ -22,7 +22,7 @@ export const CUADROS: Cuadro[] = [
 ];
 /** Dos letras por color, en el mismo orden. */
 export const SIGLAS = ['Rj', 'An', 'Am', 'Vd', 'Ce', 'Az', 'Mo', 'Rs', 'Ca', 'Bl'];
-export const COLORES: [string, number][] = [['rojo', 0xe0393f], ['anaranjado', 0xff8f2e], ['amarillo', 0xffd63f], ['verde', 0x4fb04e], ['celeste', 0x86dcf5], ['azul', 0x2f62d0], ['morado', 0x8b52d1], ['rosado', 0xffa0c6], ['café', 0x86532f], ['blanco', 0xfff8ea]];
+export const COLORES: [string, number][] = [['Rojo', 0xe0393f], ['Anaranjado', 0xff8f2e], ['Amarillo', 0xffd63f], ['Verde', 0x4fb04e], ['Celeste', 0x86dcf5], ['Azul', 0x2f62d0], ['Morado', 0x8b52d1], ['Rosado', 0xffa0c6], ['Marrón', 0x86532f], ['Blanco', 0xfff8ea]];
 export const CURVA_P = [{ zonas: 4, ver: 5, extra: 0 }, { zonas: 5, ver: 5, extra: 1 }, { zonas: 6, ver: 5, extra: 1 }, { zonas: 7, ver: 5, extra: 2 }, { zonas: 8, ver: 4.5, extra: 3 }] as const;
 export const LIENZOS = 3, REPASO = 2;
 export interface Encargo { cuadro: Cuadro; /** Qué zona es cada cuadrito, o −1 si es una rayita fija. */ celdas: Int8Array; fijas: Map<number, number>; colores: number[]; /** Las que hay que pintar. */ faltan: number[]; paleta: number[] }

@@ -34,7 +34,7 @@ export class Raspados extends Base {
 	}
 	get primero() { return this.fila[0]; }
 	get puntaje() { return Math.min(1, this.suma / this.c.meta); }
-	get cuenta() { return [`${this.servidos} ${this.servidos === 1 ? 'raspado vendido' : 'raspados vendidos'}, ${this.perfectos} ${this.perfectos === 1 ? 'perfecto' : 'perfectos'}`, this.idos ? `${this.idos} ${this.idos === 1 ? 'persona se cansó' : 'personas se cansaron'} de esperar` : 'Nadie se fue sin su raspado']; }
+	get cuenta() { return [`${this.servidos === 1 ? '1 raspado vendido' : `${this.servidos} raspados vendidos`}, ${this.perfectos === 1 ? '1 perfecto' : `${this.perfectos} perfectos`}`, this.idos ? this.idos === 1 ? '1 persona se cansó de esperar' : `${this.idos} personas se cansaron de esperar` : 'Nadie se fue sin su raspado']; }
 	paso(dt: number) {
 		this.t += dt; this.queda = Math.max(0, this.queda - dt); if (this.queda <= 0 && !this.acabo) { this.raspando = false; this.acabo = true; return; }
 		if (this.raspando && this.primero.estado === 'espera') { this.mio.hielo = Math.min(1, this.mio.hielo + dt * 0.62); this.sal -= dt; if (this.sal <= 0) { this.sal = 0.09; this.j.sonido.son('raspa'); this.j.chispa(VX + (this.r() - 0.5) * 0.1, 1.42, Z + 0.18, (this.r() - 0.5) * 0.3, -0.5, 0.1, T.pBrillo, 0xffffff, 0.3, 0.03); } }

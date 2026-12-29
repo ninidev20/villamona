@@ -9,7 +9,7 @@ const abre = async (o = {}, nombre = '', donde = url, juegos = null, nube = { da
 	const c = await b.newContext({ viewport: { width: 900, height: 560 }, locale: 'es-PA', ...o }), p = (ultima = await c.newPage());
 	// En la propia máquina no hay cuentas: contesta una de mentira, con los juegos que se le pongan.
 	if (enCasa) { await c.route('**/cuenta/api/yo', (r) => r.fulfill({ json: { cuenta: juegos && { juegos, correo: 'lola@ejemplo.com', nombre: 'Lola' } } })); await c.route('**/cuenta/api/partida*', (r) => { const q = r.request(); if (q.method() === 'GET') return r.fulfill({ json: nube }); const d = q.postDataJSON(); if (d.version !== nube.version) return r.fulfill({ status: 409, json: { error: 'x' } }); nube.datos = d.datos; nube.version++; return r.fulfill({ json: { version: nube.version } }); }); }
-	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
+	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall|Navigated away from page/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
 	if (nombre) await p.addInitScript((n) => { if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: n, guia: 4 })); }, nombre);
 	const t = Date.now(); await p.goto(donde); await p.locator('.jugar').waitFor({ timeout: 45000 }); return Object.assign(p, { tardo: Date.now() - t });
 };
@@ -68,6 +68,16 @@ try {
 				await a3.getByRole('button', { name: 'Seguir con esta' }).last().click(); await a3.waitForFunction(() => villa.p.nombre === 'Lola' && !villa.dos, null, { timeout: 15000 }); if (await a3.getByText('Hay dos partidas').isVisible()) mal.push('no se cerró la pregunta'); await a3.context().close(); cuenta('cuenta: la partida sube, abre en otro aparato, y si hay dos se escoge');
 			}
 		} else cuenta('demo: aquí todavía se juega completo'); await p.context().close();
+	}
+	// En inglés: se cambia desde la portada, sigue la misma partida, y se vuelve desde los ajustes.
+	{
+		const p = await abre({ viewport: { width: 320, height: 568 }, hasTouch: true }, 'Lola'), hay = await boton(p, 'English').isVisible(); if (!hay && enCasa) mal.push('no se ofrece el inglés');
+		if (hay) {
+			await boton(p, 'English').click(); await boton(p, 'Continue').waitFor({ timeout: 20000 }); await cabe(p, 'inglés portada'); await foto(p, 'ingles'); await p.locator('.jugar').click(); await boton(p, 'Decorate').waitFor({ timeout: 20000 }); await boton(p, 'Decorate').click(); await p.getByText('Walls and floor').waitFor({ timeout: 20000 }); await cabe(p, 'inglés decorar'); await foto(p, 'ingles-decorar'); await boton(p, 'Done').click();
+			await boton(p, 'Settings').click(); await boton(p, 'Español').waitFor({ timeout: 20000 }); await cabe(p, 'inglés ajustes'); const t = await p.evaluate(() => document.body.innerText); if (/[¿¡]|\b(tu|con|del|para)\b/i.test(t)) mal.push(`inglés: quedó algo en español: ${t.match(/.{0,20}([¿¡]|\b(tu|con|del|para)\b).{0,20}/i)[0]}`); await foto(p, 'ingles-ajustes');
+			await boton(p, 'Español').click(); await boton(p, 'Seguir').waitFor({ timeout: 20000 }); cuenta('inglés: se cambia de ida y vuelta con la misma partida');
+		}
+		await p.context().close();
 	}
 	if (sola !== 'sola') {
 		// Dos personas que no se conocen, en la plaza.

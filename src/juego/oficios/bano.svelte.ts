@@ -28,7 +28,7 @@ export class Bano extends Base {
 	private aqui: [number, number, number] = [X, 1, Z];
 	constructor(j: Juego, nivel: number, r?: () => number) { super(j, nivel, r); const p = j.pintor; this.m = { tina: p.malla(tina()), lodo: p.malla(lodo()), pompas: p.malla(pompas()), cepillo: p.malla(cepillo()), agua: p.malla(regadera()) }; this.c = llega(nivel, this.r); this.b = new Bicho(new Mallas(p), this.c.m); this.nuevo(false); }
 	get puntaje() { return Math.min(1, this.suma / CURVA_B[this.nivel - 1].meta); }
-	get cuenta() { return [`${this.hechas} ${this.hechas === 1 ? 'mascota limpia' : 'mascotas limpias'}, ${this.perfectas} ${this.perfectas === 1 ? 'perfecta' : 'perfectas'}`, 'Iris jura que ya no se van a meter en el charco']; }
+	get cuenta() { return [`${this.hechas === 1 ? '1 mascota limpia' : `${this.hechas} mascotas limpias`}, ${this.perfectas === 1 ? '1 perfecta' : `${this.perfectas} perfectas`}`, 'Iris jura que ya no se van a meter en el charco']; }
 	/** Con qué se lava ahora: primero jabón, después agua. */
 	get conAgua() { return this.manchas.length > 0 && this.manchas.every((q) => q.paso > 0); }
 	get limpias() { return this.manchas.filter((q) => q.paso === 2).length; }

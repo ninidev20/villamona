@@ -8,4 +8,4 @@ export interface Llaves { codigo: string; clave: string }
 export async function abrirGrupo(): Promise<Llaves> { const clave = codigoNuevo(24); try { return { codigo: await codigoDe(clave), clave }; } catch { return { codigo: codigoNuevo(), clave: '' }; } }
 /** A qué grupo lleva lo que alguien pegó: el código solo o el enlace entero. */
 export function leerInvitacion(t: string): string | null { const c = t.trim().toLowerCase().replace(/^.*casa-/, ''); return /^[a-z0-9]{8}$/.test(c) ? c : null; }
-export const enlaceDe = (codigo: string) => `${location.origin}${location.pathname}#casa-${codigo}`;
+export const enlaceDe = (codigo: string) => `${location.origin}${location.pathname.replace(/\/en\/$/, '/')}#casa-${codigo}`;

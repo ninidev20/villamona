@@ -97,7 +97,7 @@
 		{:else}
 			{#if esta && !j.vendeRopa(esta)}<button class="boton ancho doble" onclick={() => j.comprarUna(esta)}><small>{nombreDe(esta)}</small><span><Icono n="candado" t={20} />En el completo</span></button>
 			{:else if esta}<button class="boton va ancho doble" onclick={() => j.comprarUna(esta)}><small>Comprar {nombreDe(esta)}</small><span><Icono n="moneda" t={20} o="#fff" />{precioDe(esta)}</span></button>{/if}
-			{#if falta.length > 1 || !esta}<button class="boton doble" class:ancho={!esta} onclick={() => (cuenta = true)} aria-label="Ver las {falta.length} cosas que te estás probando"><small>Te pruebas</small><span>{falta.length} {falta.length === 1 ? 'cosa' : 'cosas'}</span></button>{/if}
+			{#if falta.length > 1 || !esta}<button class="boton doble" class:ancho={!esta} onclick={() => (cuenta = true)} aria-label="Ver las {falta.length} cosas que te estás probando"><small>Te pruebas</small><span>{falta.length === 1 ? '1 cosa' : `${falta.length} cosas`}</span></button>{/if}
 		{/if}
 	</footer>
 </section>

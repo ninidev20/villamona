@@ -12,7 +12,7 @@
 	let { j }: { j: Juego } = $props();
 	let hoja: 'guardado' | 'paredes' | 'fuera' = $state('guardado'), clase: Clase | '' = $state(''), cual = $state(0), que: 'a' | 'b' | 'd' = $state('a'), vendo = $state(false), deQue: 'papel' | 'color' | 'color2' | 'piso' | 'tono' = $state('papel'), fu: 'pared' | 'techo' | 'puerta' = $state('pared');
 	const vi = $derived(VIVIENDAS[j.hogar.tipo]), alAire = (k: number) => !!vi.sitio.fuera && k === vi.cuartos.length - 1;
-	const ADENTRO = [['papel', 'Papel'], ['color', 'Color'], ['color2', 'Dibujo'], ['piso', 'Piso'], ['tono', 'Color del piso']] as const, AFUERA = [['piso', 'Piso'], ['tono', 'Color del piso'], ['color', 'Cerca']] as const, queCambia = $derived(alAire(cual) ? AFUERA : ADENTRO);
+	const ADENTRO = [['papel', 'Papel tapiz'], ['color', 'Color'], ['color2', 'Dibujo'], ['piso', 'Piso'], ['tono', 'Color del piso']] as const, AFUERA = [['piso', 'Piso'], ['tono', 'Color del piso'], ['color', 'Cerca']] as const, queCambia = $derived(alAire(cual) ? AFUERA : ADENTRO);
 	const o = $derived(j.elegido), m = $derived(o ? MUEBLE.get(o.id)! : null), c = $derived(j.hogar.cuartos[cual] ?? j.hogar.cuartos[0]);
 	const grupos = $derived.by(() => { const g = new Map<string, { o: Objeto; n: number }>(); for (const q of j.hogar.almacen) { if (clase && MUEBLE.get(q.id)!.clase !== clase) continue; const k = `${q.id}|${q.a}|${q.b}|${q.d}|${q.f ?? ''}`, v = g.get(k); if (v) v.n++; else g.set(k, { o: q, n: 1 }); } return [...g.values()]; });
 	const clases = $derived(CLASES.filter((q) => j.hogar.almacen.some((e) => MUEBLE.get(e.id)!.clase === q.id)));

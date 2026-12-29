@@ -189,7 +189,7 @@ export class Juego {
 	private pila: Cambio[] = [];
 	private agarre: { n: number; dx: number; dz: number; dy: number; antes: Objeto; bueno: Objeto; movio: boolean } | null = null;
 	private ajuste = new Ajuste(); private nivel: 'alta' | 'media' | 'baja' = 'media';
-	private canal: Canal | null = null; private visitas = new Map<string, Visita>(); private junta = new Juntador(); private mandoEstado = 0; private revisoCasa = 0; private pidio = 0; private dijo = { t: '', n: 0 };
+	private canal: Canal | null = null; private visitas = new Map<string, Visita>(); private junta = new Juntador(); private mandoEstado = 0; private revisoCasa = 0; private pidio = 0; private dijo = { f: -1, n: 0 };
 
 	/** La casa donde estoy: la mía o la de quien me invitó. */
 	get hogar(): Casa { return this.ajena ?? this.p.casa; }
@@ -335,7 +335,7 @@ export class Juego {
 	/** La primera vez que se entra a un sitio se gana algo. */
 	private conocer(l: string) {
 		if (l in this.p.conoce) return; this.p.conoce[l] = -1; const n = Object.keys(this.p.conoce).length; this.pagar(PREMIO_CONOCER); this.lluvia(this.yo.x, 1.4, this.yo.z, T.pEstrella, [0xffd35c, 0xffffff], 10);
-		setTimeout(() => this.decir(n === ENTRADAS.length ? `${nombreAdentro(l as Interior)}. ¡Ya conoces todo por dentro!` : `Conociste ${nombreAdentro(l as Interior).replace(/^(El|La) /, (q) => q.toLowerCase()).replace(/^Casa/, 'la casa')}: ${n} de ${ENTRADAS.length}`), 500);
+		setTimeout(() => this.decir(n === ENTRADAS.length ? `${nombreAdentro(l as Interior)}. ¡Ya conoces todo por dentro!` : `Conociste ${nombreAdentro(l as Interior).replace(/^(El|La|The) /, (q) => q.toLowerCase()).replace(/^Casa/, 'la casa')}: ${n} de ${ENTRADAS.length}`), 500);
 	}
 	private vez = 0;
 	private tocarCosa(q: Cosa, o: Objeto) {
@@ -384,7 +384,7 @@ export class Juego {
 	}
 	/** En qué casa o tienda está alguien del grupo. Vacío si anda afuera. */
 	dondeAnda(id: string): string {
-		const v = this.visitas.get(id); if (!v) return ''; if (v.lugar === 'ropa') return 'En La Percha'; if (v.lugar === 'muebleria') return 'En la mueblería'; if (esInterior(v.lugar)) return muestraDe(v.lugar) ? 'Viendo una casa en venta' : `En ${nombreAdentro(v.lugar).replace(/^(El|La) /, (q) => q.toLowerCase()).replace(/^Casa/, 'casa')}`; if (!v.lugar.startsWith('casa')) return '';
+		const v = this.visitas.get(id); if (!v) return ''; if (v.lugar === 'ropa') return 'En La Percha'; if (v.lugar === 'muebleria') return 'En la mueblería'; if (esInterior(v.lugar)) return muestraDe(v.lugar) ? 'Viendo una casa en venta' : `En ${nombreAdentro(v.lugar).replace(/^(El|La|The) /, (q) => q.toLowerCase()).replace(/^Casa/, 'casa')}`; if (!v.lugar.startsWith('casa')) return '';
 		if (!this.enGrupo) return 'En la casa'; if (v.en === id) return 'En su casa'; if (v.en === this.canal?.yo) return 'En tu casa'; const q = this.pueblo.otros.get(v.en); return q ? `En casa de ${q.nombre}` : 'En una casa';
 	}
 	/** Por dónde se llega a un barrio desde el mapa. */
@@ -584,7 +584,7 @@ export class Juego {
 			if (this.p.guia === 3) this.guia(4);
 			return;
 		}
-		const dichos = v.saludos.filter((s) => !/\bsol\b/.test(s) || (!this.moja && enHora(this.hora, [7, 18]))), saludo = dichos[Math.floor(Math.random() * dichos.length)];
+		const dichos = v.saludos.filter((s) => !/\b(sol|sun)\b/.test(s) || (!this.moja && enHora(this.hora, [7, 18]))), saludo = dichos[Math.floor(Math.random() * dichos.length)];
 		if (e) { di(`${saludo} Veo que ya tienes un encargo de ${VECINO.get(e.de)!.nombre}.`, [...(tienda ? [tienda] : []), ...curro.map((c) => ({ ...c, principal: !tienda })), cerrar]); return; }
 		const cap = this.cuento(id); if (cap && !sinCuento) { this.contar(cap, 0, di); return; }
 		const s = siguiente(id, this.p.hechos, this.completa ? undefined : encargosEnDemo(id));
@@ -919,7 +919,7 @@ export class Juego {
 	}
 	soltarTeclas() { this.trabajo?.tecla?.('Space', false); this.teclas.clear(); this.fuerza = [0, 0]; this.palanca = null; }
 	gestoDe(g: Gesto) { this.pararse(); this.ruta = []; this.yo.hacer(this.yo.gesto === g && g === 'baila' ? '' : g); if (g === 'corazon') this.lluvia(this.yo.x, 1.3, this.yo.z, T.pCorazon, [0xff7fa4, 0xef3f6b], 7); this.sonido.son('viste'); }
-	frase(t: string) { this.dijo = { t, n: this.dijo.n + 1 }; this.miBurbuja = { t, hasta: this.t + 3.5 }; this.sonido.son('habla', 0.6); this.panel = ''; }
+	frase(t: string) { this.dijo = { f: FRASES.indexOf(t), n: this.dijo.n + 1 }; this.miBurbuja = { t, hasta: this.t + 3.5 }; this.sonido.son('habla', 0.6); this.panel = ''; }
 	private miBurbuja = { t: '', hasta: 0 };
 
 	// ── Amigos ──
@@ -1014,7 +1014,7 @@ export class Juego {
 	/** Cuenta cómo estoy. Si no cambió nada, casi no habla: la ropa va solo cuando cambia, cuando llega alguien y de vez en cuando. */
 	private mandar(ya = false) {
 		const S = this.sala; if (!this.canal || !S || (!ya && this.lugar === this.mandado.l && reloj() - this.mandoEstado < (!this.enGrupo ? (S.plaza ? 0.15 : 0.1) : [...this.visitas.values()].some((v) => v.lugar === this.lugar) ? 0.15 : 1))) return; this.mandado.l = this.lugar; const ahora = (this.mandoEstado = reloj()), r = (v: number) => Math.round(v * 100) / 100, a = this.yo, M = this.mandado;
-		const aqui = !S.plaza || (this.lugar === 'centro' && !this.trabajo && this.panel !== 'vestir'), donde = aqui ? { l: this.lugar, ...(this.enGrupo && this.lugar === 'casa' ? { en: this.anfitrion || this.canal.yo } : {}), x: r(a.x), y: r(a.y), z: r(a.z), g: r(a.meta), m: r(a.marcha), a: a.gesto, f: this.dijo.t, fn: this.dijo.n, mo: a.monta ? `${a.monta}|${a.pintura.a}|${a.pintura.b}` : '', pa: this.cuentaMia() } : { l: 'fuera' };
+		const aqui = !S.plaza || (this.lugar === 'centro' && !this.trabajo && this.panel !== 'vestir'), donde = aqui ? { l: this.lugar, ...(this.enGrupo && this.lugar === 'casa' ? { en: this.anfitrion || this.canal.yo } : {}), x: r(a.x), y: r(a.y), z: r(a.z), g: r(a.meta), m: r(a.marcha), a: a.gesto, f: this.dijo.f, fn: this.dijo.n, mo: a.monta ? `${a.monta}|${a.pintura.a}|${a.pintura.b}` : '', pa: this.cuentaMia() } : { l: 'fuera' };
 		const quien = S.plaza ? { nn: [...this.apodo] } : { ...(S.anonima ? { nn: [...this.apodo] } : { n: this.p.nombre === 'Vecino' || !this.p.nombre ? escribeApodo(this.apodo) : this.p.nombre }), d: S.soyDueno ? 1 : 0, ...(this.enGrupo ? anuncio(this.pueblo.mio, this.p.casa, this.cerrada, this.p.ajustes.decoran, this.huellaMia()) : { dc: this.decoran ? 1 : 0, h: S.soyDueno ? this.huellaMia() : 0 }) }, q = JSON.stringify([quien, donde]);
 		if (!ya && q === M.q && ahora - M.t < 2) return; M.q = q; M.t = ahora;
 		const ropa = JSON.stringify($state.snapshot(this.p.aspecto)), viste = ya || ropa !== M.ropa || ahora - M.tRopa > 5; if (viste) { M.ropa = ropa; M.tRopa = ahora; }
@@ -1035,7 +1035,7 @@ export class Juego {
 		v.nombre = v.actor.nombre = nombre; v.en = this.enGrupo && e.l === 'casa' ? String(e.en ?? '').slice(0, 40) || id : ''; const l = v.en ? (v.en === (this.anfitrion || this.canal?.yo) ? 'casa' : `casa:${v.en}`) : ['calle', 'centro', 'cerro', 'playa', 'pueblito', 'casa', 'muebleria', 'ropa', 'fuera'].includes(String(e.l)) || esInterior(String(e.l)) ? String(e.l) : 'calle'; if (l === 'fuera') { v.lugar = l; S.gente = this.genteAqui(); return; } if (l !== v.lugar) { v.lugar = l; v.actor.x = n(e.x, -40, 40); v.actor.z = n(e.z, -40, 40); }
 		v.x = n(e.x, -40, 40); v.y = n(e.y, -2, 3); v.z = n(e.z, -40, 40); if (v.pa !== e.pa) { v.pa = e.pa; this.manada.trae(id, oyeMascota(e.pa), v.x, v.z); } v.giro = n(e.g, -50, 50); v.marcha = n(e.m, 0, 1); { const [q, a, b] = String(e.mo ?? '').split('|'), f = VEHICULO.get(q as Vehiculo); v.actor.monta = f ? f.id : ''; if (f) { v.actor.pintura = { a: Math.floor(n(a, 0, 0xffffff)), b: Math.floor(n(b, 0, 0xffffff)) }; v.actor.rapidez = v.marcha * f.v; } }
 		const g = GESTOS_EN_LINEA.includes(String(e.a)) ? (String(e.a) as Gesto) : ''; if (g !== v.gesto) { v.gesto = g; v.actor.hacer(g); }
-		const fn = `${e.fn}|${e.f}`; if (fn !== v.dice) { const primera = v.dice === ''; v.dice = fn; if (!primera && FRASES.includes(String(e.f))) { v.hasta = this.t + 3.5; this.sonido.son('habla', 0.3); } }
+		const fn = `${e.fn}|${e.f}`; if (fn !== v.dice) { const primera = v.dice === ''; v.dice = fn; if (!primera && FRASES[Number(e.f)]) { v.hasta = this.t + 3.5; this.sonido.son('habla', 0.3); } }
 		if (this.enGrupo) {
 			const cambia = this.pueblo.llega(id, nombre, e), P = this.pueblo.otros.get(id); if (this.pueblo.mio < 0) this.escogeEn ||= reloj() + 1.2; else if (this.pueblo.acomoda(this.canal?.yo ?? '')) { this.repoblar(); this.mandar(true); }
 			if (cambia) this.repoblar(); if (e.d === 1) this.duenoId = id; if (P && this.pueblo.reloj === id && e.du !== undefined) { this.horaAjena = n(e.hr, 0, 24); this.diaAjeno = Math.floor(n(e.du, 0, 1e6)); }
@@ -1437,7 +1437,7 @@ export class Juego {
 	private letreros() {
 		const l: Juego['burbujas'] = [], pon = (id: string, texto: string, a: Actor, alto = 1.42) => { const [x, y, de] = this.pintor.pantalla(a.x, a.y + (a.gesto === 'sentado' ? alto - 0.3 : a.gesto === 'acostado' ? 0.6 : alto), a.z); if (de && x > -0.1 && x < 1.1 && y > -0.1 && y < 1.1) l.push({ id, texto, x: Math.round(x * this.ancho), y: Math.round(y * this.alto) }); };
 		if (this.pantalla === 'jugando' && this.panel !== 'decorar') {
-			for (const [id, v] of this.visitas) if (v.lugar === this.lugar && (!this.sala?.plaza || v.hasta > this.t || Math.hypot(v.actor.x - this.yo.x, v.actor.z - this.yo.z) < 3)) pon(`n${id}`, v.hasta > this.t ? v.dice.split('|').slice(1).join('|') : v.nombre, v.actor);
+			for (const [id, v] of this.visitas) if (v.lugar === this.lugar && (!this.sala?.plaza || v.hasta > this.t || Math.hypot(v.actor.x - this.yo.x, v.actor.z - this.yo.z) < 3)) pon(`n${id}`, v.hasta > this.t ? FRASES[+v.dice.split('|')[1]] : v.nombre, v.actor);
 			// De quién es cada casa.
 			if (this.lugar === 'pueblito' && !this.panel) for (let k = 0; k < LOTES; k++) { const q = this.pueblo.enLote(k); if (!q) continue; const [x, z] = enLote(k, 0, Math.max(0.4, HUELLA[q === 'yo' ? this.p.casa.tipo : q.por.tipo][2])), d = Math.hypot(x - this.yo.x, z - this.yo.z), [a, b, de] = this.pintor.pantalla(x, 2.2, z); if (de && d < 13 && a > 0 && a < 1 && b > 0.02 && b < 1) l.push({ id: `h${k}`, texto: q === 'yo' ? 'Mi casa' : `Casa de ${q.nombre}${q.cerrada ? ' · cerrada' : ''}`, x: Math.round(a * this.ancho), y: Math.round(b * this.alto) }); }
 			if (this.miBurbuja.hasta > this.t) pon('yo', this.miBurbuja.t, this.yo);

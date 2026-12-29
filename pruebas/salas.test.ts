@@ -15,7 +15,7 @@ describe('la plaza', () => {
 	test('de un desconocido solo llega lo permitido: ni nombre, ni texto suelto, ni casa', async () => {
 		const m = new Mesa(true), [a, b] = await varios(m, 2);
 		m.dice(a, { de: 'mentira', e: { nn: [2, 3], n: 'llámame al 6000-0000', l: 'centro', x: 999, z: 'x', a: 'vuela', f: 'texto libre', fn: 1, mo: 'cohete|1|2', ap: JSON.stringify({ ...ASPECTO, secreto: 'hola' }), casa: 'mía', du: 3 } });
-		const s = b.oye.at(-1)!, e = s.e as Record<string, unknown>; expect(s.de).toBe(a.ficha.id); expect(Object.keys(e).sort()).toEqual(['a', 'ap', 'f', 'fn', 'g', 'l', 'm', 'mo', 'nn', 'x', 'y', 'z']); expect([e.x, e.z, e.a, e.f, e.mo]).toEqual([20, 0, '', '', '']); expect(JSON.stringify(s)).not.toMatch(/6000|libre|secreto|casa/);
+		const s = b.oye.at(-1)!, e = s.e as Record<string, unknown>; expect(s.de).toBe(a.ficha.id); expect(Object.keys(e).sort()).toEqual(['a', 'ap', 'f', 'fn', 'g', 'l', 'm', 'mo', 'nn', 'x', 'y', 'z']); expect([e.x, e.z, e.a, e.f, e.mo]).toEqual([20, 0, '', -1, '']); expect(JSON.stringify(s)).not.toMatch(/6000|libre|secreto|casa/);
 		m.dice(a, { e: { nn: [2, 3], l: 'casa', x: 3, z: 4, f: '¡Hola!' } }); expect(b.oye.at(-1)!.e).toEqual({ nn: [2, 3], l: 'fuera' });
 		const n = b.oye.length; for (const q of [{ m: { t: 'dame' } }, { m: { t: 'trozo', d: 'x' } }, { m: { t: 'invita', c: 'NO' }, a: b.ficha.id }, { m: { t: 'invita', c: 'abcdefgh' } }, 'no es json', '[]', 'null', { m: 'hola' }]) m.dice(a, q); expect(b.oye.length).toBe(n);
 	});

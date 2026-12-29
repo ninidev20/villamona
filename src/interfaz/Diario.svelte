@@ -23,7 +23,7 @@
 		{#if hoja === 'hoy'}
 			<div class="dia"><b>{semana(dia)}</b><span>Día {dia + 1} en Villamona</span></div>
 			<p class="renglon"><Icono n={cl === 'lluvia' ? 'gota' : cl === 'estrellas' ? 'estrella' : 'sol'} a={cl === 'lluvia' ? '#57a8f0' : '#ffbf3c'} t={24} />{tiempo.replace(/\.$/, '')}.</p>
-			{#if fi}<p class="renglon fiesta"><Icono n="estrella" t={24} /><span><b>{fi.nombre}.</b> {fi.dice} Baila con todos en {barrioDeFiesta(fi.id) === 'calle' ? 'la calle del mar' : 'el centro'}, de 10 a. m. a 11 p. m.</span></p>{:else if hayMercado(dia)}<p class="renglon fiesta"><Icono n="moneda" t={24} /><span><b>Día de mercado.</b> Toño tiene algo a mitad de precio.</span></p>{/if}
+			{#if fi}<p class="renglon fiesta"><Icono n="estrella" t={24} /><span><b>{fi.nombre}.</b> {fi.dice} {barrioDeFiesta(fi.id) === 'calle' ? 'Baila con todos en la calle del mar, de 10 a. m. a 11 p. m.' : 'Baila con todos en el centro, de 10 a. m. a 11 p. m.'}</span></p>{:else if hayMercado(dia)}<p class="renglon fiesta"><Icono n="moneda" t={24} /><span><b>Día de mercado.</b> Toño tiene algo a mitad de precio.</span></p>{/if}
 			<h3>Lo que viene</h3><ul>{#each proximos(dia) as q (q.faltan)}<li><b>{q.que}</b> {q.faltan === 1 ? 'mañana' : `en ${q.faltan} días`}</li>{/each}</ul>
 			<h3>Dónde están</h3><ul class="gente">{#each gente as g (g.v.id)}<li><b>{g.v.nombre}</b><span>{LUGAR[g.lugar]}</span><small>{g.hace}</small></li>{/each}</ul>
 		{:else if hoja === 'historias'}
@@ -34,7 +34,7 @@
 		{:else}
 			<div class="dia"><b>{pct}%</b><span>de Villamona</span></div><div class="barra grande"><i style:width="{pct}%"></i></div>
 			<ul class="logros">{#each l as q (q.nombre)}<li><span>{q.nombre}</span><b>{q.lleva}/{q.de}</b><div class="barra"><i class:lleno={q.lleva >= q.de} style:width="{Math.min(100, (q.lleva / q.de) * 100)}%"></i></div></li>{/each}</ul>
-			{#if j.p.deseos.n}<p class="sigue">Has pedido {j.p.deseos.n} {j.p.deseos.n === 1 ? 'deseo' : 'deseos'}.</p>{/if}
+			{#if j.p.deseos.n}<p class="sigue">{j.p.deseos.n === 1 ? 'Has pedido 1 deseo.' : `Has pedido ${j.p.deseos.n} deseos.`}</p>{/if}
 		{/if}
 	</div>
 </section></div>

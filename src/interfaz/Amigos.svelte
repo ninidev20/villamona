@@ -37,7 +37,7 @@
 		<div class="modo"><h3>Con tus amigos</h3>
 			{#if j.puedeInvitar}<p>Las casas de todos, hasta ocho, en un mismo pueblito. Cada quien entra a la de los demás.</p><button class="boton va" onclick={() => void j.invitar()}>Abrir el pueblito</button>
 				<label for="cod">¿Te invitaron? Escribe el código</label>
-				<div class="fila"><input id="cod" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="8 letras" bind:value={codigo} onkeydown={(e) => e.key === 'Enter' && void j.entrarASala(codigo)} /><button class="boton mar" disabled={codigo.trim().length < 8} onclick={() => void j.entrarASala(codigo)}>Llegar</button></div>
+				<div class="fila"><input id="cod" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="Las 8 letras" bind:value={codigo} onkeydown={(e) => e.key === 'Enter' && void j.entrarASala(codigo)} /><button class="boton mar" disabled={codigo.trim().length < 8} onclick={() => void j.entrarASala(codigo)}>Llegar</button></div>
 				{#if via === 'claude'}<p class="nota">En esta página privada, tus amigos entran con su cuenta de Claude y con permiso para colaborar, no solo para ver.</p>{/if}
 			{:else}<p>Todavía no está encendido aquí.</p>{/if}</div>
 		<div class="modo"><h3>Con gente al azar</h3>

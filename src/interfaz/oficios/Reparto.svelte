@@ -7,7 +7,7 @@
 {#if w.palanca}<div class="palanca" aria-hidden="true" style="left:{w.palanca.x}px;top:{w.palanca.y}px"><i style="transform:translate({w.palanca.dx}px,{w.palanca.dy}px)"></i></div>{/if}
 <div class="carga cuadro" role="status" aria-label="{w.entregas} entregados. Paquete: {estado}">
 	<svg width="34" height="34" viewBox="0 0 14 14" shape-rendering="crispEdges" class:golpe={w.cuidado < 0.6}><path d="M5 0h1v1h2v-1h1v1h1v1h3v11h-12v-11h3v-1h1z" fill="#33214f" /><path d="M2 3h10v9h-10z" fill="#e0a468" /><path d="M6 3h2v9h-2zM2 7h10v1h-10z" fill="#ef3f6b" /><path d="M2 3h10v1h-10z" fill="#f2c28c" /></svg>
-	<div><b>{w.entregas} {w.entregas === 1 ? 'entregado' : 'entregados'}</b><span class="barra"><i style:width="{Math.max(4, w.cuidado * 100)}%" class:mal={w.cuidado < 0.6}></i></span></div>
+	<div><b>{w.entregas === 1 ? '1 entregado' : `${w.entregas} entregados`}</b><span class="barra"><i style:width="{Math.max(4, w.cuidado * 100)}%" class:mal={w.cuidado < 0.6}></i></span></div>
 </div>
 {#if pista}<p class="dicho cuadro" class:mala={w.voz && !w.voz.bien} role="status">{pista}</p>{/if}
 <style>
