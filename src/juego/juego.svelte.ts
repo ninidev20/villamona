@@ -24,7 +24,7 @@ import { juzgar, PREMIO, temaDe } from '../nucleo/pasarela';
 import { acomodar, alturaDe, aplicar, arrastrar, cabe, casaInicial, cuartoDe, ES_FOTO, nuevoObjeto, fotoColgada, huella, leerCasa, leerObjeto, mediasParedes, paraVisita, sitioDe, TOPE_FOTOS, VIVIENDAS, type Cambio, type Casa, type Cuarto, type Objeto, type Sitio, type Vivienda } from '../nucleo/casa';
 import { COLECCIONES, MUEBLE, MUEBLES, RECUERDO, VENTA, type Clase } from '../nucleo/muebles';
 import { abierto, acercarse, apuntar, corazones, PUNTOS } from '../nucleo/amistad';
-import { adoptar, cobrarTurno, comprarAdorno, botarFoto, codigoNuevo, comprarCasa, comprarMueble, comprarRopa, comprarVehiculo, desempacar, empacar, enmarcar, leerPartida, mudarse, nombreLimpio, nuevaPartida, tieneCasa, tieneRopa, valeUsado, vender, type Partida } from '../nucleo/partida';
+import { adoptar, cobrarTurno, comprarAdorno, botarFoto, codigoNuevo, comprarCasa, comprarMueble, comprarRopa, comprarVehiculo, desempacar, empacar, enmarcar, leerPartida, mudarse, nombreCorto, nombreLimpio, nuevaPartida, tieneCasa, tieneRopa, valeUsado, vender, type Partida } from '../nucleo/partida';
 import { alAzar, conLoSuyo, leerAspecto, llevaDe, nombreDe, precioDe, sinEso, type Aspecto } from '../nucleo/ropa';
 import { MANIQUIES, SITIOS, TIENDAS } from '../nucleo/tiendas';
 import { ENTRADA, ENTRADAS, esInterior, muestraDe, nombreDe as nombreAdentro, PREMIO_CONOCER, type Interior } from '../nucleo/adentro';
@@ -256,7 +256,7 @@ export class Juego {
 		setTimeout(() => { if (this.vivo) void this.traerOficios(); }, 1500);
 		addEventListener('resize', () => { this.porMedir = true; });
 		// Un enlace de invitación pegado con el juego ya abierto.
-		void this.verCuenta(); void quienSoy().then((q) => { this.cuentaDe = q?.nombre ?? ''; this.sesion = q ? 'con' : q === null ? 'sin' : ''; return this.guardado.conectar(q); }); addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
+		void this.verCuenta(); void quienSoy().then((q) => { this.cuentaDe = q?.nombre ?? ''; this.nombreCuenta = q?.escogido ? nombreCorto(q.nombre) : ''; this.sesion = q ? 'con' : q === null ? 'sin' : ''; return this.guardado.conectar(q); }).then(() => this.nombreDeLaCuenta()); addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
 		document.addEventListener('visibilitychange', () => { this.sonido.callar(document.hidden); clearTimeout(this.ausente); if (document.hidden) { this.guardar(); this.guardado.ya(); if (this.sala?.plaza) this.ausente = setTimeout(() => { if (this.sala?.plaza) { this.salirDeSala(); this.decir('Saliste de la plaza por estar un rato sin jugar'); } }, 90000); } });
 		addEventListener('pagehide', () => this.guardar());
 		window.addEventListener('storage', (e) => { if (e.key === LLAVE && e.newValue) { this.hayOtra = true; this.toco = false; this.guardado.otra(); } });
@@ -279,7 +279,13 @@ export class Juego {
 	guardar() { this.guardarEn = 0; if (this.hayOtra && !this.toco) return; this.toco = false; this.guardado.guardar(); }
 	get hayApartada() { return !!this.guardado.apartada; }
 	volverALaApartada() { this.guardado.volver(); this.panel = ''; this.decir('Volviste a la partida de antes'); }
-	escogerPartida(cual: 'aqui' | 'alla' | 'nueva') { this.dos = null; void this.guardado.escoger(cual); }
+	escogerPartida(cual: 'aqui' | 'alla' | 'nueva') { this.dos = null; void this.guardado.escoger(cual).then(() => this.nombreDeLaCuenta()); }
+	/** El nombre de la cuenta, corto. Vacío si nadie entró o si no lo ha escogido. */
+	nombreCuenta = $state('');
+	/** Quien entró a su cuenta se llama aquí como allá, menos si ya se puso otro nombre a propósito. */
+	private nombreDeLaCuenta() { const n = this.nombreCuenta; if (!n || this.dos || !this.p.nombre || this.p.nombrePropio || this.p.nombre === n) return; this.llamarse(n, false); if (this.pantalla === 'jugando') this.decir(`Ahora te llamas ${n}, como en tu cuenta`); }
+	/** Cambia el nombre. Quien esté de visita lo ve enseguida. */
+	llamarse(nombre: string, propio = true): boolean { const n = nombreLimpio(nombre); if (!n) return false; this.p.nombre = this.yo.nombre = n; this.p.nombrePropio = propio && n !== this.nombreCuenta; this.guardar(); return true; }
 	private resumen(q: unknown): Resumen { const p = leerPartida(q, 'resumen'), casas = [p.casa, ...p.otras]; return { nombre: p.nombre, dinero: p.dinero, dias: p.dia + 1, muebles: casas.reduce((n, c) => n + c.objetos.length + c.almacen.length, 0), ropa: p.ropa.length, mascotas: p.mascotas.length, aspecto: p.aspecto, fecha: Number((q as { fecha?: unknown })?.fecha) || 0 }; }
 	/** Cambia la partida entera por otra, o por una nueva. */
 	private ponerPartida(q: unknown) { const a = this.p.ajustes, jugando = this.pantalla === 'jugando'; this.salirDeSala(); this.p = q ? leerPartida(q, codigoNuevo(12)) : nuevaPartida(codigoNuevo(12)); if (!q) this.p.ajustes = a; this.vestirme(); this.yo.nombre = this.p.nombre; this.objetos.clear(); this.pila = []; this.deshacerN = 0; this.version++; if (!jugando) return; this.panel = ''; if (!this.p.nombre) this.pantalla = 'crear'; else this.ir('casa', true); }
@@ -295,7 +301,7 @@ export class Juego {
 		empezoPartida();
 		if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else if (con === 'plaza') void this.irAPlaza().then(() => { if (this.lugar === 'calle' && !this.sala) this.ir('casa'); }); else { this.ir('casa'); if (con) setTimeout(() => { this.panel = 'amigos'; }, 700); }
 	}
-	crear(nombre: string) { this.p.nombre = nombreLimpio(nombre) || nombreLibre(); this.yo.nombre = this.p.nombre; this.pantalla = 'jugando'; empezoPartida(); this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else this.ir('casa'); }
+	crear(nombre: string) { if (!this.llamarse(nombre, this.sesion === 'con')) this.llamarse(this.nombreCuenta || nombreLibre(), false); this.pantalla = 'jugando'; empezoPartida(); this.yo.hacer('feliz'); this.sonido.son('logro'); this.guardar(); if (this.invitacion) { const c = this.invitacion; this.invitacion = ''; void this.entrarASala(c); } else this.ir('casa'); }
 	decir(t: string) { this.aviso = { t, n: (this.aviso?.n ?? 0) + 1 }; }
 
 	// ── Ir de un lugar a otro ──

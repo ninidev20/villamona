@@ -11,7 +11,7 @@ const aparato = (s: ReturnType<typeof servidor>, c = cajon(), espera = 0) => {
 	const a = { p: { nombre: '', dinero: 500, casa: {} } as P, estado: '' as EstadoNube, pregunta: null as null | [unknown, unknown], fallo: 0, c, g: null as unknown as Guardado };
 	a.g = new Guardado({ saca: () => structuredClone(a.p), pone: (q) => { a.p = (q as P) ?? { nombre: '', dinero: 500, casa: {} }; }, estado: (e) => { a.estado = e; }, pregunta: (x, y) => { a.pregunta = [x, y]; }, falla: () => { a.fallo++; } }, c, s.nube, espera); const q = a.g.leer(); if (q) a.p = q as P; return a;
 };
-const ana: Quien = { de: 'ana', nombre: 'Ana', juegos: [] }, beto: Quien = { de: 'beto', nombre: 'Beto', juegos: [] }, juega = (a: ReturnType<typeof aparato>, nombre: string, dinero: number) => { a.p.nombre = nombre; a.p.dinero = dinero; a.g.guardar(); };
+const ana: Quien = { de: 'ana', nombre: 'Ana', escogido: true, juegos: [] }, beto: Quien = { de: 'beto', nombre: 'Beto', escogido: true, juegos: [] }, juega = (a: ReturnType<typeof aparato>, nombre: string, dinero: number) => { a.p.nombre = nombre; a.p.dinero = dinero; a.g.guardar(); };
 describe('la partida no se pierde', () => {
 	test('se decide sola solo cuando una partida sale de la otra', () => {
 		const m = (version: number, sucia: boolean) => ({ de: 'ana', version, sucia }), hay = (version: number) => ({ hay: true, version }), no = { hay: false, version: 0 };

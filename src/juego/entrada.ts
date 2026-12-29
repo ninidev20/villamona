@@ -36,6 +36,9 @@ export function entradas(c: HTMLCanvasElement, j: Juego): () => void {
 		if (!d.movio && !robado && d.boton === 0) j.tocar(d.x, d.y);
 		pellizco = 0; medio = null;
 	};
+	// El navegador no arrastra nada por su cuenta: si algo quedó escogido, se llevaba la imagen del juego y soltaba el mueble.
+	en(window, 'dragstart', (e: DragEvent) => e.preventDefault(), { capture: true, passive: false });
+	en(c, 'mousedown', (e: MouseEvent) => { e.preventDefault(); getSelection()?.removeAllRanges(); });
 	const toques = 'ontouchstart' in window;
 	// Cada toque queda reclamado: ni la página ni la app se quedan con el arrastre (lección de Pumzaka).
 	const toque = (f: (id: number, x: number, y: number) => void) => (e: TouchEvent) => { if (e.cancelable) e.preventDefault(); for (const q of e.changedTouches) f(q.identifier, q.clientX, q.clientY); };

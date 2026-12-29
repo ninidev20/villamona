@@ -59,6 +59,27 @@ try {
 		}
 		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${vistos} colores en pantalla`); await p.context().close();
 	}
+	// Arrastrar de verdad, con ratón y con dedo, aunque la página entera haya quedado escogida: ahí el navegador se llevaba la imagen.
+	if (enCasa) for (const [n, o] of [['ratón', { viewport: { width: 1280, height: 720 } }], ['dedo', { viewport: { width: 390, height: 780 }, hasTouch: true }]]) {
+		const p = await abre(o, 'Lola', completa), dedo = n === 'dedo', cdp = dedo && cual === 'chromium' ? await p.context().newCDPSession(p) : null; await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await p.waitForTimeout(1200);
+		await p.evaluate(() => { window.robos = 0; for (const t of ['pointercancel', 'touchcancel']) addEventListener(t, () => robos++, true); });
+		const toque = (t, x, y) => (cdp ? cdp.send('Input.dispatchTouchEvent', { type: t, touchPoints: t === 'touchEnd' ? [] : [{ x, y }] }) : p.evaluate(([t, x, y]) => { const c = document.querySelector('canvas'), d = new Touch({ identifier: 7, target: c, clientX: x, clientY: y }), l = t === 'touchEnd' ? [] : [d]; c.dispatchEvent(new TouchEvent(t.toLowerCase(), { bubbles: true, cancelable: true, touches: l, targetTouches: l, changedTouches: [d] })); }, [t, x, y]));
+		const lleva = async ([x, y], [a, c]) => {
+			await p.evaluate(() => getSelection().selectAllChildren(document.body)); if (!dedo) { await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move((x + a) / 2, (y + c) / 2, { steps: 12 }); await p.mouse.move(a, c, { steps: 12 }); await p.waitForTimeout(500); await p.mouse.up(); await p.waitForTimeout(400); return; }
+			await toque('touchStart', x, y); for (let k = 1; k <= 20; k++) { await toque('touchMove', x + ((a - x) * k) / 20, y + ((c - y) * k) / 20); await p.waitForTimeout(16); } await p.waitForTimeout(500); await toque('touchEnd', a, c); await p.waitForTimeout(400);
+		};
+		// Un mueble de la casa.
+		await boton(p, 'Decorar').click(); await p.waitForTimeout(1500); const l = await p.evaluate(() => { const l = []; for (const q of villa.p.casa.objetos) { const [x, y] = villa.pintor.pantalla(q.x, 0.25, q.z), s = [x * innerWidth, y * innerHeight]; if (q.en === undefined && !q.y && document.elementFromPoint(...s)?.nodeName === 'CANVAS' && villa.agarrar(...s)) { const n = villa.agarre?.n; villa.soltarMueble(); if (n === q.n) l.push({ n, s, en: [q.x, q.z] }); } } return l; });
+		let movio = false; for (const m of l.slice(0, 5)) { if (movio) break; await lleva(m.s, [m.s[0] + (m.s[0] > (dedo ? 195 : 640) ? -70 : 70), m.s[1] + 30]); movio = await p.evaluate(({ n, en }) => { const q = villa.p.casa.objetos.find((e) => e.n === n); return !!q && Math.hypot(q.x - en[0], q.z - en[1]) > 0.1; }, m); } if (!movio) mal.push(`${n}: ningún mueble se movió, de ${l.length}`);
+		// La mudanza: una caja al camión. Y en los demás trabajos nadie le roba el arrastre al juego.
+		for (const id of ['mudanza', 'raspados', 'pesca', 'estilo', 'pintura', 'cafe', 'reparto', 'bano']) {
+			await p.evaluate((id) => { if (villa.turno) villa.dejarTurno(); villa.cerrar(); villa.turno = null; villa.ofrecer(id); }, id); await boton(p, 'Empezar').click({ timeout: 20000 }); await p.waitForFunction(() => villa.turno?.fase === 'juego' && villa.trabajo, null, { timeout: 20000 }); await p.waitForTimeout(id === 'mudanza' ? 2500 : 900);
+			if (id !== 'mudanza') { const w = o.viewport.width, h = o.viewport.height; await lleva([w * 0.45, h * 0.5], [w * 0.6, h * 0.6]); continue; }
+			const q = await p.evaluate(() => { const w = villa.trabajo, n = w.piezas.findIndex((e) => !e.en), v = w.ver[n], en = (x, z) => { const [a, b] = villa.pintor.pantalla(x, 0.3, z); return [a * innerWidth, b * innerHeight]; }; let s = en(v.x, v.z); for (let k = 0; k < 900 && w.cual(...s) !== n; k++) { const [a, b] = en(v.x, v.z); s = [a + (k % 30) * 3 - 45, b + Math.floor(k / 30) * 3 - 45]; } return { n, s, a: en(0, 0) }; });
+			await lleva(q.s, q.a); if (!(await p.evaluate((n) => !!villa.trabajo.piezas[n].en, q.n))) mal.push(`${n}: la caja no llegó al camión`); await foto(p, `mudanza-${n}`);
+		}
+		const robos = await p.evaluate(() => robos); if (robos) mal.push(`${n}: el navegador se llevó el arrastre ${robos} veces`); cuenta(`arrastrar con ${n}: muebles, mudanza y los demás trabajos`); await p.context().close();
+	}
 	// La demo: enseña lo que trae el completo y no deja pasar al centro. Con una cuenta que lo tiene, se abre.
 	{
 		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola'), si = await p.getByText('Demo gratis').isVisible(); if (!si && enCasa) mal.push('la demo no se anuncia');
@@ -71,6 +92,12 @@ try {
 			if (enCasa) {
 				const q = await abre({}, 'Lola', url, ['villamona']); await q.getByText('Juego completo', { exact: true }).waitFor({ timeout: 15000 }); await q.getByRole('link', { name: 'Tu cuenta: Lola' }).waitFor({ timeout: 5000 }); await foto(q, 'con-cuenta'); await q.locator('.jugar').click(); await boton(q, 'Decorar').waitFor({ timeout: 20000 }); const v = await q.evaluate(() => [villa.completa, villa.abre('centro'), villa.p.nombre].join()); if (v !== 'true,true,Lola') mal.push(`cuenta invitada: ${v}`); await q.context().close();
 				const z = await abre({}, 'Lola', url, ['zadkira']); await z.waitForTimeout(1500); if (!(await z.getByText('Demo gratis').isVisible())) mal.push('una cuenta sin el juego lo abrió'); await z.context().close(); cuenta('demo: la cuenta invitada abre el completo con su partida, y otra cuenta no');
+				// El nombre: el de la cuenta manda, se puede cambiar en Ajustes y el cambio se queda.
+				{
+					const a = await abre({ viewport: { width: 390, height: 780 } }, 'Lola', url, []), llama = () => a.evaluate(() => villa.p.nombre); await a.route('**/cuenta/api/yo', (r) => r.fulfill({ json: { cuenta: { juegos: [], correo: 'mj@ejemplo.com', nombre: 'María José Pérez Ortega' } } })); await a.reload(); await a.getByText('Hola, María José.').waitFor({ timeout: 15000 });
+					await a.locator('.jugar').click(); await boton(a, 'Ajustes').click({ timeout: 20000 }); await a.locator('#tu-nombre').fill('Majo'); await boton(a, 'Cambiar').click(); await a.getByText('Listo: ahora te llamas Majo').waitFor({ timeout: 10000 }); await cabe(a, 'ajustes con nombre'); await foto(a, 'nombre'); await a.waitForTimeout(1500); await a.reload(); await a.getByText('Hola, Majo.').waitFor({ timeout: 15000 }); await a.waitForTimeout(2000); if ((await llama()) !== 'Majo') mal.push(`nombre: al volver se llama ${await llama()}`);
+					await a.locator('.jugar').click(); await boton(a, 'Ajustes').click({ timeout: 20000 }); await boton(a, 'Usar el de mi cuenta: María José').click(); if ((await llama()) !== 'María José') mal.push('nombre: no volvió al de la cuenta'); cuenta('nombre: usa el de la cuenta, se cambia en Ajustes y el cambio se queda'); await a.context().close();
+				}
 				// Quien jugó el completo sin cuenta: la demo no le quita nada, y al entrar con su cuenta invitada sigue donde iba.
 				{
 					const quien = { cuenta: null }, n = { datos: null, version: 0 }, a = await abre({}, 'Lola', completa, null, n), lleva = () => a.evaluate(() => { const p = JSON.parse(localStorage.getItem('nini.casas.partida')); return [p.nombre, p.casa.tipo, p.mascotas.map((m) => m.nombre), Object.keys(p.garaje).filter((k) => p.garaje[k]), p.ropa.includes('pollera'), p.dinero].join('|'); });
@@ -124,6 +151,7 @@ try {
 			await v.waitForFunction(() => villa.lugar === 'pueblito' && villa.pueblo.otros.size === 1, null, { timeout: 30000 }); await v.waitForTimeout(1500); await foto(v, 'pueblito'); await v.evaluate(() => villa.tocarPuerta([...villa.pueblo.otros.keys()][0])); await v.waitForFunction(() => villa.lugar === 'casa' && villa.anfitrion, null, { timeout: 20000 }); await foto(v, 'pueblito-casa');
 			await d.evaluate(() => villa.cerrarPuerta(true)); await v.waitForFunction(() => villa.lugar === 'pueblito' && !villa.ajena, null, { timeout: 20000 }); cuenta('pueblito: Beto entró a casa de Lola, y al cerrar ella la puerta salió');
 			await d.evaluate(() => villa.cerrarPuerta(false)); await v.waitForFunction(() => [...villa.pueblo.otros.values()][0]?.cerrada === false && villa.cambioLugar <= 0, null, { timeout: 20000 }); await v.waitForTimeout(1500); await v.evaluate(() => villa.tocarPuerta([...villa.pueblo.otros.keys()][0])); await v.waitForFunction(() => villa.lugar === 'casa' && villa.anfitrion, null, { timeout: 20000 });
+			await v.evaluate(() => villa.llamarse('Betico')); await d.waitForFunction(() => [...villa.visitas.values()][0]?.nombre === 'Betico', null, { timeout: 15000 }); cuenta('nombre: Beto se lo cambió y Lola lo vio');
 			// Un regalo, una piñata y un trabajo en pareja.
 			const de = await d.evaluate(() => { villa.cerrar(); return [...villa.visitas.keys()][0]; }), antes = await d.evaluate(() => villa.p.casa.almacen.length); await d.evaluate((id) => villa.amigo(id), de); await boton(d, 'Darle un regalo').click(); await d.locator('.casilla').first().click({ timeout: 20000 }); await foto(d, 'regalo'); await d.getByRole('button', { name: /^Regalar: / }).click();
 			await v.waitForFunction(() => villa.fiesta?.titulo.includes('regalo de Lola'), null, { timeout: 20000 }); await d.waitForFunction((n) => villa.p.casa.almacen.length === n - 1 && !villa.juntos.enCamino.length, antes, { timeout: 20000 }); await v.evaluate(() => (villa.fiesta = null));

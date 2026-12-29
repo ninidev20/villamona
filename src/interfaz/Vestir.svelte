@@ -2,7 +2,7 @@
 	import type { Juego } from '../juego/juego.svelte';
 	import { hex, OJOS, PELOS, PIELES, TELAS } from '../nucleo/colores';
 	import { CARITAS, ESTUCHE, LABIOS, MODOS, nombreDe, OPCIONAL, PEINADOS, poner, precioDe, PRENDA, PRENDAS, SOMBRAS, type Aspecto, type Parte } from '../nucleo/ropa';
-	import { tieneRopa } from '../nucleo/partida';
+	import { tieneRopa, TOPE_NOMBRE } from '../nucleo/partida';
 	import { DISENOS } from '../motor/losas';
 	import Colores from './Colores.svelte';
 	import Disenos from './Disenos.svelte';
@@ -93,7 +93,7 @@
 		{/if}
 	</div>
 	<footer>
-		{#if crear}<label>Tu nombre<input id="nombre" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="Vecino" bind:value={nombre} onkeydown={(e) => e.key === 'Enter' && listo()} /></label>{/if}
+		{#if crear}<label>Tu nombre<input id="nombre" maxlength={TOPE_NOMBRE} autocomplete="off" enterkeyhint="done" placeholder={j.nombreCuenta || 'Vecino'} bind:value={nombre} onkeydown={(e) => e.key === 'Enter' && listo()} /></label>{/if}
 		<button class="boton azar" class:cede={paga && falta.length > 0} onclick={() => { if (crear) { const antes = j.p.aspecto; j.sorpresa(); if (j.prueba) j.p.aspecto = $state.snapshot(j.prueba) as Aspecto; void antes; } else j.sorpresa(); }} aria-label="Sorpréndeme"><Icono n="dado" t={26} /></button>
 		{#if crear || !falta.length}<button class="boton va ancho" onclick={listo}>{crear ? 'Mudarme' : 'Listo'}</button>
 		{:else if cuenta}<button class="boton" onclick={() => (cuenta = false)}>Volver</button><button class="boton va ancho doble" disabled={!hay} onclick={() => j.comprarPuesto()}><small>{hay < 2 ? 'Comprar' : `Comprar las ${hay} por`}</small><span><Icono n="moneda" t={20} o="#fff" />{total}</span></button>
