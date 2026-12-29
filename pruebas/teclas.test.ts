@@ -1,0 +1,7 @@
+import { expect, test } from 'bun:test';
+import { accionDe, cambiarTecla, leerTeclas, nombreTecla, TECLAS, teclaDe } from '../src/nucleo/teclas';
+const todas = (q: Record<string, string>) => TECLAS.map((t) => teclaDe(t[0], q));
+test('una tecla nueva hace lo mismo, y la vieja deja de hacerlo', () => { const q = cambiarTecla({}, 'KeyE', 'KeyK'); expect(accionDe('KeyK', q)).toBe('KeyE'); expect(accionDe('KeyE', q)).toBe(''); expect(accionDe('KeyM', q)).toBe('KeyM'); expect(accionDe('Escape', q)).toBe('Escape'); expect(nombreTecla('KeyK')).toBe('K'); });
+test('si la tecla ya era de otra cosa, se cambian de sitio', () => { let q = cambiarTecla({}, 'KeyE', 'KeyM'); expect(accionDe('KeyE', q)).toBe('KeyM'); expect(accionDe('KeyM', q)).toBe('KeyE'); q = cambiarTecla(q, 'KeyE', 'KeyE'); expect(q).toEqual({}); });
+test('por más que se cambien, ninguna acción se queda sin tecla ni comparte la suya', () => { let q = {}, n = 7; const l = ['KeyQ', 'KeyZ', 'Digit1', 'Comma', ...TECLAS.map((t) => t[0])]; for (let k = 0; k < 600; k++) { n = (n * 1103515245 + 12345) & 0x7fffffff; q = cambiarTecla(q, TECLAS[n % TECLAS.length][0], l[(n >> 8) % l.length]); expect(new Set(todas(q)).size).toBe(TECLAS.length); expect(leerTeclas(JSON.parse(JSON.stringify(q)))).toEqual(q); } });
+test('no se dejan cambiar las que siempre hacen lo mismo, ni se cree lo dañado', () => { expect(cambiarTecla({}, 'KeyE', 'Escape')).toEqual({}); expect(leerTeclas({ KeyE: 'KeyM' })).toEqual({}); expect(leerTeclas('x')).toEqual({}); expect(leerTeclas({ __proto__: 'KeyQ', KeyE: 4 })).toEqual({}); });

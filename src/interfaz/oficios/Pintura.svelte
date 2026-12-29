@@ -2,7 +2,7 @@
 	import type { Juego } from '../../juego/juego.svelte';
 	import type { Pintura } from '../../juego/oficios/pintura.svelte';
 	import { hex } from '../../nucleo/colores';
-	import { AL, AN, COLORES, LIENZOS } from '../../nucleo/oficios/pintura';
+	import { AL, AN, COLORES, LIENZOS, SIGLAS } from '../../nucleo/oficios/pintura';
 	let { w, j }: { w: Pintura; j: Juego } = $props();
 	const S = 20; let grande: HTMLCanvasElement | undefined = $state(), chico: HTMLCanvasElement | undefined = $state();
 	const VACIO = 0xe9e1ee;
@@ -11,6 +11,8 @@
 		for (let k = 0; k < AN * AL; k++) { const z = e.celdas[k], X = (k % AN) * S, Y = Math.floor(k / AN) * S, v = z < 0 ? e.fijas.get(k)! : ve(z); x.fillStyle = hex(v ?? VACIO); x.fillRect(X, Y, S, S); if (v === null) { x.fillStyle = '#d3c6dc'; if ((k + Math.floor(k / AN)) % 2) x.fillRect(X + S / 2 - 2, Y + S / 2 - 2, 4, 4); } else if (z >= 0) { const h = ((k * 7919) % 13) / 13; x.fillStyle = h > 0.72 ? 'rgb(255 255 255 / .16)' : h < 0.2 ? 'rgb(51 33 79 / .07)' : 'transparent'; x.fillRect(X, Y, S, S); } }
 		// La línea de tinta va entre una zona y otra.
 		x.fillStyle = '#33214f'; for (let k = 0; k < AN * AL; k++) { const a = k % AN, b = Math.floor(k / AN), z = e.celdas[k]; if (a < AN - 1 && e.celdas[k + 1] !== z && z >= 0 && e.celdas[k + 1] >= 0) x.fillRect((a + 1) * S - 2, b * S - 2, 4, S + 4); if (b < AL - 1 && e.celdas[k + AN] !== z && z >= 0 && e.celdas[k + AN] >= 0) x.fillRect(a * S - 2, (b + 1) * S - 2, S + 4, 4); }
+		// Con nombres, cada zona lleva sus dos letras donde más lugar hay.
+		if (j.p.ajustes.nombres) for (let z = 0; z < e.colores.length; z++) { const v = ve(z); if (v === null) continue; const mias = [...e.celdas].flatMap((q, k) => (q === z ? [[k % AN, Math.floor(k / AN)]] : [])); if (!mias.length) continue; const lleno = ([i, l]: number[]) => mias.reduce((q, m) => q + (Math.abs(m[0] - i) < 3 && Math.abs(m[1] - l) < 2 ? 1 : 0), 0), [a, b] = mias.reduce((q, m) => (lleno(m) > lleno(q) ? m : q)); x.font = '800 19px Nunito, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5; x.lineJoin = 'round'; x.strokeStyle = '#33214f'; x.fillStyle = '#fff'; const t = SIGLAS[COLORES.findIndex((q) => q[1] === v)] ?? ''; x.strokeText(t, a * S + S / 2, b * S + S / 2); x.fillText(t, a * S + S / 2, b * S + S / 2); }
 		if (marca >= 0) { x.fillStyle = '#19b7b0'; for (let k = 0; k < AN * AL; k++) if (e.celdas[k] === marca) { const a = k % AN, b = Math.floor(k / AN), q = (i: number, l: number) => a + i < 0 || a + i >= AN || b + l < 0 || b + l >= AL || e.celdas[k + i + l * AN] !== marca; if (q(-1, 0)) x.fillRect(a * S, b * S, 5, S); if (q(1, 0)) x.fillRect(a * S + S - 5, b * S, 5, S); if (q(0, -1)) x.fillRect(a * S, b * S, S, 5); if (q(0, 1)) x.fillRect(a * S, b * S + S - 5, S, 5); } }
 	}
 	$effect(() => { if (grande) { void w.puesto.map((q) => q); pinta(grande, (z) => w.ve(z), w.fase === 'pinta' && !j.tactil ? w.zona : -1); } });
@@ -24,7 +26,7 @@
 		{#if w.fase === 'mira' || w.fase === 'repasa'}<b class="cuenta">{Math.max(1, Math.ceil(w.resta))}</b>{/if}
 		{#if w.fase === 'final'}<div class="modelo"><canvas bind:this={chico} width={AN * S} height={AL * S}></canvas><small>Así era</small></div>{/if}</div>
 	<p class="pista" role="status">{w.fase === 'mira' ? '¡Guárdate los colores!' : w.fase === 'repasa' ? 'Una miradita más…' : w.fase === 'final' ? (w.ultimo.bien === w.ultimo.de ? '¡Igualito! No le cambies nada.' : `${w.ultimo.bien} de ${w.ultimo.de} en su lugar`) : lista ? '¿Seguro? Puedes cambiar lo que quieras.' : j.tactil ? 'Escoge un color y toca dónde va.' : 'Escoge un color y haz clic dónde va.'}</p>
-	<div class="paleta" role="radiogroup" aria-label="Colores">{#each w.e.paleta as c, k (c)}<button role="radio" aria-checked={w.color === c} aria-label={COLORES[c][0]} class:es={w.color === c} style:background={hex(COLORES[c][1])} disabled={w.fase !== 'pinta'} onclick={() => w.escoger(c)}>{#if !j.tactil}<kbd>{k + 1}</kbd>{/if}</button>{/each}</div>
+	<div class="paleta" role="radiogroup" aria-label="Colores">{#each w.e.paleta as c, k (c)}<button role="radio" aria-checked={w.color === c} aria-label={COLORES[c][0]} data-n={SIGLAS[c]} class:es={w.color === c} style:background={hex(COLORES[c][1])} disabled={w.fase !== 'pinta'} onclick={() => w.escoger(c)}>{#if !j.tactil}<kbd>{k + 1}</kbd>{/if}</button>{/each}</div>
 	<div class="fila pie">{#if w.fase === 'mira'}<button class="boton va ancho" onclick={() => w.mirar()}>Ya me los sé</button>{:else}<button class="boton" disabled={w.repaso || w.fase !== 'pinta'} onclick={() => w.mirar()}>Mirar otra vez</button><button class="boton va ancho" disabled={w.fase === 'repasa' || (w.fase === 'pinta' && !lista)} onclick={() => w.terminar()}>{w.fase === 'final' ? 'Seguir' : 'Terminar'}</button>{/if}</div>
 </section>
 <style>

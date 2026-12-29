@@ -6,6 +6,8 @@ import { defineConfig, type Plugin } from 'vite';
 import { NOMBRE } from './src/nombre';
 
 const titulo = (): Plugin => ({ name: 'casas:titulo', transformIndexHtml: (h) => h.replaceAll('%NOMBRE%', NOMBRE) });
+/** Todo tamaño de letra se multiplica por el que se escogió en los ajustes. */
+const conLetra = (c: string) => c.replace(/(font-size:|font:\d+ )(\d+)px/g, '$1calc($2px*var(--z,1))');
 /** Mete el estilo y el código dentro de la página: un solo viaje a la red y ya se puede jugar (de Pumzaka).
  *  Con `partida`, lo que no hace falta para empezar queda en archivos aparte que el juego trae ya andando. Rollup
  *  los entrega como CommonJS para que un pedazo vea siempre el valor de hoy del otro, no una copia. */
@@ -15,7 +17,7 @@ function enUnaPagina(partida: boolean): Plugin {
 		renderDynamicImport: () => (partida ? { left: '__trae(', right: ')' } : null),
 		generateBundle(_o, b) {
 			const pagina = b['index.html']; if (pagina?.type !== 'asset') return; let h = String(pagina.source); const escapa = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-			for (const [n, a] of Object.entries(b)) if (n.endsWith('.css') && a.type === 'asset') { h = h.replace(new RegExp(`<link[^>]*${escapa(n)}[^>]*>`), ''); h = h.replace('</head>', () => `<style>${a.source}</style>\n</head>`); delete b[n]; }
+			for (const [n, a] of Object.entries(b)) if (n.endsWith('.css') && a.type === 'asset') { h = h.replace(new RegExp(`<link[^>]*${escapa(n)}[^>]*>`), ''); h = h.replace('</head>', () => `<style>${conLetra(String(a.source))}</style>\n</head>`); delete b[n]; }
 			const entradas = new Set(Object.values(b).flatMap((a) => (a.type === 'chunk' && a.isEntry ? [a.fileName] : [])));
 			for (const [n, a] of Object.entries(b)) if (a.type === 'chunk') {
 				if (/import\.meta|^export |\nexport /.test(a.code)) this.error('El código de la página no puede ser un módulo');

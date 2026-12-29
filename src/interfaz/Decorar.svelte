@@ -45,7 +45,8 @@
 		<nav class="tira"><button class="boton chico" class:puesto={hoja === 'guardado'} onclick={() => (hoja = 'guardado')}>Muebles</button><button class="boton chico" class:puesto={hoja === 'paredes'} onclick={() => { hoja = 'paredes'; cual = j.cuartoVisto(); deQue = alAire(cual) ? 'piso' : deQue; }}>Paredes y piso</button><button class="boton chico" class:puesto={hoja === 'fuera'} onclick={() => (hoja = 'fuera')}>Por fuera</button></nav>
 		<div class="cuerpo rueda">
 			{#if hoja === 'guardado'}
-				{#if clases.length > 1}<div class="tira filtros"><button class:puesto={clase === ''} onclick={() => (clase = '')}>Todo</button>{#each clases as q (q.id)}<button class:puesto={clase === q.id} onclick={() => (clase = q.id)}>{q.nombre}</button>{/each}</div>{/if}
+				{#if j.p.guia === 1}<p class="primera"><Icono n="nota" t={20} />Toca un mueble para ponerlo, y luego arrástralo.</p>{/if}
+				{#if clases.length > 1 && j.p.guia !== 1}<div class="tira filtros"><button class:puesto={clase === ''} onclick={() => (clase = '')}>Todo</button>{#each clases as q (q.id)}<button class:puesto={clase === q.id} onclick={() => (clase = q.id)}>{q.nombre}</button>{/each}</div>{/if}
 				{#if grupos.length}
 					<div class="rejilla">{#each grupos as g (`${g.o.id}|${g.o.a}|${g.o.b}|${g.o.d}|${g.o.f ?? ''}`)}<div class="casilla"><button class="foto" onclick={() => j.sacar(g.o.n)}>{#if g.o.f && j.hogar.fotos?.[g.o.f]}<span class="colgada"><img src={j.hogar.fotos[g.o.f]} alt="" draggable="false" /></span>{:else}<Retrato pide={() => j.retratos.mueble($state.snapshot(g.o) as Objeto)} />{/if}<span>{MUEBLE.get(g.o.id)!.nombre}</span></button>{#if g.n > 1}<i>×{g.n}</i>{/if}{#if vendo && !j.ajena && !MUEBLE.get(g.o.id)!.regalo}<button class="boton chico" onclick={() => j.vender(g.o.n)}><Icono n="moneda" t={16} />{valeUsado(g.o.id)}</button>{/if}{#if vendo && !j.ajena && g.o.f}<button class="boton chico peligro" onclick={() => j.botar(g.o.n)}>Botar</button>{/if}</div>{/each}</div>
 					{#if !j.ajena}<div class="fila pie"><button class="boton chico" class:puesto={vendo} aria-pressed={vendo} onclick={() => (vendo = !vendo)}>Vender o botar guardados</button></div>{/if}
@@ -69,6 +70,7 @@
 </section>
 {#if !j.tactil && !o}<p class="pista">Arrastra un mueble para moverlo, o el fondo para girar la vista. Las flechas la corren.</p>{/if}
 <style>
+	.primera { display: flex; gap: 8px; background: var(--papel2); padding: 8px 10px; margin: 2px 0 8px; font-weight: 800; line-height: 1.25; }
 	.panel { position: absolute; right: calc(10px + var(--d)); top: calc(10px + var(--a)); bottom: calc(10px + var(--b)); width: min(400px, 40vw); display: flex; flex-direction: column; padding: 12px 8px 8px 12px; gap: 6px; }
 	header { display: flex; align-items: center; } h2 { font-size: 34px; flex: 1; }
 	.cuerpo { flex: 1; min-height: 0; padding-right: 4px; }
