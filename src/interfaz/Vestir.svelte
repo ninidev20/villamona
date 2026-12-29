@@ -2,6 +2,7 @@
 	import type { Juego } from '../juego/juego.svelte';
 	import { hex, OJOS, PELOS, PIELES, TELAS } from '../nucleo/colores';
 	import { CARITAS, ESTUCHE, LABIOS, MODOS, nombreDe, OPCIONAL, PEINADOS, poner, precioDe, PRENDA, PRENDAS, SOMBRAS, type Aspecto, type Parte } from '../nucleo/ropa';
+	import { conConjunto, CONJUNTOS, cuestaDe, faltaDe, llevaConjunto } from '../nucleo/conjuntos';
 	import { tieneRopa, TOPE_NOMBRE } from '../nucleo/partida';
 	import { DISENOS } from '../motor/losas';
 	import Colores from './Colores.svelte';
@@ -10,12 +11,12 @@
 	import Retrato from './Retrato.svelte';
 	let { j }: { j: Juego } = $props();
 	const crear = $derived(j.pantalla === 'crear'), tienda = $derived(j.vengoDe === 'tienda' && !crear), salon = $derived(j.vengoDe === 'salon' && !crear), paga = $derived(tienda || salon);
-	type Hoja = 'cara' | 'pelo' | 'maquillaje' | Parte | 'conjuntos';
-	const HOJAS: { id: Hoja; n: string }[] = [{ id: 'cara', n: 'Cara' }, { id: 'pelo', n: 'Peinado' }, { id: 'maquillaje', n: 'Maquillaje' }, { id: 'arriba', n: 'Arriba' }, { id: 'abajo', n: 'Abajo' }, { id: 'zapatos', n: 'Zapatos' }, { id: 'cabeza', n: 'Cabeza' }, { id: 'lentes', n: 'Lentes' }, { id: 'espalda', n: 'Espalda' }, { id: 'mano', n: 'En la mano' }, { id: 'conjuntos', n: 'Conjuntos' }];
+	type Hoja = 'cara' | 'pelo' | 'maquillaje' | Parte | 'conjuntos' | 'listos';
+	const HOJAS: { id: Hoja; n: string }[] = [{ id: 'listos', n: 'Conjuntos' }, { id: 'cara', n: 'Cara' }, { id: 'pelo', n: 'Peinado' }, { id: 'maquillaje', n: 'Maquillaje' }, { id: 'arriba', n: 'Arriba' }, { id: 'abajo', n: 'Abajo' }, { id: 'zapatos', n: 'Zapatos' }, { id: 'cabeza', n: 'Cabeza' }, { id: 'lentes', n: 'Lentes' }, { id: 'espalda', n: 'Espalda' }, { id: 'mano', n: 'En la mano' }, { id: 'conjuntos', n: 'Conjuntos' }];
 	const estuche = $derived(tieneRopa(j.p, 'estuche'));
-	const visible = (h: Hoja) => (crear ? !['cabeza', 'lentes', 'espalda', 'mano', 'conjuntos', 'maquillaje'].includes(h) : salon ? ['pelo', 'maquillaje', 'cara'].includes(h) : tienda ? !['conjuntos', 'cara', 'pelo', 'maquillaje'].includes(h) : h !== 'maquillaje' || estuche);
-	let hoja: Hoja = $state('pelo'), que: 'a' | 'b' | 'd' = $state('a'), nombre = $state('');
-	$effect(() => { hoja = salon || crear ? 'pelo' : 'arriba'; });
+	const visible = (h: Hoja) => (crear ? !['cabeza', 'lentes', 'espalda', 'mano', 'conjuntos', 'listos', 'maquillaje'].includes(h) : salon ? ['pelo', 'maquillaje', 'cara'].includes(h) : tienda ? !['conjuntos', 'cara', 'pelo', 'maquillaje'].includes(h) : h !== 'listos' && (h !== 'maquillaje' || estuche));
+	let hoja = $state<Hoja>('pelo'), que: 'a' | 'b' | 'd' = $state('a'), nombre = $state('');
+	$effect(() => { hoja = salon || crear ? 'pelo' : tienda ? 'listos' : 'arriba'; });
 	$effect(() => { j.zona = ['cara', 'pelo', 'maquillaje', 'cabeza', 'lentes'].includes(hoja) ? 'cabeza' : hoja === 'zapatos' || hoja === 'abajo' ? 'abajo' : 'todo'; return () => { j.zona = 'todo'; }; });
 	const a = $derived((j.prueba ?? j.p.aspecto) as Aspecto);
 	const pon = (q: Partial<Aspecto>, alegre = false) => { const n = { ...($state.snapshot(a) as Aspecto), ...q }; if (crear) j.p.aspecto = n; j.probar(n, alegre); };
@@ -33,6 +34,9 @@
 	let ultimo = $state('');
 	/** Lo que está viendo ahora y todavía no es suyo: eso es lo que ofrece el botón grande. */
 	const deAqui = $derived(parte ? (puesta ? [puesta.id] : []) : hoja === 'pelo' ? [`pelo:${a.pelo}`, `modo:${a.modo}`] : hoja === 'maquillaje' ? ['estuche'] : []), esta = $derived(ultimo && falta.includes(ultimo) && deAqui.includes(ultimo) ? ultimo : (falta.find((id) => deAqui.includes(id)) ?? (falta.length === 1 ? falta[0] : '')));
+	/** El conjunto que lleva puesto entero, lo que falta para que sea suyo y si se puede comprar aquí. */
+	const entero = $derived(CONJUNTOS.find((q) => llevaConjunto(a, q))), leFalta = $derived(entero ? faltaDe(j.p, entero) : []), deTienda = $derived(hoja === 'listos' && leFalta.length > 0), suyos = $derived(CONJUNTOS.filter((q) => !faltaDe(j.p, q).length));
+	const vende = (l: string[]) => l.every((id) => j.vendeRopa(id));
 	const hay = $derived(falta.filter((id) => j.vendeRopa(id)).length);
 	let cuenta = $state(false);
 	$effect(() => { if (!falta.length) cuenta = false; });
@@ -50,6 +54,7 @@
 		{#if crear}<h2>¿Quién va a vivir aquí?</h2>{:else}<h2>{tienda ? 'La Percha' : salon ? 'Peluquería' : 'Tu ropa'}</h2>{#if paga}<span class="plata"><Icono n="moneda" t={22} />{j.p.dinero}</span>{/if}<button class="boton icono" aria-label={falta.length ? 'Salir sin comprar' : 'Salir sin cambiar'} onclick={() => j.salirDeVestir(false)}><Icono n="cerrar" t={20} /></button>{/if}
 	</header>
 	<nav class="tira" class:guarda={cuenta} aria-label="Qué cambiar">{#each HOJAS.filter((h) => visible(h.id)) as h (h.id)}<button class="boton chico" class:puesto={hoja === h.id && !cuenta} aria-pressed={hoja === h.id && !cuenta} onclick={(e) => { hoja = h.id; cuenta = false; e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }}>{h.n}</button>{/each}</nav>
+	{#if hoja === 'listos' && entero && !cuenta}<div class="tira piezas" role="group" aria-label="Lo que trae {entero.nombre}">{#each entero.lleva as e (e.id)}<button class="pieza" class:suya={tieneRopa(j.p, e.id)} onclick={() => (hoja = PRENDA.get(e.id)!.parte)}>{nombreDe(e.id)}{#if tieneRopa(j.p, e.id)}<small>Es tuya</small>{:else if !j.vendeRopa(e.id)}<Icono n="candado" t={14} />{:else}<span><Icono n="moneda" t={14} />{precioDe(e.id)}</span>{/if}</button>{/each}</div>{/if}
 	<div class="cuerpo rueda">
 		{#if cuenta && falta.length}
 			<h3>Te estás probando</h3><p class="nota">Todavía no es tuyo. Compra solo lo que quieras.</p>
@@ -74,9 +79,13 @@
 			<h3>Sombra</h3>{@render paleta(SOMBRAS, a.sombra, 'Sombra', (c) => pon({ sombra: c }))}
 			<h3>Dibujito</h3>
 			<div class="fila opciones">{#each CARITAS as q (q.id)}<button class="boton chico" class:puesto={a.carita === q.id} aria-pressed={a.carita === q.id} onclick={() => pon({ carita: q.id })}>{q.nombre}</button>{/each}</div>
+		{:else if hoja === 'listos'}
+			<div class="rejilla armados">{#each CONJUNTOS as q (q.id)}{@const l = faltaDe(j.p, q)}<button class="casilla" class:puesto={entero === q} aria-pressed={entero === q} onclick={() => j.probarConjunto(q)}><Retrato pide={() => j.retratos.entero(conConjunto($state.snapshot(j.p.aspecto) as Aspecto, q))} /><span>{q.nombre}</span><em>{#if !l.length}Es tuyo{:else if !vende(l)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{cuestaDe(j.p, q)}{/if}</em></button>{/each}</div>
+			<p class="nota">El precio es el de todas sus prendas juntas. Lo que ya es tuyo no se cobra otra vez.</p>
 		{:else if hoja === 'conjuntos'}
 			<p class="nota">Guarda lo que llevas puesto y vuelve a ponértelo con un toque.</p>
 			<div class="rejilla dos">{#each j.p.conjuntos as c, k (k)}<div class="casilla quieta">{#if c}{#key JSON.stringify(c)}<button class="foto" aria-label="Ponerme el conjunto {k + 1}" onclick={() => j.probar($state.snapshot(c) as Aspecto)}><Retrato pide={() => j.retratos.entero($state.snapshot(c) as Aspecto)} /></button>{/key}{:else}<div class="vacio">Vacío</div>{/if}<button class="boton chico" onclick={() => j.guardarConjunto(k)}>{c ? 'Cambiar' : 'Guardar'}</button></div>{/each}</div>
+			{#if suyos.length}<h3>De La Percha</h3><div class="rejilla armados">{#each suyos as q (q.id)}<button class="casilla" class:puesto={entero === q} aria-pressed={entero === q} onclick={() => j.probarConjunto(q)}><Retrato pide={() => j.retratos.entero(conConjunto($state.snapshot(j.p.aspecto) as Aspecto, q))} /><span>{q.nombre}</span></button>{/each}</div>{:else}<p class="nota">En La Percha venden conjuntos enteros. Los que completes salen también aquí.</p>{/if}
 		{:else if parte}
 			{#if puesta && prenda}
 				<div class="tinta">
@@ -98,9 +107,10 @@
 		{#if crear || !falta.length}<button class="boton va ancho" onclick={listo}>{crear ? 'Mudarme' : 'Listo'}</button>
 		{:else if cuenta}<button class="boton" onclick={() => (cuenta = false)}>Volver</button><button class="boton va ancho doble" disabled={!hay} onclick={() => j.comprarPuesto()}><small>{hay < 2 ? 'Comprar' : `Comprar las ${hay} por`}</small><span><Icono n="moneda" t={20} o="#fff" />{total}</span></button>
 		{:else}
-			{#if esta && !j.vendeRopa(esta)}<button class="boton ancho doble" onclick={() => j.comprarUna(esta)}><small>{nombreDe(esta)}</small><span><Icono n="candado" t={20} />En el completo</span></button>
+			{#if deTienda && entero}{#if vende(leFalta)}<button class="boton va ancho doble" onclick={() => j.comprarElConjunto(entero)}><small>{leFalta.length < entero.lleva.length ? 'Completar' : 'Comprar'} {entero.nombre}</small><span><Icono n="moneda" t={20} o="#fff" />{cuestaDe(j.p, entero)}</span></button>{:else}<button class="boton ancho doble" onclick={() => j.comprarElConjunto(entero)}><small>{entero.nombre}</small><span><Icono n="candado" t={20} />En el completo</span></button>{/if}
+			{:else if esta && !j.vendeRopa(esta)}<button class="boton ancho doble" onclick={() => j.comprarUna(esta)}><small>{nombreDe(esta)}</small><span><Icono n="candado" t={20} />En el completo</span></button>
 			{:else if esta}<button class="boton va ancho doble" onclick={() => j.comprarUna(esta)}><small>Comprar {nombreDe(esta)}</small><span><Icono n="moneda" t={20} o="#fff" />{precioDe(esta)}</span></button>{/if}
-			{#if falta.length > 1 || !esta}<button class="boton doble" class:ancho={!esta} onclick={() => (cuenta = true)} aria-label="Ver las {falta.length} cosas que te estás probando"><small>Te pruebas</small><span>{falta.length === 1 ? '1 cosa' : `${falta.length} cosas`}</span></button>{/if}
+			{#if falta.length > 1 || (!esta && !deTienda)}<button class="boton doble" class:ancho={!esta && !deTienda} onclick={() => (cuenta = true)} aria-label="Ver las {falta.length} cosas que te estás probando"><small>Te pruebas</small><span>{falta.length === 1 ? '1 cosa' : `${falta.length} cosas`}</span></button>{/if}
 		{/if}
 	</footer>
 </section>
@@ -110,6 +120,8 @@
 	.plata { display: flex; gap: 6px; align-items: center; font: 400 26px/1 Jersey, monospace; }
 	.cuerpo { flex: 1; min-height: 0; padding-right: 4px; }
 	.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; padding: 8px 6px; } .dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.armados { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+	.piezas { gap: 5px; padding: 2px 4px 5px; flex: none; } .pieza { display: flex; flex-direction: column; align-items: center; flex: none; padding: 4px 9px 5px; min-height: 44px; background: var(--papel2); box-shadow: 0 0 0 2px #e2c796; font-size: 13px; font-weight: 800; line-height: 1.15; white-space: nowrap; } .pieza span { display: flex; gap: 3px; align-items: center; font: 400 18px/1 Jersey, monospace; } .pieza small { font-size: 12px; font-weight: 700; color: var(--suave); } .suya { background: #d9f6f1; }
 	.casilla { display: flex; flex-direction: column; align-items: center; background: var(--papel2); padding: 2px 3px 7px; font-size: 14px; font-weight: 700; line-height: 1.15; text-align: center; box-shadow: 0 0 0 2px #e2c796; }
 	.casilla.puesto { background: #d9f6f1; box-shadow: 0 0 0 3px var(--linea); }
 	.casilla em { font: 400 20px/1 Jersey, monospace; display: flex; gap: 4px; align-items: center; margin-top: 4px; }
@@ -124,7 +136,7 @@
 	footer .doble { flex-direction: column; gap: 0; padding-block: 3px 6px; min-width: 0; } .doble small { font: 800 14px/1.15 Nunito, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .doble span { display: flex; gap: 5px; align-items: center; font-size: 23px; line-height: 1; }
 	footer { display: flex; align-items: flex-end; gap: 6px; padding-top: 4px; } footer .ancho { flex: 1; font-size: 28px; min-height: 54px; } footer .boton { min-height: 54px; }
 	label { flex: 1.2; font-weight: 800; font-size: 14px; display: block; margin: 3px; } input { width: 100%; display: block; min-height: 46px; padding: 4px 10px; font-size: 18px; font-weight: 800; background: #fff; border: 3px solid var(--linea); border-radius: 0; user-select: text; -webkit-user-select: text; }
-	@media (max-width: 400px) { .cede { display: none; } }
+	@media (max-width: 400px), (max-height: 480px) and (orientation: landscape) { .cede { display: none; } }
 	@media (orientation: portrait) {
 		.guarda { display: none; }
 		.panel { left: 0; right: 0; bottom: 0; top: auto; height: 53%; width: auto; margin: 0; padding: 10px 8px calc(8px + var(--b)); } h2 { font-size: 28px; }
@@ -132,6 +144,6 @@
 		h3 { font-size: 21px; margin-top: 4px; }
 	}
 	@media (orientation: portrait) and (max-height: 700px) { .panel { height: 62%; gap: 2px; } .crea header { display: none; } .tinta { padding-bottom: 2px; } footer .ancho, footer .boton { min-height: 46px; font-size: 23px; } input { min-height: 40px; } }
-	@media (max-height: 480px) and (orientation: landscape) { .panel { width: min(430px, 52vw); padding: 7px; gap: 2px; } h2 { font-size: 25px; } footer .ancho, footer .boton { min-height: 44px; font-size: 24px; } }
+	@media (max-height: 480px) and (orientation: landscape) { .panel { width: min(430px, 52vw); padding: 7px; gap: 2px; } h2 { font-size: 25px; } footer .ancho, footer .boton { min-height: 44px; font-size: 24px; } .pieza { flex-direction: row; gap: 6px; min-height: 32px; padding: 2px 8px 3px; } }
 	@media (orientation: landscape) and (min-height: 481px) { nav.tira { flex-wrap: wrap; overflow: visible; } }
 </style>

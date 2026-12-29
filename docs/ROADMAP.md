@@ -178,6 +178,29 @@ Va antes que lo que queda de la etapa 7. Cada punto sale en su propia versión.
 
 **Sigue**: más zonas para pasear, cuando quien juega diga cuáles.
 
+## Más para tener y más para hacer (29 dic 2026, tarde)
+Lo pidió quien ya lo juega: hay poco contenido y por eso se deja de jugar. Va en este orden.
+
+**1. Conjuntos** ✓ (0.22.0). Escoger uno, ver cuánto cuesta entero y comprarlo de una vez. Decisiones propias:
+- Hay 34 armados con la ropa que ya existe, en la primera hoja de La Percha. Se prueban con un toque y se ve qué trae cada uno.
+- El precio es la suma de sus prendas, sin descuento, para que siempre cuadre con el de cada una. Lo que ya es tuyo no se cobra otra vez. Si no alcanza, no se compra nada a medias.
+- Los que completes salen también en el ropero de tu casa.
+- En la demo se pueden completar ocho; los demás se prueban y llevan candado.
+
+**2. Mucho más contenido, en tandas con tema.** Muebles y cosas para la casa, cosas para las mascotas y piezas para el personaje. Propuesta: cada tanda trae de las tres, y conjuntos nuevos con lo suyo.
+- Primera tanda, «Cuidar y consentir»: más adornos de mascota, sus camas, casitas y juguetes, y ropa y peinados nuevos.
+- Después de la granja: lo que se hace con ella (cocina, mercado, flores en la casa) y más ropa.
+- Demo: más o menos una de cada tres cosas de cada tanda. Lo demás se ve con candado.
+
+**3. La granja.** Un barrio más, con tu propia parcela: sembrar flores y cultivos, tener animales, vender lo que produce y mejorarla con lo ganado. Propuesta:
+- Nada se marchita ni se enferma: si un día no juegas, te espera lista. Regar solo hace que crezca antes.
+- Lo que siembras crece con las horas del juego y también con las del reloj, para que haya algo listo al volver.
+- Vender en el puesto del camino, y encargos de vecinos que pagan mejor.
+- Mejoras: más tierra, riego solo, gallinero, corral y establo más grandes.
+- Demo: la parcela chica, tres cultivos, una flor y las gallinas.
+
+**Ideas sin aprobar**: fiestas en casa, mascotas con trucos, museo, cocina y estaciones del año.
+
 ## Etapa 8. Que se sienta terminado
 **Entra**
 - Principio guiado que enseña jugando, sin muros de texto. **Ya está (0.15.0):** una flecha lleva al ropero, a decorar, a la puerta y al vecino que esté más cerca, y acompaña los dos primeros encargos. Tocarla es decir «llévame». Una partida nueva, jugada sola siguiendo la flecha, llegó a su primer encargo en 49 segundos.
