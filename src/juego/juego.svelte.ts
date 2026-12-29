@@ -32,6 +32,7 @@ import type { Cosa } from '../nucleo/interiores';
 import type { Orilla } from './orilla';
 import { accionDe, nombreTecla, teclaDe } from '../nucleo/teclas';
 import { piezaDe } from './canciones';
+import { Juntos } from './juntos.svelte';
 import { flechaPara, type Flecha } from './senda';
 import { avance, ENCARGO, MATAS, siguiente, VECINO, VECINOS, type Encargo } from '../nucleo/vecinos';
 import { LLAVE } from '../nombre';
@@ -63,7 +64,7 @@ export type Lugar = Fuera | 'casa' | 'muebleria' | 'ropa' | Interior;
 interface Vive { a: Actor; ruta: number; espera: number; lugar: Lugar; p: Puesto; camino: [number, number][]; sale: boolean; seco: boolean }
 /** Algo que sale en el mapa. */
 export interface Senal { id: string; tipo: 'yo' | 'amigo' | 'vecino' | 'sitio'; nombre: string; dice: string; b: Fuera; x: number; z: number; icono?: string; aspecto?: Aspecto; /** Tiene algo para ti. */ llama: boolean }
-export type Panel = 'edificio' | 'trabajo' | '' | 'vestir' | 'decorar' | 'muebleria' | 'charla' | 'ajustes' | 'amigos' | 'persona' | 'gestos' | 'casas' | 'foto' | 'pasarela' | 'garaje' | 'diario' | 'mascotas' | 'mapa';
+export type Panel = 'edificio' | 'trabajo' | '' | 'vestir' | 'decorar' | 'muebleria' | 'charla' | 'ajustes' | 'amigos' | 'persona' | 'gestos' | 'casas' | 'foto' | 'pasarela' | 'garaje' | 'diario' | 'mascotas' | 'mapa' | 'regalo' | 'dupla';
 export interface Cerca { id: string; texto: string; x: number; y: number; z: number; r: number; hace: () => void; /** Se toca con el dedo, pero no sale en el botón. */ callado?: boolean }
 /** Los trabajos que pasan en un barrio de verdad: si estás en otro lado, te llevan. */
 const LUGAR_DE: Partial<Record<Oficio, Fuera>> = { raspados: 'calle', pesca: 'calle', pintura: 'calle', cafe: 'centro', bano: 'cerro' };
@@ -506,6 +507,8 @@ export class Juego {
 		const l: Cerca[] = [], c = (id: string, texto: string, x: number, y: number, z: number, r: number, hace: () => void) => l.push({ id, texto, x, y, z, r, hace });
 		for (const v of VECINOS) { const q = this.vecinos.get(v.id)!, a = q.a; if (q.lugar === this.lugar) c(`v:${v.id}`, `Hablar con ${v.nombre}`, a.x, 0.75, a.z, esFuera(q.lugar) || q.lugar === 'casa' ? 1.35 : 1.9, () => this.hablar(v.id)); }
 		if (this.sala?.plaza) for (const [id, v] of this.visitas) if (v.lugar === this.lugar) c(`n:${id}`, `Saludar a ${v.nombre}`, v.actor.x, 0.75, v.actor.z, 1.2, () => { this.persona = { id, nombre: v.nombre }; this.yo.meta = Math.atan2(v.actor.x - this.yo.x, v.actor.z - this.yo.z); this.panel = 'persona'; this.sonido.son('toque'); });
+		else if (this.enGrupo && !this.sentado) for (const [id, v] of this.visitas) if (v.lugar === this.lugar) c(`n:${id}`, `Saludar a ${v.nombre}`, v.actor.x, 0.75, v.actor.z, 1.05, () => this.amigo(id));
+		if (this.lugar === 'casa' && this.juntos.aqui && this.juntos.aqui.quedan > 0) { const [x, z] = this.dePinata; c('pinata', 'Pegarle a la piñata', x, 1.5, z, 1.7, () => { const y = this.yo; y.meta = Math.atan2(x - y.x, z - y.z); if (y.gesto !== 'feliz') y.hacer('feliz'); this.juntos.pegar(); this.lluvia(x, 1.7, z, T.pBrillo, [0xff7fa4, 0xffd98a, 0x35c3b8], 5); }); }
 		const F = this.calle;
 		if (F) {
 			if (this.navega) { this.enElAgua(c); return l; }
@@ -658,7 +661,7 @@ export class Juego {
 	private vista = { giro: 0, alza: 0, lejos: 0 };
 	empezarTurno() {
 		const t = this.turno; if (!t || t.fase === 'juego' || !this.oficios) return;
-		if (t.fase === 'fin') this.ofrecer(t.oficio);
+		if (t.fase === 'fin') { this.juntos.soltar(); this.ofrecer(t.oficio); }
 		this.trabajo?.irse(); this.pararse(); this.ruta = []; this.teclas.clear(); this.fuerza = [0, 0]; this.yo.hacer('');
 		if (!this.trabajo) this.vista = { giro: this.giroCam, alza: this.alzaCam, lejos: this.lejos };
 		const donde = LUGAR_DE[t.oficio]; if (donde && this.lugar !== donde) { const q = this.turno; this.turno = null; this.cambioLugar = 0; this.ir(donde, true); this.turno = q; this.panel = 'trabajo'; }
@@ -677,7 +680,7 @@ export class Juego {
 	private cobrar(entero = true) {
 		const t = this.turno!, w = this.trabajo!; Object.assign(t, cobrarTurno(this.p, t.oficio, w.puntaje, t.nivel, t.estreno, entero), { cuenta: w.cuenta, fase: 'fin', sale: false, entero }); if (!this.completa && t.nivel >= DEMO.nivel) t.subio = false;
 		const eg = this.encargo; if (eg?.pide.t === 'gana' && eg.pide.o === t.oficio && t.estrellas >= eg.pide.n && !this.p.encargo!.regadas.length) { this.p.encargo!.regadas.push(1); t.cuenta.push(`Lo que pidió ${VECINO.get(eg.de)!.nombre} ya está: ve a contarle`); }
-		if (t.paga) { this.premio++; this.sonido.son('moneda'); } if (t.estrellas) { this.sonido.son('logro'); this.querer(OFICIO.get(t.oficio)!.de, t.estrellas * PUNTOS.estrella); } this.guardar();
+		if (t.paga) { this.premio++; this.sonido.son('moneda'); } if (t.estrellas) { this.sonido.son('logro'); this.querer(OFICIO.get(t.oficio)!.de, t.estrellas * PUNTOS.estrella); } this.juntos.acabe(t.paga, entero ? t.estrellas : 0); this.guardar();
 	}
 	/** La X y Escape: a mitad del turno primero preguntan, y el reloj espera. */
 	salirTurno() { const t = this.turno; if (t?.fase !== 'juego') { this.dejarTurno(); return; } if (t.sale) { t.sale = false; return; } this.anotarTurno(); this.soltarTodo(); t.sale = true; this.sonido.son('toque'); }
@@ -686,11 +689,11 @@ export class Juego {
 	cobrarYSalir() { const t = this.turno; if (t?.fase !== 'juego') return; this.anotarTurno(); if (t.lleva) this.cobrar(false); else this.dejarTurno(); }
 	private soltarTodo() { this.trabajo?.sube?.(0, 0); for (const c of this.teclas) this.trabajo?.tecla?.(c, false); this.teclas.clear(); }
 	/** Lo ganado hasta ahora queda guardado: si se cierra la página, no se pierde. */
-	private anotarTurno() { const t = this.turno!, q = Math.max(0, Math.min(1, this.trabajo!.puntaje)), lleva = pagaAlSalir(q, t.nivel, t.estreno); if (lleva === t.lleva) return; t.lleva = lleva; this.p.turno = lleva ? { o: t.oficio, q, nivel: t.nivel, estreno: t.estreno } : null; this.guardar(); }
+	private anotarTurno() { const t = this.turno!, q = Math.max(0, Math.min(1, this.trabajo!.puntaje)); this.juntos.voy(q); const lleva = pagaAlSalir(q, t.nivel, t.estreno); if (lleva === t.lleva) return; t.lleva = lleva; this.p.turno = lleva ? { o: t.oficio, q, nivel: t.nivel, estreno: t.estreno } : null; this.guardar(); }
 	/** Al volver a entrar, se cobra el turno que quedó a medias. */
 	private turnoPendiente() { const w = this.p.turno; if (!w) return; const r = cobrarTurno(this.p, w.o, w.q, w.nivel, w.estreno, false); this.guardar(); if (r.paga) { this.premio++; this.decir(`Se cortó tu turno de ${OFICIO.get(w.o)!.nombre.toLowerCase()}: aquí están tus ${r.paga} monedas`); } }
 	/** Cierra el trabajo. Si iba por la mitad, lo hecho se paga igual. */
-	dejarTurno() { if (this.trabajo && this.turno?.fase === 'juego') { this.anotarTurno(); const q = this.turno.lleva; this.cobrar(false); if (q) this.decir(`Te pagaron ${q} por lo que hiciste`); } this.trabajo?.irse(); const habia = !!this.trabajo; this.trabajo = null; this.turno = null; this.panel = ''; this.teclas.clear(); if (habia) { this.giroCam = this.vista.giro; this.alzaCam = this.vista.alza; this.lejos = this.vista.lejos; this.saltar = true; } }
+	dejarTurno() { if (this.trabajo && this.turno?.fase === 'juego') { this.anotarTurno(); const q = this.turno.lleva; this.cobrar(false); if (q) this.decir(`Te pagaron ${q} por lo que hiciste`); } if (!this.juntos.pareja?.mia) this.juntos.soltar(); this.trabajo?.irse(); const habia = !!this.trabajo; this.trabajo = null; this.turno = null; this.panel = ''; this.teclas.clear(); if (habia) { this.giroCam = this.vista.giro; this.alzaCam = this.vista.alza; this.lejos = this.vista.lejos; this.saltar = true; } }
 
 	// ── Vestirse ──
 	private giroModelo = 0;
@@ -933,7 +936,7 @@ export class Juego {
 	async entrarASala(t: string) { const codigo = leerInvitacion(t); if (!codigo) { this.decir('El código tiene 8 letras y números'); return; } await this.abrirSala(codigo, false); }
 	private oidos() { return { estado: (id: string, e: unknown) => this.llegaEstado(id, e), mensaje: (id: string, m: unknown) => this.llegaMensaje(id, m), seFue: (id: string) => this.seFue(id), cayo: (m: string) => { this.decir(m); this.salirDeSala(); }, apodo: (a: unknown) => { if (this.sala?.plaza) this.apodo = leerApodo(a); } }; }
 	private async abrirSala(codigo: string, soyDueno: boolean, clave = '', anonima = false) {
-		this.salirDeSala();
+		this.salirDeSala(); this.juntos.fiesta = null;
 		this.sala = { plaza: false, anonima, codigo, soyDueno, estado: 'abriendo', gente: [], dueno: soyDueno ? '' : '?' };
 		// A quien se conoce en la plaza se le abre la puerta, pero no se le prestan los muebles.
 		if (soyDueno && anonima) this.decoran = false;
@@ -968,7 +971,7 @@ export class Juego {
 		this.decir(this.sala.plaza ? 'Listo. Si más personas lo piden, sale de la plaza' : `${v.nombre} salió de tu casa`);
 	}
 	private quitar(id: string) { this.visitas.get(id)?.actor.irse(); this.visitas.delete(id); if (this.sala) this.sala.gente = this.sala.gente.filter((q) => q.id !== id); }
-	salirDeSala() { if (!this.sala && !this.canal) return; this.canal?.cerrar(); this.canal = null; for (const v of this.visitas.values()) v.actor.irse(); this.visitas.clear(); this.burbujas = []; const era = !!this.ajena, grupo = this.enGrupo; this.yendo = null; this.sala = null; this.ajena = null; this.convite = null; this.persona = null; this.oferta = null; this.duenoId = ''; if (this.panel === 'persona') this.panel = ''; this.decoran = this.p.ajustes.decoran; this.pila = []; this.deshacerN = 0; if (grupo && (era || this.lugar === 'pueblito')) { this.anfitrion = ''; this.cambioLugar = 0; this.version++; this.objetos.clear(); const b = VIVIENDAS[this.p.casa.tipo].barrio; this.ir(b, true, this.entradaDe(b)); } else if (era) { this.version++; this.objetos.clear(); this.ir('casa', true); } else if (esFuera(this.lugar) && !this.abre(this.lugar)) { this.cambioLugar = 0; this.ir('calle', true, [0, 5.2]); } }
+	salirDeSala() { if (!this.sala && !this.canal) return; this.juntos.todosFuera(); this.juntos.fiesta = null; if (this.panel === 'regalo' || this.panel === 'dupla') this.panel = ''; this.canal?.cerrar(); this.canal = null; for (const v of this.visitas.values()) v.actor.irse(); this.visitas.clear(); this.burbujas = []; const era = !!this.ajena, grupo = this.enGrupo; this.yendo = null; this.sala = null; this.ajena = null; this.convite = null; this.persona = null; this.oferta = null; this.duenoId = ''; if (this.panel === 'persona') this.panel = ''; this.decoran = this.p.ajustes.decoran; this.pila = []; this.deshacerN = 0; if (grupo && (era || this.lugar === 'pueblito')) { this.anfitrion = ''; this.cambioLugar = 0; this.version++; this.objetos.clear(); const b = VIVIENDAS[this.p.casa.tipo].barrio; this.ir(b, true, this.entradaDe(b)); } else if (era) { this.version++; this.objetos.clear(); this.ir('casa', true); } else if (esFuera(this.lugar) && !this.abre(this.lugar)) { this.cambioLugar = 0; this.ir('calle', true, [0, 5.2]); } }
 	ponerDecoran(si: boolean) { if (!this.anfitrion) this.decoran = si; if (!this.sala?.anonima) this.p.ajustes.decoran = si; this.mandar(true); this.guardarPronto(); }
 	private pedirCasa(id = this.anfitrion) { if (reloj() - this.pidio < 2) return; this.pidio = reloj(); if (id) this.canal?.enviar({ t: 'dame', v: id }, id); else this.canal?.enviar({ t: 'dame' }); }
 	// ── El pueblito ──
@@ -1077,6 +1080,21 @@ export class Juego {
 			else if (this.ajena && c.t === 'pon') this.pedirCasa();
 		}
 	}
+	/** Regalos, fiestas con piñata y trabajos en pareja. */
+	readonly juntos = new Juntos(((yo: Juego) => ({
+		get p() { return yo.p; }, get completa() { return yo.completa; }, get t() { return yo.t; }, get yo() { return yo.miId; }, get casaDe() { return yo.lugar !== 'casa' ? '' : yo.anfitrion || (yo.ajena ? 'otra' : yo.miId); },
+		nombre: (id: string) => yo.visitas.get(id)?.nombre ?? 'Tu amigo', enMiCasa: () => 1 + [...yo.visitas.values()].filter((v) => v.en === yo.miId).length, envia: (m: object, para?: string) => { if (yo.enGrupo) yo.canal?.enviar(m, para); },
+		dice: (t: string) => yo.decir(t), suena: (q: 'logro' | 'moneda' | 'llega' | 'zas' | 'no') => { yo.sonido.son(q); if (q === 'moneda') yo.premio++; }, llego: (titulo: string, texto: string, id: string) => { yo.version++; if (yo.turno || yo.fiesta) yo.decir(titulo); else yo.fiesta = { titulo, texto, ids: [id] }; yo.sonido.son('logro'); },
+		revienta: () => { const [x, z] = yo.dePinata; for (let k = 0; k < 3; k++) { yo.lluvia(x, 1.9, z, T.pBrillo, [0xff7fa4, 0xffd98a, 0x35c3b8, 0xa57be8, 0x86cf5b], 22); yo.lluvia(x, 1.7, z, T.pCorazon, [0xef3f6b, 0xffb52e], 6); } }, guarda: () => yo.guardarPronto()
+	}))(this));
+	private get miId() { return this.canal?.yo ?? 'yo'; }
+	/** De dónde cuelga la piñata: frente a la puerta, igual para todos los que están en la casa. */
+	private get dePinata(): [number, number] { const s = this.sitioEn('casa', this.hogar); return [topar(s.puerta, s.x0 + 1.2, s.x1 - 1.2), s.z1 - 2.6]; }
+	private fPinata: Figura | null = null;
+	/** Con qué amigo puedo hacer algo de cerca. */
+	amigo(id: string) { const v = this.visitas.get(id); if (!v) return; this.persona = { id, nombre: v.nombre }; this.yo.meta = Math.atan2(v.actor.x - this.yo.x, v.actor.z - this.yo.z); this.panel = 'persona'; this.sonido.son('toque'); }
+	/** Abre el trabajo que acordé con alguien. */
+	enPareja(o: Oficio | null) { if (!o) return; this.persona = null; this.fiesta = null; const q = this.juntos.pareja; if (this.trabajo) this.dejarTurno(); this.juntos.pareja = q; this.panel = ''; this.ofrecer(o); }
 	/** Un recado entre amigos del grupo: cada quien responde por su casa. */
 	private recadoDelGrupo(id: string, m: { t?: string; v?: string; c?: Cambio; id: string; k: number; n: number; d: string; f?: unknown }) {
 		const yo = this.canal?.yo ?? '', P = this.pueblo.otros.get(id);
@@ -1089,7 +1107,8 @@ export class Juego {
 			if (this.yendo?.id === id) this.entrarA(id, casa, viven); else if (this.anfitrion === id) { casa.fotos = { ...this.ajena?.fotos }; this.ajena = casa; this.manada.recibir(viven); this.version++; this.objetos.clear(); this.sel = null; }
 			return;
 		}
-		if (m.t !== 'c' || !m.c || typeof m.c !== 'object') return;
+		if (m.t !== 'c') { this.enPareja(this.juntos.oye(id, m, !!this.turno || this.panel === 'vestir' || !this.daTrabajo((m as { o?: Oficio }).o ?? 'raspados'))); return; }
+		if (!m.c || typeof m.c !== 'object') return;
 		// En mi casa mando yo: si aquí no decoran las visitas, o no está adentro, se le manda la casa como es.
 		if (m.v === yo) { if (!this.p.ajustes.decoran || this.cerrada || this.visitas.get(id)?.en !== yo) { this.darCasa(); return; } const c = this.limpio(m.c, this.p.casa); if (c && aplicar(this.p.casa, c)) { this.version++; if (this.sel !== null && !this.elegido) this.sel = null; this.guardarPronto(); } return; }
 		if (!this.ajena || m.v !== this.anfitrion || (id !== m.v && !this.pueblo.otros.get(m.v)?.decoran)) return;
@@ -1104,7 +1123,7 @@ export class Juego {
 		if (c.t === 'fachada') { base.fachada = c.f; return { t: 'fachada', f: leerCasa(base, '').fachada }; }
 		return null;
 	}
-	private seFue(id: string) { const v = this.visitas.get(id); if (!v || !this.sala) return; v.actor.irse(); this.visitas.delete(id); this.sala.gente = this.sala.gente.filter((q) => q.id !== id); if (this.persona?.id === id) { this.persona = null; if (this.panel === 'persona') this.panel = ''; } if (this.convite?.id === id) this.convite = null; if (this.sala.plaza) return; this.decir(`${v.nombre} se fue`); if (this.enGrupo) { this.pueblo.seFue(id); if (this.yendo?.id === id) this.yendo = null; this.repoblar(); return; } if (!this.sala.soyDueno && id === this.duenoId) { this.decir(`${v.nombre} cerró su casa`); this.salirDeSala(); } }
+	private seFue(id: string) { const v = this.visitas.get(id); if (!v || !this.sala) return; v.actor.irse(); this.visitas.delete(id); this.sala.gente = this.sala.gente.filter((q) => q.id !== id); if (this.persona?.id === id) { this.persona = null; if (this.panel === 'persona') this.panel = ''; } if (this.convite?.id === id) this.convite = null; if (this.sala.plaza) return; this.decir(`${v.nombre} se fue`); this.juntos.seFue(id); if (this.enGrupo) { this.pueblo.seFue(id); if (this.yendo?.id === id) this.yendo = null; this.repoblar(); return; } if (!this.sala.soyDueno && id === this.duenoId) { this.decir(`${v.nombre} cerró su casa`); this.salirDeSala(); } }
 
 	// ── Chispas ──
 	chispa(x: number, y: number, z: number, vx: number, vy: number, vz: number, losa: number, c: number, vida: number, tam: number) { if (this.chispas.length < (this.quieto ? 24 : 150)) this.chispas.push({ x, y, z, vx, vy, vz, losa, c: rgb(c), vida, v0: vida, tam }); }
@@ -1114,7 +1133,7 @@ export class Juego {
 	private paso(dt: number, ms: number) {
 		untrack(() => {
 			this.t += dt; this.cuadro++;
-			if (this.guardarEn && this.t > this.guardarEn) this.guardar();
+			this.juntos.paso(); if (this.guardarEn && this.t > this.guardarEn) this.guardar();
 			if (this.pantalla === 'jugando') { this.p.hora = this.p.hora + dt * (24 / 1200); if (this.p.hora >= 24) { this.p.hora -= 24; this.p.dia++; if (!this.deVisitaFuera) this.amanece(); } if (this.sala?.plaza) { const q = horaDePlaza(Date.now()); this.diaAjeno = q.dia; this.horaAjena = q.hora; } this.andar(dt); }
 			if (this.trabajo && this.turno?.fase === 'juego' && !this.turno.sale) { this.trabajo.paso(dt); this.anotarTurno(); if (this.trabajo.acabo) this.cobrar(); }
 			if (this.desfile) { this.desfile.paso(dt); if (this.desfile.fin && !this.fallo) this.veredicto(); }
@@ -1261,7 +1280,7 @@ export class Juego {
 	private get horaDeTrabajo() { const h = this.hora; return h > 17.4 ? 17.4 : h < 8 ? 8 : h; }
 	private dibujar(dt: number) {
 		const F = this.calle, adentro = !F, aire = aireDe(this.pantalla === 'titulo' ? 9.4 : this.trabajo ? this.horaDeTrabajo : this.hora, adentro), figuras: Figura[] = [], luces: Luz[] = [];
-		this.manchas.n = this.qChispas.n = 0; const moja = this.moja; this.sonido.llover(moja * (F ? 1 : 0.35)); if (this.pantalla === 'jugando') this.sonido.poner(piezaDe(this.lugar, this.hora, !!this.fiestaAqui, !!this.trabajo)); if (F && moja > 0) nublar(aire, moja); if (F && this.pantalla !== 'titulo' && hayEstrellas(this.hoy, this.hora)) aire.limpio = aire.noche;
+		this.manchas.n = this.qChispas.n = 0; const moja = this.moja; this.sonido.llover(moja * (F ? 1 : 0.35)); if (this.pantalla === 'jugando') this.sonido.poner(piezaDe(this.lugar, this.hora, !!this.fiestaAqui || !!this.juntos.aqui, !!this.trabajo)); if (F && moja > 0) nublar(aire, moja); if (F && this.pantalla !== 'titulo' && hayEstrellas(this.hoy, this.hora)) aire.limpio = aire.noche;
 		const horizontal = this.ancho > this.alto, lado = (q: number, k: number) => -(Math.min(q, this.ancho * k) + 10) / 2 / this.ancho, mancha = (x: number, y: number, z: number, w: number, d: number, g: number, a: number) => { const c = Math.cos(g), s = Math.sin(g), q = (u: number, v: number) => [x + u * c + v * s, y, z - u * s + v * c]; this.manchas.pon([q(-w, -d), q(-w, d), q(w, d), q(w, -d)], -1, 0.13, 0.07, 0.2, a); };
 		if (this.panel === 'vestir' || this.pantalla === 'crear') { this.probador(dt, horizontal, lado(430, this.alto <= 480 ? 0.52 : 0.44)); return; }
 		if (this.desfile) { const e = this.desfile.escena(dt, horizontal); this.escena = e; this.volar(dt, e.ojo); this.pintor.cuadro(e); this.burbujas = []; return; }
@@ -1332,11 +1351,17 @@ export class Juego {
 			if (m.luz && o.on && (noche > 0.05 || m.usa !== 'tele')) { const c = rgb(m.luz[0]), k = (0.28 + noche * 1.35) * (m.usa === 'tele' ? 0.75 + Math.sin(this.t * 9) * 0.08 : 1), gx = m.va === 'pared' ? [[0, 1], 0, [1, 0], 0, [0, -1], 0, [-1, 0]][o.g] as number[] : [0, 0]; encendidas.push({ x: o.x + gx[0] * 0.4, y: m.va === 'pared' ? o.y! : y + m.luz[2], z: o.z + gx[1] * 0.4, r: c[0] * k, g: c[1] * k * 0.92, b: c[2] * k * 0.85, radio: m.luz[1] * 1.25 }); }
 			if (m.usa === 'musica' && o.on !== false && o.on) { radio = true; if (Math.random() < 0.03) this.chispa(o.x, y + 0.4, o.z, (Math.random() - 0.5) * 0.4, 0.5, 0.1, T.pNota, [0xff7fa4, 0x35c3b8, 0xffd98a][this.cuadro % 3], 1.3, 0.11); }
 		}
-		encendidas.sort((a, b) => Math.hypot(a.x - this.camX, a.z - this.camZ) - Math.hypot(b.x - this.camX, b.z - this.camZ)); luces.push(...encendidas.slice(0, 8)); this.sonido.ponerRadio(radio);
+		encendidas.sort((a, b) => Math.hypot(a.x - this.camX, a.z - this.camZ) - Math.hypot(b.x - this.camX, b.z - this.camZ)); luces.push(...encendidas.slice(0, 8)); this.sonido.ponerRadio(radio); if (this.lugar === 'casa' && this.juntos.aqui) this.enFiesta(figuras, luces, mancha);
 		if (this.lugar === 'ropa') { if (!this.maniquies.length) this.maniquies = MANIQUIES.map((q) => { const a = new Actor(this.ropero, q.aspecto); a.x = q.x; a.z = q.z; a.y = 0.155; a.giro = a.meta = q.giro; a.paso(0, 0); return a; }); for (const a of this.maniquies) figuras.push(a.figura); }
 		for (const { a, lugar } of this.vecinos.values()) if (lugar === this.lugar) { figuras.push(a.figura); if (a.gesto !== 'sentado') mancha(a.x, 0.012, a.z, 0.3, 0.26, 0, 0.34); }
 		// Lo escogido lleva un marco en el piso.
 		const e = this.panel === 'decorar' ? this.elegido : null; if (e && MUEBLE.get(e.id)!.va !== 'pared') { const m = MUEBLE.get(e.id)!, g = (e.g * Math.PI) / 4, c = Math.cos(g), n = Math.sin(g), y = alturaDe(e, casa) + 0.024, w = m.w / 2 + 0.05, d = m.d / 2 + 0.05, q = (u: number, v: number) => [e.x + u * c + v * n, y, e.z - u * n + v * c], col = this.malPuesto ? [1, 0.25, 0.25] : [1, 1, 1]; for (const [a, b, h, k] of [[-w, -d, w, -d + 0.035], [-w, d - 0.035, w, d], [-w, -d, -w + 0.035, d], [w - 0.035, -d, w, d]]) this.manchas.pon([q(a, b), q(a, k), q(h, k), q(h, b)], LISA, col[0], col[1], col[2], 0.95); }
+	}
+	/** Luces de colores que dan vueltas, papelitos, y la piñata que se mece con cada golpe. */
+	private enFiesta(figuras: Figura[], luces: Luz[], mancha: (x: number, y: number, z: number, a: number, b: number, g: number, k: number) => void) {
+		const f = this.juntos.aqui!, [x, z] = this.dePinata, calma = this.quieto, g = calma ? 0.6 : this.t * 1.1; for (const [k, c] of [[0, [2.6, 0.5, 1.3]], [1, [0.4, 1.9, 2.3]], [2, [2.5, 1.7, 0.3]]] as const) luces.unshift({ x: x + Math.cos(g + k * 2.1) * 2.1, y: 1.8, z: z + Math.sin(g + k * 2.1) * 2.1, r: c[0], g: c[1], b: c[2], radio: 4 }); luces.length = Math.min(8, luces.length);
+		if (this.cuadro % (calma ? 40 : 9) === 0) this.chispa(x + (Math.random() - 0.5) * 6, 2.7, z + (Math.random() - 0.5) * 4, (Math.random() - 0.5) * 0.3, -0.7, (Math.random() - 0.5) * 0.3, T.pBrillo, [0xff7fa4, 0xffd98a, 0x35c3b8, 0xa57be8][this.cuadro % 4], 2.4, 0.09);
+		if (f.quedan <= 0) return; const q = (this.fPinata ??= { malla: this.moldear((m) => m.pinata()), huesos: uno(), tintas: tintas([]) }), d = this.t - f.golpe, a = (calma ? 0 : Math.sin(this.t * 1.7) * 0.05) + (d < 2 ? Math.sin(d * 13) * 0.42 * Math.exp(-d * 2) : 0); q.huesos = giroXYZ(x, 3.0, z, a * 0.6, this.t * 0.2, a); figuras.push(q); mancha(x, 0.013, z, 0.34, 0.34, 0, 0.3);
 	}
 	/** La cobija sobre quien duerme, del color de su cama. */
 	private bultos: Malla[] = [];

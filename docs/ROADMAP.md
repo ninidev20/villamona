@@ -213,7 +213,13 @@ Pedida el 29 dic 2026 y adelantada. La primera parte ya está hecha (versión 0.
 - La plaza tiene su propio reloj, igual para todos. Tu día sigue como iba.
 
 **Segunda parte: entra**
-- Regalos entre amigos, fiestas en casa y trabajos en pareja.
+- Regalos entre amigos, fiestas en casa y trabajos en pareja. **Ya está (0.16.0):** funciona dentro del pueblito, entre amigos.
+
+**Decisiones de esta parte** (propuestas, se pueden cambiar)
+- Se regala un mueble de los que tienes guardados. Sale de tu casa solo cuando al otro le llegó, así que nunca se pierde. Si la conexión se cae justo en medio, lo peor es que quede en las dos casas.
+- La fiesta la arma quien vive en la casa: tres minutos de música, luces y una piñata. Aguanta más golpes si hay más gente. Al romperse da 40 monedas a cada quien, una vez al día.
+- En pareja, cada quien hace su turno al mismo tiempo y ve el avance del otro. Si los dos sacan al menos una estrella, cada uno gana 30 % más.
+- Nada de esto existe con desconocidos.
 
 **Está lista cuando** cuatro personas en cuatro aparatos juegan media hora sin que nadie se caiga.
 **Espera permiso:** encender las salas.

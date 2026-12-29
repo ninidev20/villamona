@@ -10,4 +10,4 @@ test('cada canción tiene ocho compases, no se sale de su tono y no choca en los
 	}
 	expect(new Set(Object.values(CANCIONES).map((c) => c.canta.join())).size).toBe(7);
 });
-test('la música sigue al barrio, a la hora y a la fiesta', () => { expect(piezaDe('playa', 12, false, false)).toBe('playa'); expect(piezaDe('playa', 22, false, false)).toBe('noche'); expect(piezaDe('centro', 22, true, false)).toBe('fiesta'); expect(piezaDe('casa', 22, true, false)).toBe('casa'); expect(piezaDe('pueblito', 9, false, false)).toBe('calle'); expect(piezaDe('calle', 9, false, true)).toBe('centro'); });
+test('la música sigue al barrio, a la hora y a la fiesta', () => { expect(piezaDe('playa', 12, false, false)).toBe('playa'); expect(piezaDe('playa', 22, false, false)).toBe('noche'); expect(piezaDe('centro', 22, true, false)).toBe('fiesta'); expect(piezaDe('casa', 22, false, false)).toBe('casa'); expect(piezaDe('casa', 22, true, false)).toBe('fiesta'); expect(piezaDe('pueblito', 9, false, false)).toBe('calle'); expect(piezaDe('calle', 9, false, true)).toBe('centro'); });

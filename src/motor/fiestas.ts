@@ -15,6 +15,12 @@ function cuerda(f: Forma, a: V, b: V, baja: number, n: number, pon: (p: V, k: nu
 }
 const banderin = (f: Forma, p: V, g: number, c: Color, punta: boolean) => f.en(p[0], p[1], p[2], 0, g, 0, () => { for (const s of [1, -1]) { const i = f.v.length / 16, l = punta ? [[-0.15, 0], [0.15, 0], [0, -0.34]] : [[-0.13, 0], [0.13, 0], [0.13, -0.3], [0, -0.22], [-0.13, -0.3]]; for (const [z, y] of l) f.vert(s * 0.004, y, z, s, 0, 0, c); if (punta) f.i.push(i, i + 1, i + 2); else f.i.push(i, i + 1, i + 3, i + 1, i + 2, i + 3, i, i + 3, i + 4); } });
 export function farolDePapel(f: Forma, x: number, y: number, z: number, r: number, c: Color, redondo = true) { f.en(x, y, z, 0, 0, 0, () => { f.luce(0.6, () => f.torno(redondo ? [[r * 0.4, -r], [r * 0.86, -r * 0.6], [r, 0], [r * 0.86, r * 0.6], [r * 0.4, r]] : [[r * 0.7, -r * 1.1], [r * 0.78, 0], [r * 0.7, r * 1.1]], c, 14)); f.torno([[r * 0.42, r], [r * 0.45, r * 1.1], [0, r * 1.12]], CR, 12); f.torno([[r * 0.42, -r], [r * 0.45, -r * 1.1], [0, -r * 1.12]], CR, 12); f.palo([0, -r * 1.1, 0], [0, -r * 1.7, 0], r * 0.07, DO, 5, r * 0.2); }); }
+/** Una estrella de papel de siete puntas. Cuelga del techo: su punto de giro está arriba, donde se amarra. */
+export function pinata(): Forma {
+	const f = new Forma(), y = -1.15, C = [RO, 0xffb52e, 0x35c3b8, 0xa57be8, 0x86cf5b, 0xff7fa4, 0x57a8f0]; f.palo([0, 0, 0], [0, y + 0.3, 0], 0.014, OS, 5);
+	f.tela(T.rayas, 40, () => f.bola(0, y, 0, 0.27, DO, 1, 1, 20)); C.forEach((c, k) => f.en(0, y, 0, 0, 0, (k / 7) * TAU + 0.45, () => { f.tela(T.rayas, 32, () => f.torno([[0.17, 0.15], [0.12, 0.3], [0.02, 0.56]], c, 12)); f.luce(0.3, () => f.bola(0, 0.57, 0, 0.035, CR, 1, 1, 7)); for (const [e, d] of [[-0.04, C[(k + 2) % 7]], [0.04, C[(k + 4) % 7]]] as const) f.palo([0, 0.56, 0], [e * 1.6, 0.74, e], 0.012, d, 4); }));
+	for (const s of [1, -1]) f.luce(0.2, () => estrella(f, 0, y, s * 0.262, 0.15, 0.03, CR)); return f;
+}
 export function decorado(id: FiestaId, b: Barrio, col: number[]): Forma {
 	const f = new Forma(), calle = b === 'calle', z0 = calle ? 1.7 : 3.1, z1 = calle ? 4.62 : 7.05, xs = calle ? [-13.2, -9.2, -2.7, 2.6, 6.3, 10.2] : [-14.4, -9.4, -4.5, 4.4, 9.2, 13.4], luz = id === 'patria' || id === 'luces';
 	const poste = (x: number, z: number) => { f.tela(T.rayas, 24, () => f.torno([[0.06, 0], [0.045, 2.9]], col[0], 9)); f.torno([[0.13, 0], [0.13, 0.1], [0.05, 0.14]], OS, 10); void x; void z; };
