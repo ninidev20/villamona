@@ -1,5 +1,6 @@
 // Cuánto llevas de todo lo que hay: para el diario.
 import { ENTRADAS } from './adentro';
+import { CONCHAS } from './orilla';
 import { corazones, reunidas } from './amistad';
 import { FIESTAS } from './calendario';
 import { TIPOS } from './casa';
@@ -22,7 +23,7 @@ export function logros(p: Partida): Logro[] {
 		{ nombre: 'Prendas en tu ropero', lleva: pagas.filter((q) => p.ropa.includes(q.id)).length, de: pagas.length },
 		{ nombre: 'Estrellas trabajando', lleva: Math.min(OFICIOS.length * 25, OFICIOS.reduce((n, o) => n + Math.min(25, p.trabajos[o.id].estrellas), 0)), de: OFICIOS.length * 25 },
 		{ nombre: 'Cosas sacadas del mar', lleva: Object.keys(p.peces).length, de: PECES.length },
-		{ nombre: 'Sitios que conoces por dentro', lleva: Object.keys(p.conoce).length, de: ENTRADAS.length }, { nombre: 'Casas', lleva: 1 + p.otras.length, de: TIPOS.length }, { nombre: 'Vehículos', lleva: Object.keys(p.garaje).length, de: VEHICULOS.length },
+		{ nombre: 'Sitios que conoces por dentro', lleva: Object.keys(p.conoce).length, de: ENTRADAS.length }, { nombre: 'Conchas de la playa', lleva: Object.keys(p.orilla.conchas).length, de: CONCHAS.length }, { nombre: 'Casas', lleva: 1 + p.otras.length, de: TIPOS.length }, { nombre: 'Vehículos', lleva: Object.keys(p.garaje).length, de: VEHICULOS.length },
 		{ nombre: 'Fiestas bailadas', lleva: FIESTAS.filter((f) => p.fiestas[f.id]).length, de: FIESTAS.length }
 	];
 }

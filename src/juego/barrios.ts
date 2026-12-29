@@ -4,6 +4,7 @@ import { CAJAS, FAROLES, LIMITE, REDONDOS, suelo } from '../motor/barrio';
 import { ALTOS2, BANCAS2, CAJAS2, FAROLES2, LIMITE2, REDONDOS2 } from '../motor/plano2';
 import { ALTOS3, BANCAS3, BOTE3, CAJAS3, FAROLES3, LIMITE3, REDONDOS3, suelo3, TRONCOS } from '../motor/plano3';
 import { BANCAS4, CAJAS4, enLote, estorba, FAROLES4, HUELLA, LIMITE4, LOTES4, REDONDOS4 } from '../motor/plano4';
+import { ALTOS5, BANCAS5, CAJAS5, FAROLES5, LIMITE5, REDONDOS5, suelo5 } from '../motor/plano5';
 import { ENTRADAS } from '../nucleo/adentro';
 import type { Barrio as Fuera, Vivienda } from '../nucleo/casa';
 import type { Lugar } from './juego.svelte';
@@ -27,7 +28,7 @@ export const BARRIOS: Record<Fuera, FichaBarrio> = {
 		nombre: 'La calle del mar', cajas: [...CAJAS, ...deBanca(BANCAS)], redondos: REDONDOS, limite: LIMITE, suelo, faroles: FAROLES, bancas: BANCAS,
 		altos: [[-11.6, -5.4, -5, 0.5, 4.2], [-2.9, 2.9, -5, 0.5, 4.2], [5.4, 11.6, -5, 0.5, 4.2]], mar: true, luces: [[-8.5, 1.6], [0, 1.6], [8.5, 1.6]], letrero: [-3.45, 1.5], solares: [{ tipos: ['mar', 'patio', 'altos'], x: 0, y: 0, z: 0, puerta: [0, 0.75] }],
 		puertas: [...puertas('calle', { salon: 'Entrar a la peluquería' }), { a: 'ropa', x: -8.5, z: 0.85, texto: 'Entrar a La Percha' }, { a: 'muebleria', x: 8.5, z: 0.85, texto: 'Entrar a la mueblería' }],
-		pasos: [{ a: 'centro', x: 13.7, z: 3.1, r: 1.15, texto: 'Ir al centro', llega: [13.0, 3.1, -Math.PI / 2] }]
+		pasos: [{ a: 'centro', x: 13.7, z: 3.1, r: 1.15, texto: 'Ir al centro', llega: [13.0, 3.1, -Math.PI / 2] }, { a: 'playa', x: 13.3, z: 11.9, r: 1.2, texto: 'Ir a la playa', llega: [12.4, 11.7, -Math.PI / 2] }]
 	},
 	centro: {
 		nombre: 'El centro', cajas: [...CAJAS2, ...deBanca(BANCAS2)], redondos: REDONDOS2, limite: LIMITE2, suelo: () => 0, faroles: FAROLES2, bancas: BANCAS2, altos: ALTOS2, mar: false, luces: [[-9.5, 1.6], [0, 1.6], [9.5, 1.6], [11.5, 13]], letrero: [-3.75, 1.35], solares: [{ tipos: ['apto'], x: 0, y: 0, z: 0, puerta: [0, 0.85] }],
@@ -38,6 +39,10 @@ export const BARRIOS: Record<Fuera, FichaBarrio> = {
 		nombre: 'El cerro', cajas: [...CAJAS3, ...deBanca(BANCAS3)], redondos: [...REDONDOS3, ...deTronco(TRONCOS)], limite: LIMITE3, suelo: suelo3, faroles: FAROLES3, bancas: BANCAS3, altos: ALTOS3, mar: true, luces: [[-10.7, 1.4], [0, 1.6], [-10.8, 10.8], [-2.3, 18.9]], letrero: [3.35, 1.6],
 		solares: [{ tipos: ['cabana'], x: 0, y: 0, z: 0, puerta: [0, 1.1] }, { tipos: ['bote'], x: BOTE3.x, y: BOTE3.y, z: BOTE3.z, puerta: [-2.35, 18.45] }],
 		puertas: puertas('cerro', { refugio: 'Entrar al refugio', carpa: 'Entrar a la carpa' }), pasos: [{ a: 'centro', x: -15.7, z: 5.4, r: 1.4, texto: 'Ir al centro', llega: [-14.4, 5.4, Math.PI / 2] }]
+	},
+	playa: {
+		nombre: 'La playa', cajas: [...CAJAS5, ...deBanca(BANCAS5)], redondos: REDONDOS5, limite: LIMITE5, suelo: suelo5, faroles: FAROLES5, bancas: BANCAS5, altos: ALTOS5, mar: true, luces: [[-9.6, 8.4], [12.6, 4.6]], letrero: [0, -99], solares: [],
+		puertas: puertas('playa', { faro: 'Entrar al faro' }), pasos: [{ a: 'calle', x: -15.8, z: 8.6, r: 1.25, texto: 'Ir a la calle del mar', llega: [-14.0, 7.3, 2.2] }]
 	},
 	// Lo que depende de quién esté lo llena `poblar`.
 	pueblito: {
@@ -57,11 +62,12 @@ export const AL_PUEBLITO: Paso = { a: 'pueblito', x: -13.2, z: 4.2, r: 1.05, tex
 export const SITIOS_MAPA: Record<Fuera, { id: string; nombre: string; icono: string; x: number; z: number }[]> = {
 	calle: [{ id: 'ropa', nombre: 'La Percha', icono: 'percha', x: -8.5, z: 1.7 }, { id: 'muebleria', nombre: 'Mueblería', icono: 'caja', x: 8.5, z: 1.7 }, { id: 'salon', nombre: 'Peluquería', icono: 'brocha', x: -12.95, z: 1.8 }, { id: 'muelle', nombre: 'Muelle', icono: 'gota', x: -9.1, z: 17 }],
 	centro: [{ id: 'cafe', nombre: 'Café', icono: 'corazon', x: -6.6, z: 1.2 }, { id: 'edificio', nombre: 'Edificio', icono: 'casa', x: 0, z: 1.9 }, { id: 'taller', nombre: 'Taller', icono: 'rueda', x: 8.5, z: 1.9 }, { id: 'vivero', nombre: 'Vivero', icono: 'sol', x: 11.5, z: 12.9 }, { id: 'laguna', nombre: 'Laguna', icono: 'gota', x: 3.2, z: 15 }],
+	playa: [{ id: 'faro', nombre: 'Faro', icono: 'estrella', x: 12.6, z: 5.0 }, { id: 'pipas', nombre: 'Pipas', icono: 'corazon', x: -9.6, z: 8.6 }, { id: 'torre', nombre: 'Torre', icono: 'camara', x: 3.2, z: 9.8 }, { id: 'agua', nombre: 'El agua', icono: 'gota', x: -3.6, z: 0.6 }],
 	pueblito: [{ id: 'arbol', nombre: 'El árbol', icono: 'estrella', x: 0, z: 14.6 }, { id: 'mesa', nombre: 'La mesa', icono: 'corazon', x: -8.2, z: 16.6 }],
 	cerro: [{ id: 'refugio', nombre: 'Refugio', icono: 'huella', x: -10.7, z: 1.6 }, { id: 'mirador', nombre: 'Mirador', icono: 'estrella', x: 6.6, z: -3.4 }, { id: 'lanchas', nombre: 'Lanchas', icono: 'gota', x: -6, z: 16.6 }]
 };
 /** Dónde está una vivienda en su barrio; si no es de ahí, el primer solar. */
-export const solarDe = (b: Fuera, t: Vivienda): Solar => BARRIOS[b === 'pueblito' ? 'calle' : b].solares.find((s) => s.tipos.includes(t)) ?? BARRIOS[b === 'pueblito' ? 'calle' : b].solares[0];
+export const solarDe = (b: Fuera, t: Vivienda): Solar => BARRIOS[b === 'pueblito' ? 'calle' : b].solares.find((s) => s.tipos.includes(t)) ?? BARRIOS[b === 'pueblito' || b === 'playa' ? 'calle' : b].solares[0];
 export const esFuera = (l: string): l is Fuera => l in BARRIOS;
 /** A qué altura va un vecino en su puesto: el piso de ahí, y el asiento si está sentado. */
 export const alturaDePuesto = (p: Puesto) => (esFuera(p.lugar) ? BARRIOS[p.lugar].suelo(p.x, p.z) : 0) + (p.y ?? 0);

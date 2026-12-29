@@ -9,5 +9,7 @@ import { COLECCIONES3 } from './colecciones3';
 import { LEJOS } from './muebles';
 import { RECUERDOS } from './recuerdos';
 Object.assign(LEJOS, COLECCIONES, COLECCIONES2, COLECCIONES3, RECUERDOS);
+export { Orilla } from '../juego/orilla';
+export { letreroPlaya, playa } from './playa';
 export { adentroDe } from '../nucleo/interiores';
 export { boteCasa, boya, boyaGrande, cabana, centro, cerro, letreroPueblito, loteLibre, pueblito, torre };

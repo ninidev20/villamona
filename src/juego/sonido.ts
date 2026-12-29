@@ -1,5 +1,6 @@
 // Todo el sonido se fabrica aquí mismo, sin descargar nada: golpecitos de marimba y una musiquita de playa.
 type Tono = OscillatorType;
+export type Son = 'toque' | 'pon' | 'quita' | 'gira' | 'pinta' | 'viste' | 'moneda' | 'no' | 'puerta' | 'paso' | 'habla' | 'logro' | 'agua' | 'llega' | 'raspa' | 'pica' | 'carrete' | 'zas' | 'lanza' | 'foto' | 'tijera' | 'timbre' | 'choque' | 'cuerda' | 'bocina';
 export class Sonido {
 	private c: AudioContext | null = null;
 	private ef!: GainNode; private mu!: GainNode;
@@ -33,7 +34,7 @@ export class Sonido {
 	/** Marimba: una nota y su cuarta armónica, que se apaga antes. */
 	private madera(f: number, t: number, v: number, a: AudioNode) { this.nota(f, t, 0.42, v, 'sine', a); this.nota(f * 4, t, 0.09, v * 0.35, 'sine', a); }
 	private soplo(t: number, d: number, f: number, v: number, a: AudioNode) { const c = this.c!, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), q = b.getChannelData(0); for (let i = 0; i < n; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = c.createBufferSource(), fi = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fi.type = 'bandpass'; fi.frequency.value = f; fi.Q.value = 0.8; g.gain.value = v; s.connect(fi); fi.connect(g); g.connect(a); s.start(t); }
-	son(q: 'toque' | 'pon' | 'quita' | 'gira' | 'pinta' | 'viste' | 'moneda' | 'no' | 'puerta' | 'paso' | 'habla' | 'logro' | 'agua' | 'llega' | 'raspa' | 'pica' | 'carrete' | 'zas' | 'lanza' | 'foto' | 'tijera' | 'timbre' | 'choque' | 'cuerda' | 'bocina', k = 0) {
+	son(q: Son, k = 0) {
 		if (!this.c || this.volumen <= 0) return;
 		const t = this.c.currentTime + 0.005, e = this.ef, m = (f: number, d: number, v = 0.4) => this.madera(f, t + d, v, e);
 		switch (q) {
