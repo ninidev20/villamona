@@ -28,7 +28,7 @@ export const sitioDe = (c: Casa): Sitio => VIVIENDAS[c.tipo].sitio;
 export const techado = (s: Sitio) => (s.fuera ? s.cortes!.at(-1)![0] : s.x1);
 export const PASO_REJA = 0.125;
 export const PISOS: { id: Losa; nombre: string }[] = [{ id: 'tablas', nombre: 'Tablas' }, { id: 'espiga', nombre: 'Espiga' }, { id: 'damero', nombre: 'Damero' }, { id: 'baldosa', nombre: 'Baldosa' }, { id: 'peluche', nombre: 'Alfombrado' }, { id: 'adoquin', nombre: 'Piedra' }, { id: 'grama', nombre: 'Grama' }, { id: 'arena', nombre: 'Arena' }];
-export const PAPELES: { id: Losa; nombre: string }[] = [{ id: 'pared', nombre: 'Pintura' }, { id: 'listones', nombre: 'Listones' }, ...DISENOS.filter((d) => d.id !== 'liso'), { id: 'ladrillo', nombre: 'Ladrillo' }];
+export const PAPELES: { id: Losa; nombre: string }[] = [{ id: 'pared', nombre: 'Pintura lisa' }, { id: 'listones', nombre: 'Listones' }, ...DISENOS.filter((d) => d.id !== 'liso'), { id: 'ladrillo', nombre: 'Ladrillo' }];
 export const cuartoDe = (x: number, s: Sitio) => (s.cortes ?? []).filter(([c]) => x > c).length;
 
 /** Medio ancho y medio fondo ya girados. */

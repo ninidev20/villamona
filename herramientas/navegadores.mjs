@@ -69,6 +69,16 @@ try {
 			}
 		} else cuenta('demo: aquí todavía se juega completo'); await p.context().close();
 	}
+	// En inglés: se cambia desde la portada, sigue la misma partida, y se vuelve desde los ajustes.
+	{
+		const p = await abre({ viewport: { width: 320, height: 568 }, hasTouch: true }, 'Lola'), hay = await boton(p, 'English').isVisible(); if (!hay && enCasa) mal.push('no se ofrece el inglés');
+		if (hay) {
+			await boton(p, 'English').click(); await p.getByText('Hi, Lola.').waitFor({ timeout: 20000 }); await cabe(p, 'inglés portada'); await foto(p, 'ingles'); await p.locator('.jugar').click(); await boton(p, 'Decorate').waitFor({ timeout: 20000 }); await boton(p, 'Decorate').click(); await p.getByText('Walls and floor').waitFor({ timeout: 20000 }); await cabe(p, 'inglés decorar'); await foto(p, 'ingles-decorar'); await boton(p, 'Done').click();
+			await boton(p, 'Settings').click(); await boton(p, 'Español').waitFor({ timeout: 20000 }); await cabe(p, 'inglés ajustes'); const t = await p.evaluate(() => document.body.innerText); if (/[¿¡]|\b(tu|con|del|para)\b/i.test(t)) mal.push(`inglés: quedó algo en español: ${t.match(/.{0,20}([¿¡]|\b(tu|con|del|para)\b).{0,20}/i)[0]}`); await foto(p, 'ingles-ajustes');
+			await boton(p, 'Español').click(); await p.getByText('Hola, Lola.').waitFor({ timeout: 20000 }); cuenta('inglés: se cambia de ida y vuelta con la misma partida');
+		}
+		await p.context().close();
+	}
 	if (sola !== 'sola') {
 		// Dos personas que no se conocen, en la plaza.
 		const a = await abre({}, 'Lola'), c = await abre({}, 'Beto'), oido = new Set(), dicho = new Set(); a.on('websocket', (w) => w.on('framesent', (f) => { try { const e = JSON.parse(f.payload).e; if (typeof e?.x === 'number') dicho.add(`${e.x},${e.z}`); } catch { /* no es una posición */ } })); c.on('websocket', (w) => w.on('framereceived', (f) => { try { const q = JSON.parse(f.payload), e = q.e ?? q; if (typeof e.x === 'number') oido.add(`${e.x},${e.z}`); } catch { /* no es una posición */ } })); for (const p of [a, c]) await p.getByRole('button', { name: 'Con gente al azar' }).click();

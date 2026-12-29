@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { entradas } from '../juego/entrada';
 	import { Juego } from '../juego/juego.svelte';
+	import { HAY_IDIOMAS, INGLES, otroIdioma } from '../idioma';
 	import { cuantaGente } from '../juego/latido';
 	import { FRASES } from '../nucleo/linea';
 	import { horaEscrita } from '../juego/aire';
@@ -25,7 +26,7 @@
 	// Para probar desde la consola en la propia máquina.
 	if (/^(localhost|127\.)/.test(location.hostname)) { (window as unknown as { villa: Juego }).villa = j; Object.assign(j, { PRENDA, MUEBLE }); }
 	let c: HTMLCanvasElement, falla = $state(''), listo = $state(false), aviso = $state(''), gente = $state('');
-	onMount(async () => { gente = await cuantaGente(); });
+	onMount(async () => { gente = await cuantaGente(INGLES ? 'en' : 'es'); });
 	onMount(() => { try { j.montar(c); listo = true; return entradas(c, j); } catch (e) { falla = e instanceof Error ? e.message : String(e); } });
 	$effect(() => { if (!j.ventanas && (ES_VENTANA.has(j.panel) || j.vende || j.dos)) void j.traerVentanas(); });
 	$effect(() => { const r = document.documentElement, a = j.p.ajustes; r.style.setProperty('--z', String(j.ancho < 345 ? Math.min(1.15, a.letra) : a.letra)); r.classList.toggle('quieto', j.quieto); r.classList.toggle('nombres', a.nombres); r.classList.toggle('zurdo', a.zurdo && j.tactil); });
@@ -39,7 +40,7 @@
 {#if falla}<div class="falla"><div class="cuadro"><h2>No se pudo abrir</h2><p>{falla}</p></div></div>{/if}
 {#if listo}
 	{#if j.pantalla === 'titulo'}
-		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p>{#if ES_DEMO}<div class="demo">{#if j.completa}<span>Juego completo</span>{:else}<span>Demo gratis</span><button class="boton chico" onclick={() => j.verCompleta()}>Qué trae el completo</button>{/if}</div>{/if}<button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion && (j.puedeInvitar || j.puedePlaza)}<div class="modos">{#if j.puedeInvitar}<button class="boton" onclick={() => j.jugar('amigos')}><Icono n="amigos" t={24} a="#35cfc4" />Con amigos</button>{/if}{#if j.puedePlaza}<button class="boton" onclick={() => j.jugar('plaza')}><Icono n="estrella" t={24} a="#ffbf3c" />Con gente al azar</button>{/if}</div>{/if}{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}{#if gente}<p class="hola">{gente}</p>{/if}</main>
+		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p>{#if ES_DEMO}<div class="demo">{#if j.completa}<span>Juego completo</span>{:else}<span>Demo gratis</span><button class="boton chico" onclick={() => j.verCompleta()}>Qué trae el completo</button>{/if}</div>{/if}<button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion && (j.puedeInvitar || j.puedePlaza)}<div class="modos">{#if j.puedeInvitar}<button class="boton" onclick={() => j.jugar('amigos')}><Icono n="amigos" t={24} a="#35cfc4" />Con amigos</button>{/if}{#if j.puedePlaza}<button class="boton" onclick={() => j.jugar('plaza')}><Icono n="estrella" t={24} a="#ffbf3c" />Con gente al azar</button>{/if}</div>{/if}{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}{#if gente}<p class="hola">{gente}</p>{/if}</main>{#if HAY_IDIOMAS}<button class="boton chico idioma" lang={INGLES ? 'es' : 'en'} onclick={() => otroIdioma()}>English</button>{/if}
 	{:else if j.pantalla === 'crear' || j.panel === 'vestir'}<Vestir {j} />{/if}
 	{#if jugando}
 		{#each j.trabajo || j.panel === 'foto' ? [] : j.burbujas as b (b.id)}<div class="burbuja" class:llama={b.texto === '!'} class:casa={b.id[0] === 'h'} style:left="clamp(64px, {b.x}px, calc(100vw - 64px))" style:top="{b.y}px">{b.texto}</div>{/each}
@@ -48,7 +49,7 @@
 			<div class="esquina der"><button class="boton icono cam" aria-label="Abrir el mapa" title="Mapa ({j.letraDe('KeyM')})" onclick={() => j.abrirMapa()}><Icono n="mapa" t={26} a="#7fcf6a" /></button><button class="boton icono cam" aria-label="Tomar una foto" title="Tomar una foto ({j.letraDe('KeyF')})" onclick={() => j.abrirFoto()}><Icono n="camara" t={26} a="#57a8f0" /></button><button class="boton icono" aria-label="Gestos y frases" onclick={() => (j.panel = j.panel === 'gestos' ? '' : 'gestos')}><Icono n="corazon" t={26} a="#ff86ad" /></button><button class="boton icono" class:puesto={!!j.sala} aria-label="Jugar con más gente" onclick={() => (j.panel = 'amigos')}><Icono n="amigos" t={26} a="#35cfc4" /></button><button class="boton icono" aria-label="Ajustes" onclick={() => (j.panel = 'ajustes')}><Icono n="ajustes" t={26} /></button></div>
 			{#if j.panel === 'gestos'}<div class="gestos cuadro"><div class="fila">{#each GESTOS as [g, n] (g)}<button class="boton chico" onclick={() => { j.gestoDe(g); j.panel = ''; }}>{n}</button>{/each}</div>{#if j.sala}<div class="fila frases">{#each FRASES as f (f)}<button class="boton chico mar" onclick={() => j.frase(f)}>{f}</button>{/each}</div>{/if}</div>{/if}
 			{#if j.p.guia < 4 && !j.ajena}<div class="tarea cuadro"><Icono n="nota" t={22} /><p>{NOTAS[j.p.guia]}</p></div>
-			{:else if j.encargo && !j.ajena}{@const e = j.encargo}<div class="tarea cuadro"><Icono n="nota" t={22} /><p><b>{VECINO.get(e.de)!.nombre}:</b> {e.pide.t === 've' ? e.pide.que : e.pide.t === 'mascota' ? (e.pide.viste ? 'sal con tu mascota, con algo puesto' : 'sal a pasear con tu mascota') : e.pide.t === 'islita' ? 've en lancha hasta la islita' : e.pide.t === 'gana' ? `saca ${e.pide.n} ${e.pide.n === 1 ? 'estrella' : 'estrellas'} en ${OFICIO.get(e.pide.o)!.nombre.toLowerCase()}` : e.pide.t === 'lleva' ? `llévaselo a ${VECINO.get(e.pide.a)!.nombre}` : e.dice}{#if e.pide.t !== 'lleva'}<span class="van">{j.avance![0] >= j.avance![1] ? 'Listo: ve a contarle' : j.avance![1] > 1 ? `${j.avance![0]} de ${j.avance![1]}` : ''}</span>{/if}</p></div>
+			{:else if j.encargo && !j.ajena}{@const e = j.encargo}<div class="tarea cuadro"><Icono n="nota" t={22} /><p><b>{VECINO.get(e.de)!.nombre}:</b> {e.pide.t === 've' ? e.pide.que : e.pide.t === 'mascota' ? (e.pide.viste ? 'sal con tu mascota, con algo puesto' : 'sal a pasear con tu mascota') : e.pide.t === 'islita' ? 've en lancha hasta la islita' : e.pide.t === 'gana' ? `saca ${e.pide.n === 1 ? '1 estrella' : `${e.pide.n} estrellas`} en ${OFICIO.get(e.pide.o)!.nombre.toLowerCase()}` : e.pide.t === 'lleva' ? `llévaselo a ${VECINO.get(e.pide.a)!.nombre}` : e.dice}{#if e.pide.t !== 'lleva'}<span class="van">{j.avance![0] >= j.avance![1] ? 'Listo: ve a contarle' : j.avance![1] > 1 ? `${j.avance![0]} de ${j.avance![1]}` : ''}</span>{/if}</p></div>
 			{:else if j.lugar !== 'pueblito' && !j.ajena && !j.p.otras.length && j.vendeCasa('patio') && j.p.dinero >= VIVIENDAS.patio.precio}<div class="tarea cuadro"><Icono n="casa" t={22} a="#ff6b57" /><p>Ya te alcanza para la casa con patio. Mira el letrero al lado de tu casa.</p></div>{/if}
 			{#if j.flecha}<button class="flecha" aria-label="Seguir la flecha" onclick={() => j.sigueFlecha()} style:transform="translate({j.flecha.x}px, {j.flecha.y}px) rotate({j.flecha.giro}deg)"><i></i></button>{/if}
 			<div class="acciones">
@@ -69,6 +70,7 @@
 <div class="negro" class:si={j.negro}></div>
 <style>
 	.titulo { position: absolute; left: clamp(20px, 7vw, 110px); top: 50%; transform: translateY(-54%); max-width: 560px; pointer-events: none; } .titulo > * { pointer-events: auto; }
+	.idioma { position: absolute; right: calc(10px + var(--d)); top: calc(10px + var(--a)); }
 	.demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; } .demo span { font: 400 26px/1 Jersey, monospace; background: var(--mango); color: var(--tinta); padding: 5px 12px 7px; box-shadow: 0 0 0 3px var(--linea); }
 	@media (max-width: 345px) { .hola { display: none; } }
 	.modos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }

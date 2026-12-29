@@ -5,7 +5,7 @@
 	import Icono from '../Icono.svelte';
 	import Plato from './Plato.svelte';
 	let { w, j }: { w: Cafe; j: Juego } = $props();
-	const nombre = (p: string) => PLATOS.find((q) => q.id === p)!.nombre, DICE: Record<string, string> = { libre: 'preparar', hace: 'preparándose', listo: 'listo para recoger', quemado: 'quemado, bótalo' };
+	const nombre = (p: string) => PLATOS.find((q) => q.id === p)!.nombre, DICE: Record<string, string> = { libre: 'Preparar', hace: 'preparándose', listo: 'listo para recoger', quemado: 'quemado, bótalo' };
 	const ico = $derived(j.ancho < 420 ? 20 : 26), va = (que: string, k: number) => w.cola.some((q) => q.que === que && q.k === k);
 	const an = (n: number) => Math.max(25, (n * (ico + 2) + 12) / 2) + 5;
 	const pista = $derived(w.voz ? w.voz.t : w.s.servidos === 0 ? (w.lleva.length ? (j.tactil ? 'Ahora toca su mesa.' : 'Ahora llévalo a su mesa.') : w.mesas.some((m) => m.estado === 'espera') ? (w.barra.some((b) => b.estado === 'listo') ? 'Ya está: recógelo en la barra.' : 'Prepara en la barra lo que piden.') : 'Ya viene alguien…') : '');

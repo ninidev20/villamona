@@ -44,7 +44,7 @@
 			<p class="que">{o.que}</p>
 			<ol>{#each o.pasos as p (p)}<li>{p}</li>{/each}</ol>
 			<p class="nota">{(j.tactil ? o.dedos : o.teclas).join(' · ')}</p>
-			{#if m.veces}<p class="datos">Tu mejor turno: {Math.round(m.mejor * 100)}%{#if sig}. Te faltan {sig - m.estrellas} {sig - m.estrellas === 1 ? 'estrella' : 'estrellas'} para el nivel {t.nivel + 1}{/if}</p>{/if}
+			{#if m.veces}<p class="datos">Tu mejor turno: {Math.round(m.mejor * 100)}%{#if sig}. {sig - m.estrellas === 1 ? `Te falta 1 estrella para el nivel ${t.nivel + 1}` : `Te faltan ${sig - m.estrellas} estrellas para el nivel ${t.nivel + 1}`}{/if}</p>{/if}
 			{#if j.juntos.pareja}<p class="propina"><Icono n="amigos" t={22} />En pareja con {j.juntos.pareja.nombre}: su avance es la raya rosada</p>{/if}
 			{#if t.estreno}<p class="propina"><Icono n="moneda" t={20} />+{PROPINA} por ser tu primer turno de hoy</p>{/if}
 			<div class="fila fin"><button class="boton" onclick={() => j.dejarTurno()}>Ahora no</button><button class="boton va empezar" onclick={() => j.empezarTurno()}>Empezar</button></div>

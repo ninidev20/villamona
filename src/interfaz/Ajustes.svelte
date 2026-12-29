@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
+	import { HAY_IDIOMAS, INGLES, otroIdioma } from '../idioma';
 	import { NOMBRE, VERSION } from '../nombre';
 	import { cambiarTecla, nombreTecla, sirveTecla, TECLAS, teclaDe } from '../nucleo/teclas';
 	import Icono from './Icono.svelte';
@@ -18,10 +19,11 @@
 	<div class="rueda cuerpo">
 		<label>Sonidos<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.sonido} oninput={(e) => vol('sonido', +e.currentTarget.value)} /></label>
 		<label>Música<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.musica} oninput={(e) => vol('musica', +e.currentTarget.value)} /></label>
-		<h3>Dibujo</h3><div class="fila">{#each [['auto', 'Automático'], ['alta', 'Más bonito'], ['baja', 'Más liviano']] as const as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.calidad === k} onclick={() => j.ponerCalidad(k)}>{n}</button>{/each}</div>
+		<h3>Gráficos</h3><div class="fila">{#each [['auto', 'Automático'], ['alta', 'Más bonito'], ['baja', 'Más liviano']] as const as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.calidad === k} onclick={() => j.ponerCalidad(k)}>{n}</button>{/each}</div>
 		<h3>Letra</h3><div class="fila">{#each LETRA as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.letra === k} onclick={() => pon('letra', k)}>{n}</button>{/each}</div>
 		<h3>Colores</h3><div class="fila"><button class="boton chico" class:puesto={!j.p.ajustes.nombres} onclick={() => pon('nombres', false)}>Solos</button><button class="boton chico" class:puesto={j.p.ajustes.nombres} onclick={() => pon('nombres', true)}>Con su nombre</button></div>
 		<h3>Movimiento</h3><div class="fila"><button class="boton chico" class:puesto={!j.quieto} onclick={() => pon('quieto', false)}>Todo</button><button class="boton chico" class:puesto={j.quieto} onclick={() => pon('quieto', true)}>Menos</button></div>
+		{#if HAY_IDIOMAS}<h3>Idioma</h3><div class="fila"><button class="boton chico" lang={INGLES ? 'es' : 'en'} onclick={() => { j.guardar(); otroIdioma(); }}>English</button></div>{/if}
 		<h3>Controles</h3>
 		{#if j.tactil}<p>Arrastra {j.p.ajustes.zurdo ? 'a la derecha para caminar y a la izquierda' : 'a la izquierda para caminar y a la derecha'} para mirar. Toca a un vecino, una puerta o un mueble para usarlo. Pellizca para acercar.</p><div class="fila"><button class="boton chico" class:puesto={!j.p.ajustes.zurdo} onclick={() => pon('zurdo', false)}>Palanca a la izquierda</button><button class="boton chico" class:puesto={j.p.ajustes.zurdo} onclick={() => pon('zurdo', true)}>A la derecha</button></div>
 		{:else}<p>También puedes caminar con las flechas o con un clic en el piso. Toca una tecla de la lista para cambiarla.</p><ul>{#each TECLAS as [a, n] (a)}<li><span>{n}</span><button class="boton chico" class:puesto={cambia === a} aria-label="{n}: {nombreTecla(teclaDe(a, j.p.ajustes.teclas))}. Cambiar" onclick={() => (cambia = cambia === a ? '' : a)}>{cambia === a ? 'Toca la nueva' : nombreTecla(teclaDe(a, j.p.ajustes.teclas))}</button></li>{/each}</ul>{#if Object.keys(j.p.ajustes.teclas).length}<div class="fila"><button class="boton chico" onclick={() => pon('teclas', {})}>Dejar las de siempre</button></div>{/if}<p class="nota">Al decorar: R gira, P pinta y Supr guarda.</p>{/if}

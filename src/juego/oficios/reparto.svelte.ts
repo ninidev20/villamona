@@ -26,7 +26,7 @@ export class Reparto extends Base {
 		this.antes = [y.x, y.z, y.meta]; y.hacer(''); y.y = 0; this.s = new Vuelta(nivel, this.r, (q) => this.pasa(q)); this.espera = { a: new Actor(j.ropero, alAzar(this.r, () => true)), c: this.s.meta }; this.feliz = { a: new Actor(j.ropero, alAzar(this.r, () => true)), t: 0 }; this.enPuerta(); y.giro = y.meta = this.s.giro; this.mira = [this.s.x, 0, this.s.z];
 	}
 	get puntaje() { return Math.min(1, this.suma / this.s.c.meta); }
-	get cuenta() { const s = this.s; return [`${s.entregas} ${s.entregas === 1 ? 'paquete entregado' : 'paquetes entregados'}, ${s.perfectas} sin un rasguño`, s.golpes ? `${s.golpes} ${s.golpes === 1 ? 'golpe' : 'golpes'} en el camino` : 'Ni un solo golpe']; }
+	get cuenta() { const s = this.s; return [`${s.entregas === 1 ? '1 paquete entregado' : `${s.entregas} paquetes entregados`}, ${s.perfectas} sin un rasguño`, s.golpes ? s.golpes === 1 ? '1 golpe en el camino' : `${s.golpes} golpes en el camino` : 'Ni un solo golpe']; }
 	private dice(t: string, bien: boolean) { this.voz = { t, bien, n: (this.voz?.n ?? 0) + 1 }; this.vozT = 1.8; }
 	private enPuerta() { const c = this.s.meta, a = this.espera.a; this.espera.c = c; a.x = c.x + 0.42; a.z = c.z + c.s * 1.42; a.y = 0.13; a.giro = a.meta = c.s > 0 ? 0 : Math.PI; a.marcha = 0; a.hacer(''); }
 	private pasa(p: Pasa) {

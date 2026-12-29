@@ -4,11 +4,12 @@ import type { Losa } from '../../motor/losas';
 import { barajar, uno } from './comun';
 export type Tono = 'rojo' | 'rosado' | 'anaranjado' | 'amarillo' | 'verde' | 'azul' | 'morado' | 'café' | 'blanco' | 'negro';
 export const TONOS: Record<Tono, number> = { rojo: 0xdf2f3c, rosado: 0xff9ec4, anaranjado: 0xff8427, amarillo: 0xffd534, verde: 0x48a94c, azul: 0x2f6fd6, morado: 0x8b4fd0, café: 0x85502f, blanco: 0xfff6e6, negro: 0x2a2440 };
-const DIBUJO: Partial<Record<Losa, string>> = { rayasH: 'rayas', puntos: 'puntos', cuadros: 'cuadros', flores: 'flores', estrellas: 'estrellas', corazones: 'corazones', frutas: 'frutas' };
+const dicho = (t: Tono) => ({ rojo: 'Rojo', rosado: 'Rosado', anaranjado: 'Anaranjado', amarillo: 'Amarillo', verde: 'Verde', azul: 'Azul', morado: 'Morado', café: 'Marrón', blanco: 'Blanco', negro: 'Negro' })[t].toLowerCase();
+const DIBUJO: Partial<Record<Losa, string>> = { rayasH: 'Rayas', puntos: 'Puntos', cuadros: 'Cuadros', flores: 'Flores', estrellas: 'Estrellas', corazones: 'Corazones', frutas: 'Frutas' };
 export interface Opcion { p: Puesta | null; tono: Tono | null }
 export type Perchero = Partial<Record<Parte, Opcion[]>>;
 export type Armado = Partial<Record<Parte, Opcion>>;
-export interface Deseo { dice: string; cumple: (a: Armado) => boolean }
+export interface Deseo { dice: string; /** Pide que algo no esté. */ sin?: boolean; cumple: (a: Armado) => boolean }
 export interface Pedido { saluda: string; deseos: Deseo[]; perchero: Perchero; empieza: Partial<Record<Parte, number>> }
 export const HUECOS: Parte[][] = [['cabeza', 'arriba', 'abajo'], ['cabeza', 'arriba', 'abajo', 'zapatos'], ['cabeza', 'arriba', 'abajo', 'zapatos'], ['cabeza', 'lentes', 'arriba', 'abajo', 'zapatos'], ['cabeza', 'lentes', 'arriba', 'abajo', 'zapatos']];
 export const CURVA_E = [{ op: 3, de: 2, meta: 5.4 }, { op: 4, de: 2, meta: 5.8 }, { op: 4, de: 3, meta: 5.6 }, { op: 4, de: 3, meta: 5.6 }, { op: 5, de: 4, meta: 5.2 }] as const;
@@ -20,20 +21,20 @@ export function seVe(a: Armado): [Parte, Opcion][] { const tapa = !!(a.arriba?.p
 const EN: Partial<Record<Parte, string>> = { cabeza: 'En la cabeza, algo', arriba: 'Arriba, algo', abajo: 'Abajo, algo', zapatos: 'En los pies, algo' };
 function candidatos(s: Armado, hay: Perchero): Deseo[] {
 	const l: Deseo[] = [], v = seVe(s), tonos = v.map(([, o]) => o.tono!), con = (t: Tono) => (a: Armado) => seVe(a).filter(([, o]) => o.tono === t).length, enPerchero = new Set(Object.values(hay).flat().map((o) => o!.tono));
-	for (const t of new Set(tonos)) { const n = tonos.filter((q) => q === t).length; l.push({ dice: `Algo ${t}`, cumple: (a) => con(t)(a) >= 1 }); if (n >= 2) l.push({ dice: `Dos cosas de color ${t}`, cumple: (a) => con(t)(a) >= 2 }); }
-	for (const t of Object.keys(TONOS) as Tono[]) if (!tonos.includes(t) && enPerchero.has(t)) l.push({ dice: `Nada ${t}`, cumple: (a) => con(t)(a) === 0 });
+	for (const t of new Set(tonos)) { const n = tonos.filter((q) => q === t).length; l.push({ dice: `Algo ${dicho(t)}`, cumple: (a) => con(t)(a) >= 1 }); if (n >= 2) l.push({ dice: `Dos cosas de color ${dicho(t)}`, cumple: (a) => con(t)(a) >= 2 }); }
+	for (const t of Object.keys(TONOS) as Tono[]) if (!tonos.includes(t) && enPerchero.has(t)) l.push({ sin: true, dice: `Nada ${dicho(t)}`, cumple: (a) => con(t)(a) === 0 });
 	for (const [k, o] of v) {
-		if (EN[k]) l.push({ dice: `${EN[k]} ${o.tono}`, cumple: (a) => seVe(a).some(([q, e]) => q === k && e.tono === o.tono) });
-		const d = DIBUJO[o.p!.d]; if (d) l.push({ dice: `Algo con ${d}`, cumple: (a) => seVe(a).some(([, e]) => e.p!.d === o.p!.d) });
+		if (EN[k]) l.push({ dice: `${EN[k]} ${dicho(o.tono!)}`, cumple: (a) => seVe(a).some(([q, e]) => q === k && e.tono === o.tono) });
+		const d = DIBUJO[o.p!.d]; if (d) l.push({ dice: `Algo con ${d.toLowerCase()}`, cumple: (a) => seVe(a).some(([, e]) => e.p!.d === o.p!.d) });
 		const t = PRENDA.get(o.p!.id)!.tipo; if (TIPO[t]) l.push({ dice: TIPO[t], cumple: (a) => seVe(a).some(([, e]) => PRENDA.get(e.p!.id)!.tipo === t) });
 	}
-	if (s.cabeza) l.push(s.cabeza.p ? { dice: 'Algo en la cabeza', cumple: (a) => !!a.cabeza?.p } : { dice: 'La cabeza descubierta', cumple: (a) => !a.cabeza?.p });
-	if (s.lentes) l.push(s.lentes.p ? { dice: 'Lentes', cumple: (a) => !!a.lentes?.p } : { dice: 'Sin lentes', cumple: (a) => !a.lentes?.p });
+	if (s.cabeza) l.push(s.cabeza.p ? { dice: 'Algo en la cabeza', cumple: (a) => !!a.cabeza?.p } : { sin: true, dice: 'La cabeza descubierta', cumple: (a) => !a.cabeza?.p });
+	if (s.lentes) l.push(s.lentes.p ? { dice: 'Lentes', cumple: (a) => !!a.lentes?.p } : { sin: true, dice: 'Sin lentes', cumple: (a) => !a.lentes?.p });
 	return l;
 }
 /** Recorre todas las combinaciones del perchero. */
 export function* todas(h: Perchero): Generator<Armado> { const k = Object.keys(h) as Parte[]; const ir = function* (n: number, a: Armado): Generator<Armado> { if (n === k.length) { yield a; return; } for (const o of h[k[n]]!) yield* ir(n + 1, { ...a, [k[n]]: o }); }; yield* ir(0, {}); }
-const quita = (d: Deseo) => /^(Nada|Sin|La cabeza)/.test(d.dice);
+const quita = (d: Deseo) => !!d.sin;
 export function pedidoDe(nivel: number, r: () => number, antes = ''): Pedido {
 	const c = CURVA_E[nivel - 1], huecos = HUECOS[nivel - 1], paleta = barajar(Object.keys(TONOS) as Tono[], r).slice(0, 4 + Math.ceil(nivel / 2));
 	for (let intento = 0; ; intento++) {

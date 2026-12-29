@@ -1,14 +1,15 @@
 <script lang="ts">
 	// Hay una partida en este aparato y otra distinta en la cuenta. Se enseñan las dos y escoge la persona; la otra queda apartada.
 	import type { Juego, Resumen } from '../juego/juego.svelte';
+	import { LUGAR } from '../idioma';
 	import Icono from './Icono.svelte';
 	import Retrato from './Retrato.svelte';
 	let { j }: { j: Juego } = $props();
-	const d = $derived(j.dos!), num = (n: number, uno: string, varios: string) => `${n.toLocaleString('es-PA')} ${n === 1 ? uno : varios}`;
-	const cuando = (t: number) => (t ? `Guardada el ${new Date(t).toLocaleString('es-PA', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}` : '');
+	const d = $derived(j.dos!), num = (n: number, uno: string, varios: string) => `${n.toLocaleString(LUGAR)}${n === 1 ? uno : varios}`;
+	const cuando = (t: number) => (t ? `Guardada el ${new Date(t).toLocaleString(LUGAR, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' })}` : '');
 </script>
 {#snippet ficha(r: Resumen, titulo: string, boton: string, hace: () => void)}
-	<div class="ficha"><h3>{titulo}</h3><div class="quien"><div class="cara"><Retrato pide={() => j.retratos.cara(r.aspecto)} /></div><p><b>{r.nombre}</b><small>{num(r.dinero, 'moneda', 'monedas')}, {num(r.dias, 'día', 'días')}</small><small>{num(r.muebles, 'mueble', 'muebles')}, {num(r.ropa, 'prenda', 'prendas')}{r.mascotas ? `, ${num(r.mascotas, 'mascota', 'mascotas')}` : ''}</small>{#if r.fecha}<small>{cuando(r.fecha)}</small>{/if}</p></div><button class="boton va" onclick={hace}>{boton}</button></div>
+	<div class="ficha"><h3>{titulo}</h3><div class="quien"><div class="cara"><Retrato pide={() => j.retratos.cara(r.aspecto)} /></div><p><b>{r.nombre}</b><small>{num(r.dinero, ' moneda', ' monedas')}, {num(r.dias, ' día', ' días')}</small><small>{num(r.muebles, ' mueble', ' muebles')}, {num(r.ropa, ' prenda', ' prendas')}{r.mascotas ? `, ${num(r.mascotas, ' mascota', ' mascotas')}` : ''}</small>{#if r.fecha}<small>{cuando(r.fecha)}</small>{/if}</p></div><button class="boton va" onclick={hace}>{boton}</button></div>
 {/snippet}
 <div class="telon"><section class="cuadro" aria-label="Escoge tu partida">
 	<h2>{d.alla ? 'Hay dos partidas' : 'Esta partida es de otra cuenta'}</h2>

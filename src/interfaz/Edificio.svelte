@@ -1,5 +1,6 @@
 <script lang="ts">
 	// El edificio del centro: quién vive en cada piso, y a dónde subir.
+	import { INGLES } from '../idioma';
 	import type { Juego } from '../juego/juego.svelte';
 	import { ENTRADAS, type Entrada } from '../nucleo/adentro';
 	import { tieneCasa } from '../nucleo/partida';
@@ -15,7 +16,7 @@
 	<div class="rueda lista">
 		<div class="piso"><b class="n">4</b><div class="puertas"><div class="alto" class:mio={aqui}><span class="cara"><Icono n="casa" t={34} a="#ff6b57" /></span><p><b>{aqui ? 'Tu apartamento' : VIVIENDAS.apto.nombre}</b><small>{aqui ? 'Aquí vives' : tieneCasa(j.p, 'apto') ? 'Es tuyo' : 'En venta'}</small></p>
 			{#if aqui}<button class="boton va chico" onclick={() => j.ir('casa')}>Subir</button>{:else}<span class="dos"><button class="boton mar chico" onclick={() => j.verMuestra('apto')}>Verlo</button><button class="boton chico" onclick={() => (j.panel = 'casas')}>Precio</button></span>{/if}</div></div></div>
-		{#each pisos as [n, l] (n)}<div class="piso"><b class="n">{n || 'PB'}</b><div class="puertas">{#each l as e (e.id)}{@const v = VECINO.get(e.de)!}
+		{#each pisos as [n, l] (n)}<div class="piso"><b class="n">{n || (INGLES ? 'G' : 'PB')}</b><div class="puertas">{#each l as e (e.id)}{@const v = VECINO.get(e.de)!}
 			<button class="puerta" aria-label="Subir a la casa de {v.nombre}" onclick={() => j.ir(e.id)}><span class="cara"><Retrato pide={() => j.retratos.cara(v.aspecto)} /></span><span class="dice"><b>{v.nombre}</b><small>{j.estaEn(e.de, e.id) ? 'En casa' : e.id in j.p.conoce ? 'Salió' : 'Por conocer'}</small></span></button>{/each}</div></div>{/each}
 	</div>
 	<p class="nota">Aquí nadie cierra con llave. Pasa, aunque no estén.</p>

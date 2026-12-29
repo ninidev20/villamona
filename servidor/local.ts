@@ -13,7 +13,7 @@ Bun.serve<Dato>({
 		// Aquí todos vienen de la misma máquina: `?ip=` hace de cuenta que no.
 		if (m) return sv.upgrade(q, { data: { tipo: m[1], codigo: m[2], clave: u.searchParams.get('d') ?? '', ip: u.searchParams.get('ip') ?? '' } }) ? undefined : new Response('Se espera WebSocket', { status: 426 });
 		if (/\/plaza$/.test(u.pathname)) return Response.json({ codigo: portero.dame(Date.now(), (u.searchParams.get('no') ?? '').split('.')) });
-		const f = Bun.file(join(raiz, u.pathname === '/' ? 'index.html' : u.pathname.replace(/\.\./g, '')));
+		const f = Bun.file(join(raiz, (u.pathname.endsWith('/') ? `${u.pathname}index.html` : u.pathname).replace(/\.\./g, '')));
 		return (await f.exists()) ? new Response(f) : new Response('No encontrado', { status: 404 });
 	},
 	websocket: {

@@ -28,7 +28,7 @@
 			{#if elegida}<div class="dice cuadro"><p><b>{elegida.tipo === 'yo' ? 'Aquí estás tú' : elegida.nombre}</b>{#if elegida.dice}<small>{elegida.dice}</small>{/if}</p>{#if elegida.tipo !== 'yo'}<button class="boton va chico" onclick={() => va(elegida)}>Ir</button>{/if}</div>{/if}
 		</div>
 		<div class="lista rueda">
-			{#if yo && yo.b !== b}<button class="boton mar ancho" onclick={() => { const [x, z] = j.entradaDe(b); j.viajar(b, x, z); }}>Ir {BARRIOS[b].nombre.replace(/^El /, 'al ').replace(/^La /, 'a la ')}</button>{/if}
+			{#if yo && yo.b !== b}<button class="boton mar ancho" onclick={() => { const [x, z] = j.entradaDe(b); j.viajar(b, x, z); }}>Ir {BARRIOS[b].nombre.replace(/^El /, 'al ').replace(/^La /, 'a la ').replace(/^The /, 'to the ')}</button>{/if}
 			<h3>Lugares</h3><div class="fila">{#each lugares as q (q.id)}<button class="boton chico" onclick={() => va(q)}><Icono n={q.icono!} t={18} a="#ffb52e" />{q.nombre}</button>{/each}</div>
 			<h3>{gente.some((q) => q.tipo === 'amigo') ? 'Amigos y vecinos' : 'Vecinos'}</h3>
 			<ul>{#each gente as q (q.id)}<li class:llama={q.llama} class:amigo={q.tipo === 'amigo'}><span class="cara">{@render cara(q)}</span><p><b>{q.nombre}</b><small>{q.dice}</small></p><button class="boton chico" class:va={q.llama} aria-label="Ir con {q.nombre}" onclick={() => va(q)}>Ir</button></li>{:else}<li><p><small>Ahora mismo no hay nadie por aquí.</small></p></li>{/each}</ul>
