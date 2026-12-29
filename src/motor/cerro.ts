@@ -26,7 +26,7 @@ export const CAJAS3: number[][] = [
 ];
 export const REDONDOS3: number[][] = [[FOGATA.x, FOGATA.z, 0.5], [TELESCOPIO.x, TELESCOPIO.z, 0.32], ...FAROLES3.map(([x, z]) => [x, z, 0.12]), [-14.6, 3.0, 0.3], [5.4, 9.4, 0.35], [-1.6, 9.6, 0.35], [-13.6, 11.9, 0.35], [10.9, 8.6, 0.35], [10.6, -8.2, 0.35], [3.35, 1.6, 0.14], [-7.0, 2.5, 0.2]];
 export const LIMITE3 = { x0: -16.4, x1: 15.6, z0: -9.5, z1: 20 };
-export const BANCAS3: [number, number, number][] = [[4.7, -2.75, 0], [0.2, 11.6, 0], [-10.8, 4.0, Math.PI], [9.4, 5.9, Math.PI]];
+export const BANCAS3: [number, number, number][] = [[4.7, -2.75, 0], [0.2, 11.6, 0], [-13.0, 4.0, Math.PI], [9.4, 5.9, Math.PI]];
 /** Troncos alrededor de la fogata: también son para sentarse. */
 export const TRONCOS: [number, number, number][] = [[7.7, -5.4, -Math.PI / 2 - 0.4], [5.0, -5.3, Math.PI / 2 + 0.4]];
 export const ALTOS3: number[][] = [[-14, -7.4, -5, 0.4, 4.2], [-2.8, 2.8, -5, 0.4, 4.6], [3.4, 15.8, -9.8, -1.5, 2.0], [-4.1, 0.4, 14.2, 18.3, 2.7]];
@@ -130,7 +130,7 @@ export function cerro(): Forma {
 	for (const [x, z, r, c, fl] of [[-3.2, 3.6, 0.4, HO, 0xff7fa4], [3.2, 0.2, 0.45, HO2, 0xffd98a], [6.2, 0.0, 0.5, HO, 0xa57be8], [11.3, 0.4, 0.42, 0x5fb457, 0xff7fa4], [11.2, 5.2, 0.4, HO2, 0xffd98a], [-14.9, 8.4, 0.5, HO, 0xef3f6b], [2.6, 12.1, 0.42, HO, 0xfff6e6], [8.6, 11.6, 0.5, 0x5fb457, 0xef3f6b], [-3.2, 12.1, 0.42, HO2, 0xa57be8]]) arbusto(f, x, z, r, c, fl);
 	for (let k = 0; k < 120; k++) { const x = -15.8 + ((k * 5.37) % 27.4), z = 2.4 + ((k * 2.11) % 10.4); if (Math.abs(z - 5) < 1.3 || Math.abs(x + 6.1) < 1 || (Math.abs(x) < 0.9 && z < 5) || (x < -9 && z > 8.8 && z < 11.6)) continue; if (k % 3) { for (const g of [0, 2, 4]) f.en(x, 0, z, -1.05, g + k, 0, () => f.hoja(0.18, 0.06, k % 2 ? 0x6cc152 : 0x5fb457, 0.1)); } else { f.palo([x, 0, z], [x, 0.17, z], 0.009, HO, 4); f.bola(x, 0.19, z, 0.045, [0xfff6e6, 0xffd98a, 0xff9db8, 0xc9a8ff][k % 4], 0.7, 1, 7); f.bola(x, 0.21, z, 0.02, DO, 1, 1, 5); } }
 	for (let k = 0; k < 34; k++) { const x = 4 + ((k * 3.19) % 8), z = -9.2 + ((k * 1.71) % 7); if (Math.hypot(x - 6.4, z + 5.9) < 1.7 || z > -3.9) continue; for (const g of [0, 2, 4]) f.en(x, a.y, z, -1.05, g + k, 0, () => f.hoja(0.18, 0.06, k % 2 ? 0x6cc152 : 0x5fb457, 0.1)); if (k % 4 === 0) f.bola(x + 0.12, a.y + 0.14, z, 0.045, 0xfff6e6, 0.7, 1, 7); }
-	banca(f, 0.2, 11.6, 0, 0x35c3b8); banca(f, -10.8, 4.0, Math.PI, 0xff7fa4); banca(f, 9.4, 5.9, Math.PI, 0xffb52e); f.en(0, a.y + 0.06, 0, 0, 0, 0, () => banca(f, 4.7, -2.75, 0, 0xef7b45));
+	banca(f, 0.2, 11.6, 0, 0x35c3b8); banca(f, -13.0, 4.0, Math.PI, 0xff7fa4); banca(f, 9.4, 5.9, Math.PI, 0xffb52e); f.en(0, a.y + 0.06, 0, 0, 0, 0, () => banca(f, 4.7, -2.75, 0, 0xef7b45));
 	for (const [x, z] of FAROLES3) farol(f, x, z);
 	// Letrero de las casas.
 	f.en(3.35, 0, 1.6, 0, -0.25, 0, () => { f.tela(T.madera, 32, () => { f.palo([0, 0, 0], [0, 1.28, 0], 0.04, MA, 7); f.caja(0.02, 0.98, 0.05, 0.66, 0.52, 0.05, CR, 0.02); }); f.tabla(0.02, 0.9, 0.083, 0.26, 0.2, 0.02, 0xffb52e); f.tabla(0.02, 0.87, 0.096, 0.08, 0.13, 0.01, 0x148a94); for (let k = 0; k < 4; k++) f.tabla(0.02, 1.02 + k * 0.035, 0.083, 0.34 - k * 0.09, 0.036, 0.02, 0xef3f6b); });

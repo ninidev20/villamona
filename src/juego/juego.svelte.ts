@@ -276,7 +276,7 @@ export class Juego {
 		c('corral', 'Conocer a las mascotas', -5.1, 0.5, 1.7, 1.5, () => this.abrirMascotas(true)); if (!this.p.garaje.lancha) c('verlancha', 'Ver la lancha', AGUAS.cerro!.sube[0], 0.5, AGUAS.cerro!.sube[1], 1.1, () => this.abrirGaraje(true));
 	}
 	/** Mira al cielo si es de noche, y si no, a la bahía. */
-	private telescopio() { this.yo.meta = 0; this.sonido.son('foto'); if (this.hora > 18.6 || this.hora < 5.5) { this.alCielo = 5; this.decir(hayEstrellas(this.hoy, this.hora) ? 'Hoy el cielo está botando estrellas' : ['Esa de allá parece un pez', 'Tres en fila, como en la parada del bus', 'La luna tiene cara de que sabe algo'][this.hoy % 3]); } else { this.giroCam = Math.PI; this.lejos = 2.6; this.alzaCam = 0.12; this.decir(['Un pelícano. Te vio primero', 'Allá va un barco, sin apuro', 'La islita tiene una sola palma y no presta'][this.hoy % 3]); } }
+	private telescopio() { this.yo.meta = 0; this.sonido.son('foto'); if (this.hora > 18.6 || this.hora < 5.5) { this.alCielo = 5; this.decir(hayEstrellas(this.hoy, this.hora) ? 'Hoy el cielo está botando estrellas' : ['Esa de allá parece un pez', 'Tres en fila, como en la parada del bus', 'La luna tiene cara de que sabe algo'][this.hoy % 3]); } else { this.anteojo = 5.5; this.decir(['Un pelícano. Te vio primero', 'Allá va un barco, sin apuro', 'La islita tiene una sola palma y no presta'][this.hoy % 3]); } }
 	embarcar() { const A = AGUAS[this.lugar as Fuera]; if (!A || !this.p.garaje.lancha) return; this.pararse(); this.ruta = []; this.p.monta = ''; this.navega = true; this.vel = [0, 0]; [this.yo.x, this.yo.z] = A.amarra; this.yo.y = NIVEL; this.yo.meta = this.yo.giro = A.amarra[2]; this.yo.hacer(''); this.lejos = 7.4; this.alzaCam = 0.42; this.giroCam = Math.PI; this.boyas = []; this.sonido.son('timbre'); if (this.lugar === 'cerro' && this.p.vuelta !== this.p.dia) this.decir('Pasa por las ocho boyas y ganas 80'); }
 	desembarcar() { const A = AGUAS[this.lugar as Fuera]; if (!A) return; this.navega = false; this.vel = [0, 0]; [this.yo.x, this.yo.z] = A.sube; this.yo.y = this.suelo(...A.sube); this.yo.meta = Math.PI; this.lejos = 5.4; this.alzaCam = 0.36; this.giroCam = 0; this.sonido.son('quita'); }
 	private enElAgua(c: (id: string, texto: string, x: number, y: number, z: number, r: number, hace: () => void) => void) { const A = AGUAS[this.lugar as Fuera]; if (!A) return; c('bajar', 'Amarrar la lancha', A.amarra[0], 0.2, A.amarra[1], 2.6, () => this.desembarcar()); c('cruza', A.cruza.texto, A.cruza.x, 0.6, A.cruza.z, 3, () => this.ir(A.cruza.a)); }
@@ -328,7 +328,7 @@ export class Juego {
 
 	// ── Con qué se puede hacer algo aquí ──
 	private cosas(): Cerca[] {
-		const l = this.cosasDe(); if (!this.trabajo) for (const b of this.manada.mias.values()) if (this.manada.aqui.includes(b)) l.push({ id: `a:${b.m.n}`, texto: `Acariciar a ${b.m.nombre}`, x: b.x, y: b.y + 0.25, z: b.z, r: 1.1, hace: () => this.mimar(b.m.n), callado: b.m.mimo === this.p.dia });
+		const l = this.cosasDe(); if (!this.trabajo && !this.navega) for (const b of this.manada.mias.values()) if (this.manada.aqui.includes(b)) l.push({ id: `a:${b.m.n}`, texto: `Acariciar a ${b.m.nombre}`, x: b.x, y: b.y + 0.25, z: b.z, r: 1.1, hace: () => this.mimar(b.m.n), callado: b.m.mimo === this.p.dia });
 		return l;
 	}
 	private cosasDe(): Cerca[] {
@@ -446,6 +446,8 @@ export class Juego {
 	}
 	/** Segundos que la cámara se queda mirando al cielo después de pedir un deseo. */
 	private alCielo = 0;
+	/** Lo que le queda a la mirada por el telescopio. */
+	private anteojo = 0;
 	get puedePedir() { return !!this.calle && hayEstrellas(this.hoy, this.hora) && this.p.deseos.noche !== nocheDe(this.hoy, this.hora); }
 	pedirDeseo() {
 		if (!this.puedePedir) return; const n = nocheDe(this.hoy, this.hora), q = suerte(n, 9); this.p.deseos = { n: this.p.deseos.n + 1, noche: n }; this.alCielo = 4.5; this.yo.hacer('corazon'); this.lluvia(this.yo.x, 1.7, this.yo.z, T.pEstrella, [0xffffff, 0xffd98a, 0xbfe6ff], 22); this.sonido.son('logro');
@@ -984,6 +986,8 @@ export class Juego {
 		const cm: [number, number] = wc ? wc.corre : de ? (horizontal ? [lado(400, 0.4), 0.0] : [0, 0.12]) : tit ? (horizontal ? [0.2, 0] : [0, -0.14]) : fo ? [vi.x / this.ancho - 0.5, 0.5 - vi.y / this.alto] : this.panel === 'muebleria' ? (horizontal ? [lado(420, 0.44), 0] : [0, 0.2]) : [0, 0];
 		this.corre = [hacia(this.corre[0], cm[0], 8, dt), hacia(this.corre[1], cm[1], 8, dt)];
 		const escena: Escena = { ojo, mira: [this.camX, this.camY, this.camZ], fov: wc?.fov ?? (horizontal ? 0.72 : 0.86), corre: this.corre, t: this.t, figuras, luces, aire, foco: adentro ? [topar(this.camX, Math.min(-2.5, this.sitio.x0 + 2.5), Math.max(2.5, this.sitio.x1 - 2.5)), 0, topar(this.camZ, -2, 2)] : [this.camX - Math.sin(this.giroCam) * 3, 0.5, this.camZ - Math.cos(this.giroCam) * 3], radio: adentro ? 7.2 : 11, mar: !!F?.mar, manchas: this.manchas, chispas: this.qChispas };
+		// Por el telescopio: la bahía de cerca, de la islita al muelle. Si caminas, se acaba.
+		if (this.anteojo > 0) { this.anteojo = this.lugar === 'cerro' && !this.navega && y.marcha < 0.2 && !this.panel ? this.anteojo - dt : 0; const k = Math.min(1, Math.max(0, (5.5 - this.anteojo) / 5.5)), px = 13 - k * 17; escena.ojo = [TELESCOPIO.x, ALTO3.y + 1.2, TELESCOPIO.z + 0.5]; escena.mira = [px, 0.4, 31 - k * 6]; escena.fov = 0.3; }
 		this.escena = escena;
 
 		if (F) {
