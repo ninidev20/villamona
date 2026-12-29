@@ -83,6 +83,13 @@ try {
 		}
 		await p.context().close();
 	}
+	// La página de venta, donde esté: cabe en teléfonos, y solo ofrece comprar cuando la cuenta dice que se vende.
+	if (enCasa) for (const [r, no, si] of [['completo/', 'Muy pronto', 'Comprar por 4.99 USD'], ['en/complete/', 'Coming soon', 'Buy for 4.99 USD']]) for (const w of [320, 1240]) {
+		const c = await b.newContext({ viewport: { width: w, height: 640 } }), p = (ultima = await c.newPage()); let venta = {}; await c.route('**/cuenta/api/yo', (q) => q.fulfill({ json: { cuenta: null, ventas: venta } }));
+		await p.goto(url + r); await p.waitForTimeout(400); if (!(await p.getByText(no).first().isVisible()) || (await p.locator('.compra').first().isVisible())) mal.push(`${r}: ofrece comprar sin estar a la venta`);
+		venta = { villamona: { precio: '4.99 USD', cobra: 'x', pronto: false } }; await p.reload(); await p.getByText(si).first().waitFor({ timeout: 8000 }).catch(() => mal.push(`${r}: no ofrece comprar`)); if (await p.getByText(no).first().isVisible()) mal.push(`${r}: dice las dos cosas`);
+		await cabe(p, `${r} a ${w}`); for (const i of await p.locator('img').all()) { await i.scrollIntoViewIfNeeded(); await i.evaluate((e) => e.decode()).catch(() => mal.push(`${r}: falta una foto`)); } await p.evaluate(() => scrollTo(0, 0)); await foto(p, `venta-${r.startsWith('en') ? 'en' : 'es'}-${w}`); if (w > 1000) cuenta(`página de venta, ${r}: cabe y ofrece lo que toca`); await c.close();
+	}
 	if (sola !== 'sola') {
 		// Dos personas que no se conocen, en la plaza.
 		const a = await abre({}, 'Lola'), c = await abre({}, 'Beto'), oido = new Set(), dicho = new Set(); a.on('websocket', (w) => w.on('framesent', (f) => { try { const e = JSON.parse(f.payload).e; if (typeof e?.x === 'number') dicho.add(`${e.x},${e.z}`); } catch { /* no es una posición */ } })); c.on('websocket', (w) => w.on('framereceived', (f) => { try { const q = JSON.parse(f.payload), e = q.e ?? q; if (typeof e.x === 'number') oido.add(`${e.x},${e.z}`); } catch { /* no es una posición */ } })); for (const p of [a, c]) await p.getByRole('button', { name: 'Con gente al azar' }).click();
