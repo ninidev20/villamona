@@ -1,0 +1,58 @@
+// Lo que regalan las historias y las fiestas: no se compra. Mismas reglas que en muebles.ts.
+import { P, type Color, type Forma } from './forma';
+import { T } from './losas';
+import { aro, disco, estrella } from './colecciones';
+import { mad, tel, type Hace } from './muebles';
+const A = P(1), B = P(2), A2 = P(1, 0.82), B2 = P(2, 0.82), CR = 0xfff6e6, OS = 0x3a2c48, HO = 0x3f9d57, HO2 = 0x86cf5b, DO = 0xffcf5a, MA = 0xb97a45, RO = 0xef3f6b, TAU = Math.PI * 2;
+/** Media luna plana de colores para los faroles de papel. */
+const farolito = (f: Forma, x: number, y: number, z: number, r: number, c: Color, t = 1) => f.en(x, y, z, 0, 0, 0, () => { f.luce(0.5, () => f.torno(t ? [[r * 0.45, -r * 1.05], [r * 0.85, -r * 0.6], [r, 0], [r * 0.85, r * 0.6], [r * 0.45, r * 1.05]] : [[r * 0.7, -r], [r * 0.75, 0], [r * 0.7, r]], c, 12)); for (const s of [-1, 1]) f.torno([[r * 0.46, s * r * 1.05], [r * 0.5, s * r * 1.12], [0, s * r * 1.14]], CR, 12); f.palo([0, -r * 1.12, 0], [0, -r * 1.6, 0], r * 0.09, DO, 5, r * 0.18); });
+export const RECUERDOS: Record<string, Hace> = {
+	// El barrio entero en un cuadro.
+	cuadroVilla: (f) => {
+		mad(f, () => { for (const s of [-1, 1]) { f.caja(s * 0.62, 0, 0.035, 0.07, 0.86, 0.07, A, 0.012); f.caja(0, s * 0.395, 0.035, 1.3, 0.07, 0.07, A, 0.012); } });
+		const t = (x: number, y: number, w: number, h: number, c: Color, z = 0.02) => f.tabla(x, y, z, w, h, 0.006, c); t(0, 0.12, 1.18, 0.5, 0xaee6f5); t(0, -0.2, 1.18, 0.16, 0x4fb8dc, 0.022); t(0, -0.31, 1.18, 0.1, 0xf6dfae, 0.024); disco(f, 0.38, 0.22, 0.026, 0.08, 0.006, DO, 16);
+		for (const [x, w, h, c, d] of [[-0.42, 0.2, 0.2, 0xffa7bd, 0x8a5fd0], [-0.19, 0.18, 0.15, 0xffd98a, 0x148a94], [0.02, 0.2, 0.24, 0x8fdcd0, 0xef7b45], [0.25, 0.17, 0.14, 0xaddcff, RO]] as const) { t(x, -0.12 + h / 2, w, h, c, 0.026); f.en(x, -0.12 + h, 0.029, 0, 0, 0, () => { const i = f.v.length / 16; for (const [a, b] of [[-w * 0.62, 0], [w * 0.62, 0], [0, 0.1]]) f.vert(a, b, 0.002, 0, 0, 1, d); f.i.push(i, i + 1, i + 2); }); t(x, -0.085, 0.045, 0.07, CR, 0.031); }
+		for (const [x, c, p] of [[-0.3, RO, OS], [-0.05, DO, 0x7d4c33], [0.14, 0x57a8f0, OS], [0.4, HO2, 0xefe6ee]] as const) { t(x, -0.26, 0.05, 0.07, c, 0.03); disco(f, x, -0.195, 0.034, 0.04, 0.008, 0xe0a070, 12); disco(f, x, -0.178, 0.037, 0.036, 0.006, p, 12); }
+	},
+	// La Comadre, tallada.
+	comadre: (f) => {
+		mad(f, () => { f.cojin(0, 0, 0.02, 1.1, 0.52, 0.04, B, 0.02, 2); f.en(-0.06, 0.01, 0.05, 0, 0, 0.06, () => { f.bola(0, 0, 0, 0.34, A, 0.52, 0.22, 20); f.bola(0.26, 0.0, 0.0, 0.17, A, 0.75, 0.28, 14); for (const s of [-1, 1]) f.en(-0.36, s * 0.1, 0, 0, 0, s * 0.7, () => f.bola(0, 0, 0, 0.15, A2, 0.4, 0.2, 12)); f.en(-0.02, 0.2, 0, 0, 0, 0.2, () => f.bola(0, 0, 0, 0.17, A2, 0.42, 0.18, 12)); }); });
+		for (let k = 0; k < 9; k++) disco(f, -0.2 + (k % 3) * 0.13 + (k > 5 ? 0.05 : 0), 0.08 - Math.floor(k / 3) * 0.08, 0.118 - Math.abs(k - 4) * 0.004, 0.034, 0.012, A2, 10); disco(f, 0.27, 0.06, 0.1, 0.034, 0.02, CR, 12); disco(f, 0.278, 0.06, 0.113, 0.017, 0.01, OS, 10); f.palo([0.34, -0.05, 0.085], [0.4, -0.03, 0.07], 0.009, OS, 5);
+	},
+	// Un raspado que alumbra y no se derrite.
+	domingo: (f) => { f.tela(T.rayas, 24, () => f.torno([[0, 0], [0.075, 0], [0.13, 0.22], [0.135, 0.23], [0.12, 0.23]], A, 20)); f.luce(0.6, () => { f.tela(T.peluche, 64, () => { f.torno([[0.128, 0.225], [0.14, 0.29], [0.118, 0.36]], 0xffb52e, 20); f.torno([[0.118, 0.36], [0.07, 0.42], [0, 0.445]], B, 20); }); }); f.bola(0, 0.465, 0, 0.034, RO, 1, 1, 10); f.palo([0, 0.49, 0], [0.03, 0.54, 0], 0.006, HO, 5); f.palo([0.05, 0.3, 0.02], [0.13, 0.52, 0.03], 0.012, CR, 6); },
+	// La silla 214.
+	mecedora214: (f) => {
+		mad(f, () => { for (const s of [-1, 1]) { const q = (v: number) => { const g = -0.72 + (v / 9) * 1.44; return [s * 0.25, 0.62 - Math.cos(g) * 0.6, Math.sin(g) * 0.62]; }; for (let k = 0; k < 9; k++) f.palo(q(k), q(k + 1), 0.024, A2, 7); f.palo([s * 0.24, 0.05, 0.2], [s * 0.24, 0.55, 0.2], 0.024, A, 7); f.palo([s * 0.24, 0.05, -0.18], [s * 0.24, 1.0, -0.3], 0.026, A, 7, 0.02); f.cojin(s * 0.25, 0.56, -0.01, 0.07, 0.04, 0.46, A, 0.018, 2); f.bola(s * 0.24, 1.02, -0.305, 0.034, A, 1, 1, 9); } f.cojin(0, 0.33, 0, 0.5, 0.05, 0.46, A, 0.02, 2); for (const y of [0.62, 0.92]) f.cojin(0, y, -0.225 - (y - 0.5) * 0.14, 0.48, 0.07, 0.04, A, 0.018, 2); for (let k = 0; k < 5; k++) f.palo([-0.15 + k * 0.075, 0.6, -0.235], [-0.15 + k * 0.075, 0.92, -0.28], 0.013, A2, 6); });
+		tel(f, () => { f.cojin(0, 0.385, 0.01, 0.44, 0.08, 0.42, B, 0.035, 3); }); estrella(f, 0, 0.925, -0.255, 0.045, 0.02, DO);
+	},
+	// El maniquí de la suerte.
+	maniquiF: (f) => {
+		f.torno([[0.2, 0], [0.2, 0.03], [0.06, 0.07], [0.022, 0.12], [0.022, 0.6]], B, 18); f.tela(T.peluche, 48, () => f.torno([[0, 0.58], [0.13, 0.6], [0.17, 0.68], [0.115, 0.84], [0.165, 1.0], [0.15, 1.09], [0.055, 1.13], [0.05, 1.18], [0, 1.19]], A, 20, true, 1, 0.72)); f.bola(0, 1.21, 0, 0.034, B, 1, 1, 10);
+		f.en(0, 0.98, 0.005, 0.12, 0, 0, () => { const c = [RO, 0xffb52e, 0x35c3b8]; for (let k = 0; k < 13; k++) { const g = (k / 13) * TAU; f.bola(Math.cos(g) * 0.178, Math.sin(g * 1) * -0.03, Math.sin(g) * 0.135, 0.019, c[k % 3], 1, 1, 7); } }); f.palo([0.12, 1.1, 0.04], [0.17, 0.72, 0.12], 0.012, 0xffd03c, 6); f.palo([-0.12, 1.1, 0.04], [-0.17, 0.75, 0.12], 0.012, 0xffd03c, 6);
+	},
+	// La torta que para el tráfico.
+	eulalia: (f) => {
+		f.torno([[0, 0], [0.12, 0], [0.04, 0.03], [0.04, 0.07], [0.23, 0.085], [0.235, 0.1], [0, 0.1]], CR, 24); const piso = (y: number, r: number, h: number, c: Color, d: Color) => { f.torno([[r, y], [r, y + h - 0.015], [r - 0.015, y + h], [0, y + h]], c, 26); for (let k = 0; k < 14; k++) { const g = (k / 14) * TAU; f.bola(Math.cos(g) * r, y + h - 0.012 - (k % 2) * 0.018, Math.sin(g) * r, 0.028, d, 1, 1, 7); f.bola(Math.cos(g) * r, y + 0.012, Math.sin(g) * r, 0.017, d, 1, 1, 6); } };
+		piso(0.1, 0.2, 0.12, A, B); piso(0.22, 0.145, 0.1, B, A); piso(0.32, 0.09, 0.08, A, B); for (let k = 0; k < 5; k++) { const g = (k / 5) * TAU; f.bola(Math.cos(g) * 0.05, 0.415, Math.sin(g) * 0.05, 0.024, 0xd81e3f, 1, 1, 8); } f.luce(0.6, () => f.bola(0, 0.5, 0, 0.018, 0xffc23c, 1.7, 1, 8)); f.palo([0, 0.4, 0], [0, 0.48, 0], 0.01, CR, 6);
+	},
+	// El primer modelo del carrito de Nube.
+	carritoN: (f) => {
+		f.caja(0, 0.015, 0, 0.5, 0.03, 0.24, MA, 0.008); f.en(0, 0.03, 0, 0, 0, 0, () => { f.tela(T.rayas, 20, () => f.cojin(-0.03, 0.12, 0, 0.32, 0.13, 0.17, A, 0.03, 3)); f.cojin(-0.03, 0.195, 0, 0.34, 0.02, 0.19, CR, 0.008, 2); for (const s of [-1, 1]) { f.palo([-0.03 + s * 0.13, 0.2, 0], [-0.03 + s * 0.13, 0.34, 0], 0.008, CR, 6); f.en(-0.1, 0.055, s * 0.095, Math.PI / 2, 0, 0, () => aro(f, 0, 0.045, 0.011, OS, 14)); } f.en(0.19, 0.055, 0, Math.PI / 2, 0, 0, () => aro(f, 0, 0.045, 0.011, OS, 14)); f.en(-0.03, 0.34, 0, 0, 0, 0, () => f.torno([[0.19, 0], [0.13, 0.035], [0, 0.06]], [B, B], 12)); f.palo([0.12, 0.12, 0], [0.21, 0.19, 0], 0.01, OS, 6); f.palo([0.21, 0.19, -0.05], [0.21, 0.19, 0.05], 0.01, OS, 6); for (const [x, c] of [[-0.12, RO], [-0.03, 0xffb52e], [0.06, 0x57a8f0]] as const) f.torno([[0, 0]], c, 4), f.bola(x, 0.225, 0, 0.026, c, 1.1, 1, 8); });
+	},
+	// La hija de la flor de una noche.
+	florNoche: (f) => {
+		f.tela(T.corcho, 40, () => { f.torno([[0, 0], [0.13, 0], [0.18, 0.2], [0.195, 0.22], [0.19, 0.26], [0.165, 0.26]], A, 20); }); f.torno([[0.17, 0.24], [0, 0.245]], 0x54302a, 16, false); const q = (v: number) => [Math.sin(v * 0.5) * 0.07, 0.24 + v * 0.085, Math.sin(v * 0.35) * 0.03]; for (let k = 0; k < 6; k++) f.palo(q(k), q(k + 1), 0.016, HO, 7); for (let k = 0; k < 6; k++) f.en(0, 0.27 + (k % 2) * 0.05, 0, -0.75, k * 1.05, 0, () => f.hoja(0.27, 0.11, k % 2 ? HO : HO2, 0.35));
+		const [x, y, z] = q(6); f.en(x, y, z + 0.02, 0.55, 0, 0, () => { f.luce(0.75, () => { for (const [n, r, w, a] of [[8, 0.21, 0.1, -0.25], [8, 0.16, 0.085, -0.65], [6, 0.11, 0.06, -1.0]] as const) for (let k = 0; k < n; k++) f.en(0, 0, 0, a, (k / n) * TAU + n + r * 9, 0, () => f.hoja(r, w, r > 0.15 ? B : CR, 0.2)); for (let k = 0; k < 6; k++) f.bola(Math.cos(k) * 0.022, 0.05 + (k % 2) * 0.015, Math.sin(k) * 0.022, 0.012, DO, 1, 1, 6); }); });
+	},
+	// La primera guitarra de Toño.
+	guitarraT: (f) => {
+		mad(f, () => { f.torno([[0.15, 0], [0.15, 0.03], [0.03, 0.06]], 0x7d4c33, 14); f.en(0, 0.34, 0, -0.12, 0, 0, () => { const cara = (y: number, r: number) => { f.en(0, y, 0, Math.PI / 2, 0, 0, () => f.torno([[0, -0.05], [r, -0.05], [r, 0.05], [0, 0.05]], [A2, B, A], 22)); }; cara(-0.04, 0.2); cara(0.17, 0.15); f.caja(0, 0.08, 0, 0.22, 0.1, 0.1, A, 0.01); f.caja(0, 0.5, 0.045, 0.05, 0.46, 0.035, B2, 0.008); f.cojin(0, 0.77, 0.035, 0.09, 0.13, 0.035, B, 0.012, 2); }); });
+		f.en(0, 0.34, 0, -0.12, 0, 0, () => { disco(f, 0, 0.09, 0.054, 0.06, 0.006, OS, 18); aro(f, 0, 0, 0, OS, 3); f.caja(0, -0.1, 0.06, 0.12, 0.022, 0.02, OS, 0.004); for (let k = 0; k < 4; k++) f.palo([-0.015 + k * 0.01, -0.1, 0.075], [-0.015 + k * 0.01, 0.74, 0.066], 0.0022, CR, 4); for (const s of [-1, 1]) for (const y of [0.73, 0.79]) f.bola(s * 0.056, y, 0.035, 0.014, DO, 1, 1, 7); });
+	},
+	// ── Fiestas ──
+	reinado: (f) => { tel(f, () => { f.cojin(0, 0.07, 0, 0.32, 0.12, 0.32, B, 0.05, 4); }); for (const x of [-1, 1]) for (const z of [-1, 1]) f.bola(x * 0.155, 0.07, z * 0.155, 0.02, DO, 1, 1, 7); f.en(0, 0.13, 0, 0, 0, 0, () => { f.torno([[0.095, 0], [0.105, 0.0], [0.108, 0.04], [0.098, 0.04]], A, 22); for (let k = 0; k < 7; k++) { const g = (k / 7) * TAU; f.en(Math.cos(g) * 0.103, 0.04, Math.sin(g) * 0.103, 0, -g, 0, () => { f.torno([[0.022, 0], [0, 0.085]], A, 6); f.bola(0, 0.09, 0, 0.015, [RO, 0x57a8f0, 0x35c3b8][k % 3], 1, 1, 7); }); } }); },
+	barquitoM: (f) => { f.caja(0, 0.012, 0, 0.46, 0.024, 0.2, MA, 0.006); f.torno([[0.05, 0.02], [0.03, 0.06]], MA, 8); mad(f, () => { for (let k = 0; k < 7; k++) { const x = -0.18 + k * 0.06, w = Math.sin(((k + 0.8) / 7.6) * Math.PI) * 0.085 + 0.02; f.cojin(x, 0.1, 0, 0.064, 0.08, w * 2, k % 2 ? A : A2, 0.02, 2); } }); f.palo([0.01, 0.12, 0], [0.01, 0.5, 0], 0.009, MA, 6); tel(f, () => { const v = (s: number, l: number) => { const i = f.v.length / 16; for (const [x, y] of [[0.02 * s, 0.16], [l * s, 0.17], [0.015 * s, 0.46]]) f.vert(x, y, 0.004, 0, 0, 1, B); f.i.push(i, i + 1, i + 2); const j = f.v.length / 16; for (const [x, y] of [[0.02 * s, 0.16], [l * s, 0.17], [0.015 * s, 0.46]]) f.vert(x, y, -0.004, 0, 0, -1, B); f.i.push(j, j + 1, j + 2); }; v(1, 0.2); v(-1, 0.16); }); f.en(0.01, 0.51, 0, 0, 0, 0, () => f.tabla(0.035, 0, 0, 0.07, 0.04, 0.006, RO)); },
+	guirnalda: (f) => { const q = (v: number) => [-0.72 + v * 0.144, 0.2 - Math.sin((v / 10) * Math.PI) * 0.12, 0.05]; for (let k = 0; k < 10; k++) f.palo(q(k), q(k + 1), 0.008, OS, 5); for (const s of [-1, 1]) f.bola(s * 0.72, 0.2, 0.03, 0.026, DO, 1, 1, 8); for (let k = 0; k < 5; k++) { const [x, y, z] = q(1 + k * 2); farolito(f, x, y - 0.14, z + 0.02, 0.085, k % 2 ? B : A, k % 2 ? 0 : 1); } },
+	arbolito: (f) => { mad(f, () => { f.torno([[0, 0], [0.16, 0], [0.2, 0.2], [0.17, 0.2]], MA, 14); f.palo([0, 0.1, 0], [0, 0.4, 0], 0.05, 0x7d4c33, 9); }); f.tela(T.grama, 32, () => { for (const [y, r, h] of [[0.3, 0.38, 0.45], [0.58, 0.3, 0.4], [0.84, 0.21, 0.36]]) f.torno([[r * 0.4, y + 0.02], [r, y], [r * 0.55, y + h * 0.5], [0, y + h]], A, 18); }); f.luce(0.7, () => { for (let k = 0; k < 26; k++) { const t = k / 26, g = k * 1.05, r = 0.36 * (1 - t) + 0.04; f.bola(Math.cos(g) * r, 0.34 + t * 0.78, Math.sin(g) * r, 0.028, [RO, DO, 0x57a8f0, B, 0xff8a5c][k % 5], 1, 1, 8); } estrella(f, 0, 1.24, 0, 0.1, 0.05, DO); }); for (const [x, z, c] of [[0.26, 0.2, RO], [-0.24, 0.24, 0x57a8f0]] as const) { f.caja(x, 0.07, z, 0.16, 0.14, 0.14, c, 0.012); f.caja(x, 0.07, z, 0.03, 0.144, 0.144, CR, 0.003); } }
+};

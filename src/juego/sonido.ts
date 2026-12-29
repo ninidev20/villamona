@@ -17,6 +17,12 @@ export class Sonido {
 	}
 	ajustar() { if (!this.c) return; const t = this.c.currentTime; this.ef.gain.setTargetAtTime(this.volumen * 0.6, t, 0.05); this.mu.gain.setTargetAtTime(this.musica * (this.radio ? 0.42 : 0.24), t, 0.3); }
 	ponerRadio(si: boolean) { if (si !== this.radio) { this.radio = si; this.ajustar(); } }
+	private agua: GainNode | null = null; private moja = -1;
+	/** Un rumor de lluvia, de 0 a 1. */
+	llover(k: number) {
+		const c = this.c; if (!c || Math.abs(k - this.moja) < 0.02) return; if (!this.agua) { if (k <= 0) return; const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let v = 0; for (let i = 0; i < n; i++) { v = v * 0.72 + (Math.random() * 2 - 1) * 0.28; d[i] = v + (Math.random() < 0.0016 ? (Math.random() - 0.5) * 1.6 : 0); } const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = b; s.loop = true; f.type = 'highpass'; f.frequency.value = 520; this.agua = c.createGain(); this.agua.gain.value = 0; s.connect(f); f.connect(this.agua); this.agua.connect(this.ef); s.start(); }
+		this.moja = k; this.agua.gain.setTargetAtTime(k * 0.34, c.currentTime, 0.5);
+	}
 	callar(si: boolean) { if (this.c) void (si ? this.c.suspend() : this.c.resume()); }
 	private nota(f: number, t: number, d: number, v: number, tipo: Tono, a: AudioNode, f1 = f) {
 		const c = this.c!, o = c.createOscillator(), g = c.createGain();

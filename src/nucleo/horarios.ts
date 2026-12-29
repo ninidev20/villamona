@@ -1,0 +1,46 @@
+// El día de cada vecino: dónde está a cada hora. Nadie desaparece: siempre se les puede encontrar y hablar.
+import type { Barrio } from './casa';
+import { fiestaDe } from './calendario';
+import { VECINO, VECINOS } from './vecinos';
+export type Sitio = Barrio | 'muebleria' | 'ropa' | 'casa';
+export interface Puesto { /** Cambia cuando toca moverse. */ clave: string; lugar: Sitio; x: number; z: number; giro: number; gesto?: 'sentado' | 'baila'; y?: number; /** Ratos en que se pasea por ahí. */ pasea?: [number, number][]; /** Qué está haciendo, para el diario. */ hace: string }
+type Rato = [de: number, a: number, lugar: Sitio, x: number, z: number, giro: number, hace: string, gesto?: 'sentado' | 'baila', y?: number];
+const S = 0.4, B = 0.33;
+export const RATOS: Record<string, Rato[]> = {
+	maruja: [[18.5, 22.5, 'calle', -2.2, 6.95, 0, 'Descansando en la plaza', 'sentado', B]],
+	fito: [[12, 13.5, 'centro', -10.3, 2.03, 0, 'Almorzando en el café', 'sentado', S], [18.5, 22, 'centro', 0.2, 10.05, 0, 'Viendo pasar la moda en el parque', 'sentado', B]],
+	abril: [[16.5, 18.8, 'calle', -5.6, 10.6, 0, 'Pintando el atardecer'], [18.8, 22, 'centro', 5.9, 12.5, -1.57, 'Copiando los colores de la laguna']],
+	chelo: [[4, 8, 'calle', -9.1, 17.4, 0, 'Oyendo el mar en el muelle'], [13.5, 15, 'centro', -8.7, 2.03, 0, 'Tomando café de Berta', 'sentado', S]],
+	nube: [[19, 22, 'centro', 0.6, 13.2, 1.2, 'Mirando la laguna']],
+	berta: [[15, 16.5, 'calle', 5.2, 7.9, -2.4, 'Buscando ideas en la fuente'], [20, 22.5, 'calle', 3.4, 8.25, Math.PI, 'Oyendo la fuente', 'sentado', B]],
+	gael: [[12, 13.5, 'calle', 10.0, 4.95, 0.9, 'Comiendo raspado'], [18, 21, 'centro', -11.9, 1.48, 0, 'Tomando café con hielo', 'sentado', S]],
+	ofelia: [[6, 8.5, 'calle', 6.1, 1.75, Math.PI, 'Saludando a las matas de la calle'], [17, 18.5, 'centro', -7.1, 1.48, 0, 'Tomando té en el café', 'sentado', S]],
+	tono: [[18, 21, 'centro', -2.6, 14.6, 0, 'Ensayando en la glorieta']]
+};
+/** Lo que hacen en su sitio de siempre. */
+const OFICIOSO: Record<string, string> = { maruja: 'Lijando una pata de silla', fito: 'Acomodando el perchero por colores', abril: 'Pintando lo que pasa', chelo: 'Pendiente de la marea', nube: 'Raspando hielo', berta: 'Colando café', gael: 'Debajo de algo con ruedas', ofelia: 'Conversando con las matas', tono: 'Cantando los precios' };
+const en = (h: number, a: number, b: number) => (a <= b ? h >= a && h < b : h >= a || h < b);
+export const enHora = (h: number, q?: [number, number]) => !q || en(h, q[0], q[1]);
+/** Dónde se baila en la fiesta de hoy. La primera mitad del año es en la calle, la otra en el centro. */
+export const barrioDeFiesta = (id: string): Barrio => (id === 'carnaval' || id === 'mar' ? 'calle' : 'centro');
+export const HORAS_FIESTA: [number, number] = [10, 23.5];
+/** Los puestos de la ronda, alrededor de donde se baila. */
+export const RONDA: Record<Barrio, [number, number][]> = { calle: [[-8.7, 3.0], [-7.7, 2.2], [-6.4, 2.0], [-3.4, 2.4], [-2.6, 3.3], [-3.7, 4.1], [-5.0, 4.15], [-6.6, 4.15], [-7.9, 4.0]], centro: [[-2.9, 5.2], [-2.1, 4.2], [-0.8, 3.7], [1.2, 3.7], [2.5, 4.2], [3.3, 5.2], [2.4, 6.3], [0.9, 6.6], [-1.6, 6.4]] };
+export function puestoDe(id: string, dia: number, hora: number): Puesto {
+	const v = VECINO.get(id)!, f = fiestaDe(dia);
+	if (f && en(hora, ...HORAS_FIESTA)) { const b = barrioDeFiesta(f.id), k = VECINOS.indexOf(v), [x, z] = RONDA[b][k % RONDA[b].length], cx = b === 'calle' ? -5.6 : 0.2, cz = b === 'calle' ? 3.1 : 5.2; return { clave: `f${f.id}`, lugar: b, x, z, giro: Math.atan2(cx - x, cz - z), gesto: 'baila', hace: `Bailando en ${f.nombre}` }; }
+	const k = (RATOS[id] ?? []).findIndex(([a, b]) => en(hora, a, b)); if (k >= 0) { const [, , lugar, x, z, giro, hace, gesto, y] = RATOS[id][k]; return { clave: `r${k}`, lugar, x, z, giro, hace, gesto, y }; }
+	return { clave: 'base', lugar: v.lugar, x: v.x, z: v.z, giro: v.giro, pasea: v.pasea, hace: OFICIOSO[id] };
+}
+/** Lo que cada quien mira primero cuando va a tu casa. */
+export const GUSTO: Record<string, { clase: string; poco: string; mucho: string }> = {
+	maruja: { clase: 'sentarse', poco: 'Bonita casa. Le falta dónde sentarse a hablar mal del clima.', mucho: '¡Cuánto asiento! Ya me vi aquí un domingo entero.' },
+	fito: { clase: 'luces', poco: 'Tiene potencial. Y sombra. Mucha sombra. Ponle una lucecita.', mucho: 'Esta luz me favorece. Me quedo.' },
+	abril: { clase: 'pared', poco: 'Esas paredes me están pidiendo algo. ¿No las oyes?', mucho: 'Tus paredes tienen más vida que mi cuaderno.' },
+	chelo: { clase: 'adornos', poco: 'Está ordenadita. Muy ordenadita. ¿Aquí vive alguien?', mucho: 'Cada cosa tiene su cuento, ¿verdad? Así me gusta.' },
+	nube: { clase: 'dormir', poco: '¿Y dónde se echa uno la siesta aquí?', mucho: 'Esa cama me está mirando con cariño.' },
+	berta: { clase: 'cocina', poco: 'Linda la casa. ¿Y la cocina? ¿Se te perdió?', mucho: '¡Con esa cocina yo no saldría nunca!' },
+	gael: { clase: 'mesas', poco: 'Me gusta. Pero, ¿dónde pones las herramientas?', mucho: 'Mesas firmes. Se nota que nadie ha arreglado una moto encima. Todavía.' },
+	ofelia: { clase: 'plantas', poco: 'Tu casa respira bajito. Una matita más y respira hondo.', mucho: '¡Ay, qué contentas están! Me contaron todo.' },
+	tono: { clase: 'alfombras', poco: 'Aquí hay eco. Buen eco. Ponle una alfombra y canto yo.', mucho: 'Con estas alfombras la voz sale calientita.' }
+};

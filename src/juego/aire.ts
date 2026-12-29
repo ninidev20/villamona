@@ -22,4 +22,6 @@ export function aireDe(hora: number, adentro: boolean): Aire {
 	const k = 1 - noche;
 	return { sol: [0.36, 0.8, 0.48], solColor: mez([0.26, 0.27, 0.44], [0.78, 0.72, 0.62], k), arriba: mez([0.3, 0.31, 0.5], [0.58, 0.57, 0.6], k), abajo: mez([0.22, 0.2, 0.32], [0.46, 0.42, 0.41], k), cielo: m('ci'), horizonte: m('ho'), niebla: 0, noche };
 }
+/** El cielo de lluvia: gris con un toque de lila, y el sol casi apagado. */
+export function nublar(a: Aire, k: number) { const n = 1 - a.noche * 0.7, g = (v: number[], c: number[], q: number) => mez(v, c.map((e) => e * n), q * k); a.solColor = a.solColor.map((v) => v * (1 - 0.62 * k)); a.arriba = g(a.arriba, [0.5, 0.54, 0.66], 0.7); a.abajo = g(a.abajo, [0.33, 0.34, 0.4], 0.6); a.cielo = g(a.cielo, [0.5, 0.57, 0.7], 0.85); a.horizonte = g(a.horizonte, [0.72, 0.77, 0.84], 0.85); a.niebla += 0.00035 * k; }
 export const horaEscrita = (h: number) => { const q = Math.floor(h), m = Math.floor((h % 1) * 6) * 10; return `${q % 12 || 12}:${String(m).padStart(2, '0')} ${q < 12 ? 'a. m.' : 'p. m.'}`; };

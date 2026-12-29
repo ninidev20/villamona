@@ -4,6 +4,7 @@
 	import { FRASES, Juego } from '../juego/juego.svelte';
 	import { horaEscrita } from '../juego/aire';
 	import { VECINO } from '../nucleo/vecinos';
+	import { OFICIO } from '../nucleo/oficios/comun';
 	import { VIVIENDAS } from '../nucleo/casa';
 	import { NOMBRE } from '../nombre';
 	import { PRENDA } from '../nucleo/ropa';
@@ -14,10 +15,12 @@
 	import Foto from './Foto.svelte';
 	import Pasarela from './Pasarela.svelte';
 	import Garaje from './Garaje.svelte';
+	import Diario from './Diario.svelte';
 	import Casas from './Casas.svelte';
 	import Corazones from './Corazones.svelte';
 	import Fiesta from './Fiesta.svelte';
 	import { hacia } from '../nucleo/amistad';
+	import { lluvia } from '../nucleo/calendario';
 	import Decorar from './Decorar.svelte';
 	import Icono from './Icono.svelte';
 	import Tienda from './Tienda.svelte';
@@ -31,7 +34,7 @@
 	$effect(() => { if (!j.aviso) return; aviso = j.aviso.t; const t = setTimeout(() => (aviso = ''), 3200); return () => clearTimeout(t); });
 	const NOTAS = ['Abre el ropero y ponte algo que te guste.', 'Toca Decorar y pon algo de lo que tienes guardado.', 'Sal a la calle por la puerta.', 'Habla con Abril en la plaza: siempre necesita algo.'];
 	const GESTOS: [Gesto, string][] = [['saluda', 'Saludar'], ['baila', 'Bailar'], ['corazon', 'Corazón'], ['risa', 'Reír'], ['feliz', 'Celebrar']];
-	const jugando = $derived(j.pantalla === 'jugando'), libre = $derived(jugando && (j.panel === '' || j.panel === 'gestos')), hora = $derived(horaEscrita(j.p.hora)), noche = $derived(j.p.hora < 6 || j.p.hora > 18.6);
+	const jugando = $derived(j.pantalla === 'jugando'), libre = $derived(jugando && (j.panel === '' || j.panel === 'gestos')), hora = $derived(horaEscrita(j.p.hora)), llueve = $derived(lluvia(j.hoy, j.p.hora) > 0.2), noche = $derived(j.p.hora < 6 || j.p.hora > 18.6);
 </script>
 <canvas bind:this={c} tabindex="-1" aria-label={NOMBRE}></canvas>
 {#if falla}<div class="falla"><div class="cuadro"><h2>No se pudo abrir</h2><p>{falla}</p></div></div>{/if}
@@ -40,22 +43,22 @@
 		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p><button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}</main>
 	{:else if j.pantalla === 'crear' || j.panel === 'vestir'}<Vestir {j} />{/if}
 	{#if jugando}
-		{#each j.trabajo || j.panel === 'foto' ? [] : j.burbujas as b (b.id)}<div class="burbuja" class:llama={b.texto === '!'} style:left="{b.x}px" style:top="{b.y}px">{b.texto}</div>{/each}
+		{#each j.trabajo || j.panel === 'foto' ? [] : j.burbujas as b (b.id)}<div class="burbuja" class:llama={b.texto === '!'} style:left="clamp(64px, {b.x}px, calc(100vw - 64px))" style:top="{b.y}px">{b.texto}</div>{/each}
 		{#if libre}
-			<div class="esquina izq"><span class="plata cuadro">{#key j.premio}<b><Icono n="moneda" t={26} />{j.p.dinero}</b>{/key}</span><span class="hora cuadro"><Icono n={noche ? 'luna' : 'sol'} t={20} /><span>{hora}</span></span></div>
+			<div class="esquina izq"><span class="plata cuadro">{#key j.premio}<b><Icono n="moneda" t={26} />{j.p.dinero}</b>{/key}</span><button class="hora boton" aria-label="Abrir el diario. Son las {hora}" title="Diario (T)" onclick={() => (j.panel = 'diario')}><Icono n={llueve ? 'gota' : noche ? 'luna' : 'sol'} a={llueve ? '#57a8f0' : '#ffbf3c'} t={20} /><span>{hora}</span></button></div>
 			<div class="esquina der"><button class="boton icono cam" aria-label="Tomar una foto" title="Tomar una foto (F)" onclick={() => j.abrirFoto()}><Icono n="camara" t={26} a="#57a8f0" /></button><button class="boton icono" aria-label="Gestos y frases" onclick={() => (j.panel = j.panel === 'gestos' ? '' : 'gestos')}><Icono n="corazon" t={26} a="#ff86ad" /></button><button class="boton icono" class:puesto={!!j.sala} aria-label="Amigos" onclick={() => (j.panel = 'amigos')}><Icono n="amigos" t={26} a="#35cfc4" /></button><button class="boton icono" aria-label="Ajustes" onclick={() => (j.panel = 'ajustes')}><Icono n="ajustes" t={26} /></button></div>
 			{#if j.panel === 'gestos'}<div class="gestos cuadro"><div class="fila">{#each GESTOS as [g, n] (g)}<button class="boton chico" onclick={() => { j.gestoDe(g); j.panel = ''; }}>{n}</button>{/each}</div>{#if j.sala}<div class="fila frases">{#each FRASES as f (f)}<button class="boton chico mar" onclick={() => j.frase(f)}>{f}</button>{/each}</div>{/if}</div>{/if}
 			{#if j.p.guia < 4 && !j.ajena}<div class="tarea cuadro"><Icono n="nota" t={22} /><p>{NOTAS[j.p.guia]}</p></div>
-			{:else if j.encargo && !j.ajena}{@const e = j.encargo}<div class="tarea cuadro"><Icono n="nota" t={22} /><p><b>{VECINO.get(e.de)!.nombre}:</b> {e.pide.t === 'lleva' ? `llévaselo a ${VECINO.get(e.pide.a)!.nombre}` : e.dice}{#if e.pide.t !== 'lleva'}<span class="van">{j.avance![0] >= j.avance![1] ? 'Listo: ve a contarle' : j.avance![1] > 1 ? `${j.avance![0]} de ${j.avance![1]}` : ''}</span>{/if}</p></div>
+			{:else if j.encargo && !j.ajena}{@const e = j.encargo}<div class="tarea cuadro"><Icono n="nota" t={22} /><p><b>{VECINO.get(e.de)!.nombre}:</b> {e.pide.t === 've' ? e.pide.que : e.pide.t === 'gana' ? `saca ${e.pide.n} ${e.pide.n === 1 ? 'estrella' : 'estrellas'} en ${OFICIO.get(e.pide.o)!.nombre.toLowerCase()}` : e.pide.t === 'lleva' ? `llévaselo a ${VECINO.get(e.pide.a)!.nombre}` : e.dice}{#if e.pide.t !== 'lleva'}<span class="van">{j.avance![0] >= j.avance![1] ? 'Listo: ve a contarle' : j.avance![1] > 1 ? `${j.avance![0]} de ${j.avance![1]}` : ''}</span>{/if}</p></div>
 			{:else if !j.ajena && !j.p.otras.length && j.p.dinero >= VIVIENDAS.patio.precio}<div class="tarea cuadro"><Icono n="casa" t={22} a="#ff6b57" /><p>Ya te alcanza para la casa con patio. Mira el letrero al lado de tu casa.</p></div>{/if}
 			<div class="acciones">
-				<div class="cerca">{#if j.cerca}<button class="boton va usar" onclick={() => j.usar()}>{#if !j.tactil}<kbd>E</kbd>{/if}{j.cerca.texto}</button>{/if}<button class="boton icono camb" aria-label="Tomar una foto" onclick={() => j.abrirFoto()}><Icono n="camara" t={26} a="#57a8f0" /></button></div>
+				<div class="cerca">{#if j.cerca}<button class="boton va usar" onclick={() => j.usar()}>{#if !j.tactil}<kbd>E</kbd>{/if}{j.cerca.texto}</button>{/if}<button class="boton icono diab" aria-label="Abrir el diario" onclick={() => (j.panel = 'diario')}><Icono n="nota" t={26} /></button><button class="boton icono camb" aria-label="Tomar una foto" onclick={() => j.abrirFoto()}><Icono n="camara" t={26} a="#57a8f0" /></button></div>
 				<div class="fila fin">{#if j.calle && Object.keys(j.p.garaje).length}<button class="boton icono" class:puesto={!!j.p.monta} aria-label={j.p.monta ? 'Bajarme o cambiar de ruedas' : 'Subirme a mis ruedas'} title="Ruedas (M)" onclick={() => j.rueda()}><Icono n="rueda" t={26} a="#35cfc4" /></button>{/if}<button class="boton" onclick={() => j.vestir()}><Icono n="percha" t={26} />Vestirme</button>{#if j.lugar === 'casa' && (!j.ajena || j.decoran)}<button class="boton mar" onclick={() => j.decorar()}><Icono n="casa" t={26} a="#ff6b57" />Decorar</button>{/if}</div>
 			</div>
 			{#if j.tactil}<div class="palanca" class:viva={!!j.palanca} style:left={j.palanca ? `${j.palanca.x}px` : ''} style:top={j.palanca ? `${j.palanca.y}px` : ''}><i style:transform="translate({j.palanca?.dx ?? 0}px, {j.palanca?.dy ?? 0}px)"></i></div>{/if}
 		{/if}
-		{#if j.panel === 'trabajo' && j.turno}<Turno {j} />{:else if j.panel === 'decorar'}<Decorar {j} />{:else if j.panel === 'muebleria'}<Tienda {j} />{:else if j.panel === 'ajustes'}<Ajustes {j} />{:else if j.panel === 'amigos'}<Amigos {j} />{:else if j.panel === 'casas'}<Casas {j} />{:else if j.panel === 'foto'}<Foto {j} />{:else if j.panel === 'pasarela'}<Pasarela {j} />{:else if j.panel === 'garaje'}<Garaje {j} />
-		{:else if j.panel === 'charla' && j.charla}{@const q = j.charla}<div class="charla cuadro" role="dialog" aria-label={q.nombre}><b class="quien">{q.nombre}</b><div class="quiere"><Corazones n={j.corazonesDe(q.quien)} falta={hacia(j.p.amistad[q.quien])} /></div><p>{q.texto}</p><div class="fila">{#each q.botones as b (b.t)}<button class="boton" class:va={b.principal} onclick={() => b.hace()}>{b.t}</button>{/each}</div></div>{/if}
+		{#if j.panel === 'trabajo' && j.turno}<Turno {j} />{:else if j.panel === 'decorar'}<Decorar {j} />{:else if j.panel === 'muebleria'}<Tienda {j} />{:else if j.panel === 'ajustes'}<Ajustes {j} />{:else if j.panel === 'amigos'}<Amigos {j} />{:else if j.panel === 'casas'}<Casas {j} />{:else if j.panel === 'foto'}<Foto {j} />{:else if j.panel === 'pasarela'}<Pasarela {j} />{:else if j.panel === 'garaje'}<Garaje {j} />{:else if j.panel === 'diario'}<Diario {j} />
+		{:else if j.panel === 'charla' && j.charla}{@const q = j.charla}<div class="charla cuadro" role="dialog" aria-label={q.nombre}><b class="quien">{q.nombre}</b>{#if q.cap}<small class="cap">Capítulo {q.cap.n}: {q.cap.titulo}</small>{/if}<div class="quiere"><Corazones n={j.corazonesDe(q.quien)} falta={hacia(j.p.amistad[q.quien])} /></div><p>{q.texto}</p><div class="fila">{#each q.botones as b (b.t)}<button class="boton" class:va={b.principal} onclick={() => b.hace()}>{b.t}</button>{/each}</div></div>{/if}
 	{/if}
 	<Fiesta {j} />
 	{#if aviso}<div class="aviso" role="status">{aviso}</div>{/if}
@@ -68,12 +71,13 @@
 	.titulo p { font-size: clamp(18px, 2.2vw, 25px); font-weight: 800; color: #fff; text-shadow: 0 2px 0 var(--tinta), 2px 0 0 var(--tinta), -2px 0 0 var(--tinta), 0 -2px 0 var(--tinta), 0 3px 0 var(--tinta); margin: 26px 0 18px 4px; }
 	.titulo .hola { font-size: 17px; margin-top: 14px; } .jugar { font-size: 38px; min-height: 68px; padding: 8px 40px 12px; margin-left: 4px; }
 	.esquina { position: absolute; top: calc(10px + var(--a)); display: flex; gap: 5px; align-items: flex-start; } .izq { left: calc(10px + var(--i)); } .der { right: calc(10px + var(--d)); }
-	.plata b { display: flex; align-items: center; gap: 7px; font: 400 30px/1 Jersey, monospace; animation: salto 0.35s; } .plata { padding: 7px 13px 8px 9px; } .hora { padding: 9px 11px 11px; font: 400 23px/1 Jersey, monospace; display: flex; gap: 7px; align-items: center; } @keyframes salto { 40% { transform: scale(1.22); } }
+	.plata b { display: flex; align-items: center; gap: 7px; font: 400 30px/1 Jersey, monospace; animation: salto 0.35s; } .plata { padding: 7px 13px 8px 9px; } .hora { padding: 9px 11px 11px; min-height: 46px; font: 400 23px/1 Jersey, monospace; display: flex; gap: 7px; align-items: center; } @keyframes salto { 40% { transform: scale(1.22); } }
 	.tarea { position: absolute; left: calc(10px + var(--i)); top: calc(70px + var(--a)); max-width: min(330px, calc(100vw - 32px)); padding: 9px 12px; display: flex; gap: 9px; font-size: 15px; line-height: 1.25; } .van { display: block; color: var(--mar2); font-weight: 900; }
 	.gestos { position: absolute; right: calc(10px + var(--d)); top: calc(70px + var(--a)); width: min(400px, calc(100vw - 26px)); padding: 9px; } .frases { margin-top: 6px; }
 	.acciones { position: absolute; right: calc(12px + var(--d)); bottom: calc(12px + var(--b)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; } .fin { justify-content: flex-end; } .usar { font-size: 27px; min-height: 58px; animation: salto 0.25s; } .usar kbd { font: inherit; background: var(--tinta); color: var(--mango); padding: 0 8px 3px; }
-	.cerca { display: flex; align-items: flex-end; gap: 4px; } .camb { display: none; }
+	.cerca { display: flex; align-items: flex-end; gap: 4px; } .camb, .diab { display: none; }
 	.charla { position: absolute; left: 50%; bottom: calc(18px + var(--b)); transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); padding: 26px 18px 12px; font-size: 19px; margin: 0; } .charla p { margin-bottom: 12px; } .quien { position: absolute; left: 14px; top: -19px; background: var(--coral); color: #fff; font: 400 27px/1 Jersey, monospace; padding: 5px 13px 7px; box-shadow: 0 0 0 3px var(--linea); }
+	.cap { display: block; font: 400 21px/1 Jersey, monospace; color: var(--mar2); margin-bottom: 5px; }
 	.quiere { position: absolute; right: 14px; top: -15px; background: var(--papel); padding: 5px 9px 6px; box-shadow: 0 0 0 3px var(--linea); }
 	.burbuja { position: absolute; transform: translate(-50%, -100%); background: #fff; padding: 2px 9px 3px; font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 0 0 2px var(--linea); pointer-events: none; } .llama { background: var(--mango); font: 400 34px/0.9 Jersey, monospace; padding: 2px 12px 5px; }
 	.palanca { position: absolute; width: 104px; height: 104px; left: calc(86px + var(--i)); top: calc(100% - 94px - var(--b)); transform: translate(-50%, -50%); border-radius: 50%; background: rgb(255 247 230 / 0.28); box-shadow: 0 0 0 3px rgb(51 33 79 / 0.4); opacity: 0.75; pointer-events: none; } .palanca i { position: absolute; inset: 27px; border-radius: 50%; background: var(--papel); box-shadow: 0 0 0 3px var(--linea); } .viva { opacity: 1; }
@@ -83,7 +87,7 @@
 	@media (orientation: portrait) { .titulo { left: 0; right: 0; top: calc(6vh + var(--a)); transform: none; text-align: center; max-width: none; padding: 0 10px; } h1 { font-size: min(25vw, 150px); } .titulo p { margin: 24px 0 14px; } .jugar { margin: 0; } .tarea { top: calc(74px + var(--a)); } .aviso { top: calc(140px + var(--a)); } }
 	@media (max-width: 480px) { .cam { display: none; } .camb { display: inline-flex; } }
 	@media (max-width: 440px) { .hora span { display: none; } .hora { padding: 11px; } .palanca { left: calc(66px + var(--i)); } }
-	@media (max-width: 345px) { .izq .hora { display: none; } }
+	@media (max-width: 345px) { .izq .hora { display: none; } .diab { display: inline-flex; } }
 	@media (max-width: 380px) { .hora { padding-inline: 7px; font-size: 20px; } .plata b { font-size: 26px; } .fin .boton { font-size: 20px; padding-inline: 10px; } }
 	@media (max-height: 480px) { h1 { font-size: 30vh; } .titulo p { margin: 16px 0 10px; } .charla { font-size: 17px; } .tarea { font-size: 14px; } }
 </style>
