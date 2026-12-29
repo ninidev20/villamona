@@ -163,10 +163,14 @@ Va antes que lo que queda de la etapa 7. Cada punto sale en su propia versión.
   - De dónde sale el grupo lo resuelve `src/juego/grupo.ts`: hoy un enlace o un código; mañana, la lista de amigos de ninidev20.dev.
   - Con alguien conocido en la plaza no hay pueblito: se le presta la casa y ya, como antes.
   - Lo que gasta, medido con dos personas: 5 mensajes por segundo caminando juntos y 1 cuando no comparten lugar. Con lo gratis de Durable Objects (100,000 pedidos al día, 20 mensajes por pedido) alcanza para más de 100 horas de juego por persona al día, sumando a todos; el límite que llega primero es el de tiempo encendido, unas 28 horas de salas abiertas al día.
+- **Entrar a todas las casas** (0.11.0): catorce sitios con interior propio y algo que hacer en cada uno, más las seis casas en venta, que se recorren antes de comprarlas.
+  - Locales: el café, el taller, el vivero, la peluquería y el refugio. Vecinos: la carpa de Simón y ocho apartamentos en el edificio del centro, cuatro pisos con su tablero. Gael, Doña Ofelia e Iris viven en la parte de atrás de su local.
+  - De noche cada vecino está en su casa, y ahí se le puede hablar igual. En la demo, donde no abre el otro barrio, se quedan en su sitio.
+  - Conocer un sitio paga 15 monedas una vez, y lo primero que se hace cada día en uno suma amistad. El diario cuenta cuántos llevas.
+  - Las puertas están en `src/nucleo/adentro.ts` y lo de adentro en `src/nucleo/interiores.ts`, que llega aparte. No queda ninguna puerta a la que se llegue y no abra.
 
 **Sigue, en este orden**
-1. **Entrar a todas las casas**: por tandas. Las de los vecinos con su propio interior y algo que hacer, las que están en venta para verlas antes de comprar, y los locales. Lo que aún no abre se nota cerrado.
-2. **Más zonas para pasear**, empezando por una playa.
+1. **Más zonas para pasear**, empezando por una playa.
 
 ## Etapa 8. Que se sienta terminado
 **Entra**

@@ -4,6 +4,7 @@ import { COLECCIONES, MUEBLE, type Coleccion } from './muebles';
 import { abierto } from './amistad';
 import { ASPECTO, leerAspecto, precioDe, PRENDA, SERVICIOS, type Aspecto } from './ropa';
 import { ENCARGO, VECINOS } from './vecinos';
+import { ENTRADAS } from './adentro';
 import { HISTORIAS } from './historias';
 import { FIESTAS } from './calendario';
 import { ADORNO, ESPECIE, leerMascotas, nombreDeMascota, nuevaMascota, TOPE_MASCOTAS, type Especie, type Mascota } from './mascotas';
@@ -42,6 +43,8 @@ export interface Partida {
 	deseos: { n: number; noche: number };
 	/** Último día en que cada vecino fue a su casa, y el último en que compró la ganga del mercado. */
 	visitas: Record<string, number>; ganga: number;
+	/** Los sitios que ya conoce por dentro, y el último día en que hizo algo ahí (−1 si nada). */
+	conoce: Record<string, number>;
 	/** Pasos del principio ya vistos. */
 	guia: number;
 	/** Hora del barrio, de 0 a 24. */
@@ -65,7 +68,7 @@ export interface Partida {
 }
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
@@ -81,6 +84,7 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	if (o.encargo && ENCARGO.has(o.encargo.id)) p.encargo = { id: o.encargo.id, regadas: Array.isArray(o.encargo.regadas) ? o.encargo.regadas.filter((n) => Number.isInteger(n)) : [] };
 	p.hechos = Array.isArray(o.hechos) ? o.hechos.filter((e) => ENCARGO.has(e) && !e.startsWith('h-')).slice(-200) : [];
 	p.historias = Array.isArray(o.historias) ? HISTORIAS.map((c) => c.id).filter((c) => o.historias.includes(c)) : [];
+	if (o.conoce && typeof o.conoce === 'object') for (const e of ENTRADAS) if (Number.isInteger(o.conoce[e.id])) p.conoce[e.id] = Math.max(-1, Math.min(1e6, o.conoce[e.id]));
 	p.guia = Math.max(0, Math.floor(Number(o.guia) || 0));
 	p.hora = ((Number(o.hora) || 9) % 24 + 24) % 24;
 	const ent = (v: unknown, tope: number) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(tope, Math.floor(v))) : 0);

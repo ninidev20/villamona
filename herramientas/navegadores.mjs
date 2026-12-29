@@ -33,6 +33,11 @@ try {
 		if (await p.evaluate(() => 'villa' in window)) {
 			await p.evaluate(() => { villa.p.guia = 4; villa.fiesta = null; if (villa.panel) villa.cerrar(); }); await p.locator('button[aria-label="Abrir el mapa"]:visible').first().click(); await p.locator('.plano > img').waitFor({ timeout: 30000 }); await cabe(p, `${n} mapa`); await foto(p, `${n}-mapa`); await p.locator('nav').getByRole('button', { name: /^Cerro/ }).click(); await p.locator('.plano > img').waitFor({ timeout: 30000 }); await foto(p, `${n}-mapa-cerro`);
 			await p.locator('.fila').getByRole('button', { name: 'Mirador' }).click(); await p.waitForFunction(() => villa.lugar === 'cerro' && villa.yo.y > 1.9 && !villa.panel, null, { timeout: 20000 }).catch(() => mal.push(`${n} mapa: no llegó al mirador`));
+			// Todas las puertas abren: un local desde la calle, y el edificio con su tablero hasta la casa de un vecino.
+			const en = (l) => p.waitForFunction((q) => villa.lugar === q && villa.cambioLugar <= 0, l, { timeout: 20000 }).catch(() => mal.push(`${n} puertas: no llegó a ${l}`)), listo = () => p.waitForFunction(() => villa.cambioLugar <= 0, null, { timeout: 20000 });
+			await listo(); await p.evaluate(() => { villa.p.hora = 11; villa.ir('refugio'); }); await en('refugio'); await foto(p, `${n}-refugio`); await p.evaluate(() => villa.salir()); await en('cerro');
+			await p.evaluate(() => villa.ir('centro', false, [0, 1.3])); await en('centro'); await p.getByRole('button', { name: /Entrar al edificio/ }).click({ timeout: 20000 }); await p.waitForTimeout(500); await cabe(p, `${n} edificio`); await foto(p, `${n}-edificio`); await boton(p, 'Subir a la casa de Nube').click(); await en('piso:nube'); await foto(p, `${n}-nube`);
+			await p.evaluate(() => { villa.cosas().find((c) => c.texto === 'Probar un sabor').hace(); }); const c = await p.evaluate(() => [Object.keys(villa.p.conoce).join(), villa.visitas.size]); if (c[0] !== 'refugio,piso:nube') mal.push(`${n} puertas: conoce ${c[0]}`); await p.evaluate(() => villa.salir()); await en('centro');
 		}
 		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${colores} colores en pantalla`); await p.context().close();
 	}

@@ -33,7 +33,7 @@ export class Sonido {
 	/** Marimba: una nota y su cuarta armónica, que se apaga antes. */
 	private madera(f: number, t: number, v: number, a: AudioNode) { this.nota(f, t, 0.42, v, 'sine', a); this.nota(f * 4, t, 0.09, v * 0.35, 'sine', a); }
 	private soplo(t: number, d: number, f: number, v: number, a: AudioNode) { const c = this.c!, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), q = b.getChannelData(0); for (let i = 0; i < n; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = c.createBufferSource(), fi = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fi.type = 'bandpass'; fi.frequency.value = f; fi.Q.value = 0.8; g.gain.value = v; s.connect(fi); fi.connect(g); g.connect(a); s.start(t); }
-	son(q: 'toque' | 'pon' | 'quita' | 'gira' | 'pinta' | 'viste' | 'moneda' | 'no' | 'puerta' | 'paso' | 'habla' | 'logro' | 'agua' | 'llega' | 'raspa' | 'pica' | 'carrete' | 'zas' | 'lanza' | 'foto' | 'tijera' | 'timbre' | 'choque', k = 0) {
+	son(q: 'toque' | 'pon' | 'quita' | 'gira' | 'pinta' | 'viste' | 'moneda' | 'no' | 'puerta' | 'paso' | 'habla' | 'logro' | 'agua' | 'llega' | 'raspa' | 'pica' | 'carrete' | 'zas' | 'lanza' | 'foto' | 'tijera' | 'timbre' | 'choque' | 'cuerda' | 'bocina', k = 0) {
 		if (!this.c || this.volumen <= 0) return;
 		const t = this.c.currentTime + 0.005, e = this.ef, m = (f: number, d: number, v = 0.4) => this.madera(f, t + d, v, e);
 		switch (q) {
@@ -59,6 +59,8 @@ export class Sonido {
 			case 'tijera': for (const d of [0, 0.11]) { this.nota(3200, t + d, 0.03, 0.07, 'square', e, 2300); this.soplo(t + d, 0.04, 6200, 0.2, e); } break;
 			case 'timbre': for (const d of [0, 0.16]) { this.nota(2093, t + d, 0.35, 0.12, 'sine', e); this.nota(2637, t + d + 0.02, 0.3, 0.08, 'sine', e); } break;
 			case 'choque': this.soplo(t, 0.16, 500, 0.5, e); m(147, 0, 0.4); break;
+			case 'cuerda': { const a = [[262, 330, 392, 523], [220, 262, 330, 440], [175, 220, 262, 349], [196, 247, 294, 392]][k % 4]; [0, 1, 2, 3, 2, 1].forEach((n, i) => this.nota(a[n], t + i * 0.13, 0.5, 0.16, 'triangle', e)); break; }
+			case 'bocina': for (const d of [0, 0.24]) for (const f of [349, 440]) this.nota(f, t + d, 0.17, 0.1, 'square', e); break;
 			case 'llega': [659, 880, 1109].forEach((f, i) => m(f, i * 0.07, 0.35)); break;
 		}
 	}
