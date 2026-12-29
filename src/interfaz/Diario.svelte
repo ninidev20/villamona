@@ -14,7 +14,7 @@
 	const dia = $derived(j.hoy), fi = $derived(fiestaDe(dia)), cl = $derived(climaDe(dia)), l = $derived(logros(j.p)), pct = $derived(total(l));
 	const h = (n: number) => { const q = Math.round(n); return `${q % 12 || 12} ${q < 12 ? 'a. m.' : 'p. m.'}`; };
 	const tiempo = $derived(cl === 'lluvia' ? `Llueve de ${h(horasDeLluvia(dia)[0])} a ${h(horasDeLluvia(dia)[1])}` : cl === 'estrellas' ? 'Cielo claro. Desde las 7 p. m. caen estrellas: pide un deseo en el muelle o en la laguna' : 'Sol todo el día');
-	const gente = $derived((void j.p.hora, VECINOS.map((v) => ({ v, ...j.donde(v.id) }))));
+	const gente = $derived((void j.hora, VECINOS.map((v) => ({ v, ...j.donde(v.id) }))));
 </script>
 <div class="telon"><section class="cuadro" aria-label="Diario">
 	<header><h2>Diario</h2><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>

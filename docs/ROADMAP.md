@@ -20,6 +20,7 @@ Quien paga recibe, sin compras dentro del juego y sin anuncios:
 | Mascotas | Ninguna | 6, que también se visten |
 | Fotos | Tomarlas | Tomarlas y colgarlas en la casa |
 | Amigos | Visitar | Visitar y ser visitado, hasta 8 |
+| Gente al azar | La plaza | La plaza |
 
 Son unas 10 a 15 horas para verlo todo a ritmo tranquilo. Ese número es una meta y se mide en la etapa 10. Al pagar se sigue con la misma partida.
 
@@ -30,6 +31,9 @@ Son unas 10 a 15 horas para verlo todo a ritmo tranquilo. Ese número es una met
 - Carga al instante. Lo primero que baja pesa menos de 300 KB con gzip; lo demás llega sin frenar el juego.
 - Se juega con teclado, ratón y dedos, desde 320 px de ancho.
 - Sin registro para probar la demo. Código AGPL-3.0-or-later.
+
+## Cómo se reparte la carga
+En la web, los trabajos llegan aparte cuando ya se está jugando: la página pesa 253 KB y los trabajos 44 KB. La versión de un solo archivo, la de la página de prueba, lleva todo adentro.
 
 ## Decisiones de diseño (28 dic 2026)
 - **Lo básico se vende desde el principio. Lo especial se abre haciéndose amigo de los vecinos.** Así hay algo que buscar sin que nadie se quede sin decorar.
@@ -142,11 +146,28 @@ Versión 0.5, 29 dic 2026.
 
 **Está lista cuando** alguien que nunca lo ha visto llega solo a su primer encargo en menos de cinco minutos.
 
-## Etapa 9. Amigos en serio
-**Entra**
-- Salas en línea encendidas, con código e invitación por enlace.
+## Etapa 9. Solo, con amigos o con gente al azar
+Pedida el 29 dic 2026 y adelantada. La primera parte ya está hecha (versión 0.7), probada en la propia máquina y **sin encender**.
+
+**Primera parte ✓**
+- Tres formas de jugar: solo, con amigos por código o enlace, o en la plaza con gente al azar.
+- Las salas corren en Cloudflare, con la misma lógica que se prueba aquí: `bun run nube`.
+- Reglas de cuidado: dejar de ver a alguien, pedir que salga, y sacar a alguien de la casa.
+
+**Decidido por NiniDev20 (29 dic 2026)**
+- A los desconocidos se les encuentra en el centro.
+- A tu casa solo entra quien tú invites.
+
+**Decisiones de esta parte** (se pueden cambiar)
+- En la plaza nadie ve tu nombre: cada quien tiene un apodo, como Tucán Valiente. El servidor bota cualquier texto que no salga de las listas del juego.
+- Se habla con gestos y diez frases. No hay chat escrito.
+- Quien viene de la plaza a tu casa no mueve muebles, a menos que se lo permitas.
+- Diez personas por plaza. Se llena primero la que ya tiene gente.
+- Para sacar a alguien de la plaza lo tiene que pedir más de la mitad, y mínimo dos personas. No vuelve a esa plaza en diez minutos.
+- La plaza tiene su propio reloj, igual para todos. Tu día sigue como iba.
+
+**Segunda parte: entra**
 - Regalos entre amigos, fiestas en casa y trabajos en pareja.
-- Reglas de cuidado: sacar a alguien, cerrar la casa y no mostrar datos de nadie.
 
 **Está lista cuando** cuatro personas en cuatro aparatos juegan media hora sin que nadie se caiga.
 **Espera permiso:** encender las salas.
@@ -177,4 +198,4 @@ Versión 0.5, 29 dic 2026.
 - Teléfono real, Firefox y Safari.
 - Sonido y música de oído.
 - Cuadros por segundo en un aparato real.
-- Dos personas reales en la misma sala.
+- Dos personas reales en la misma sala, y la plaza con gente de verdad.

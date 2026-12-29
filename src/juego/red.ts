@@ -1,17 +1,19 @@
-// Jugar con amigos. El juego solo conoce un «Canal»: dice cómo estoy, manda recados y avisa quién está.
+// Jugar con más gente. El juego solo conoce un «Canal»: dice cómo estoy, manda recados y avisa quién está.
 // Hoy hay tres: la sala de la página privada de Claude, el Worker propio (Durable Object, sin encender) y
-// dos pestañas del mismo navegador, que sirve para probar.
+// dos pestañas del mismo navegador, que sirve para probar. La plaza, con gente al azar, solo va por el Worker.
 import { codigoNuevo } from '../nucleo/partida';
 
 export interface Canal {
 	readonly yo: string;
 	/** Mi estado completo: el último es el que vale. */
 	estado(e: object): void;
-	/** Un recado para todos. Puede perderse: nada importante depende de que llegue. */
-	enviar(m: object): void;
+	/** Un recado para todos, o para una sola persona. Puede perderse: nada importante depende de que llegue. */
+	enviar(m: object, a?: string): void;
+	/** Pedir que saquen a alguien. En una casa manda quien la abrió; en la plaza, la mayoría. */
+	sacar(id: string): void;
 	cerrar(): void;
 }
-export interface Oidos { estado(id: string, e: unknown): void; mensaje(id: string, m: unknown): void; seFue(id: string): void; cayo(motivo: string): void }
+export interface Oidos { estado(id: string, e: unknown): void; mensaje(id: string, m: unknown): void; seFue(id: string): void; cayo(motivo: string): void; /** El apodo que tocó en la plaza, si el pedido ya lo tenía alguien. */ apodo?(a: unknown): void }
 
 interface Quien { peer: string; sameTab: boolean; presence?: Record<string, unknown> }
 interface Sala { emit(t: string, d: unknown): Promise<void>; on(t: string, f: (m: Quien & { data?: unknown }) => void, e?: (e: { code: string }) => void): () => void; presence(p: Record<string, unknown>): Promise<void>; peers(): readonly Quien[]; onPeers(f: (c: { peers: readonly Quien[]; left: readonly Quien[]; joined: readonly Quien[]; updated: readonly Quien[] }) => void, e?: (e: { code: string }) => void): () => void; leave?(): Promise<void> }
@@ -26,18 +28,18 @@ async function porClaude(codigo: string, o: Oidos): Promise<Canal> {
 	let yo = s.peers().find((q) => q.sameTab)?.peer ?? '';
 	quita.push(s.onPeers((c) => { for (const q of c.peers) if (q.sameTab) yo = q.peer; for (const q of [...c.joined, ...c.updated]) if (!q.sameTab && q.presence && Object.keys(q.presence).length) o.estado(q.peer, q.presence.e); for (const q of c.left) if (!q.sameTab) o.seFue(q.peer); }, mal));
 	quita.push(s.on('v', (m) => { if (!m.sameTab) o.mensaje(m.peer, m.data); }, mal));
-	return { get yo() { return yo; }, estado: (e) => void s.presence({ e }).catch(() => {}), enviar: (m) => void s.emit('v', m).catch((e: { code?: string }) => { if (e?.code === 'not_permitted') o.cayo('Para jugar juntos aquí hace falta permiso de colaborar en la página. Pídeselo a quien te invitó.'); }), cerrar: () => { quita.forEach((f) => f()); void s.leave?.().catch(() => {}); } };
+	return { get yo() { return yo; }, estado: (e) => void s.presence({ e }).catch(() => {}), sacar: (id) => void s.emit('v', { t: 'fuera', a: id }).catch(() => {}), enviar: (m, a) => void s.emit('v', a ? { ...m, a } : m).catch((e: { code?: string }) => { if (e?.code === 'not_permitted') o.cayo('Para jugar juntos aquí hace falta permiso de colaborar en la página. Pídeselo a quien te invitó.'); }), cerrar: () => { quita.forEach((f) => f()); void s.leave?.().catch(() => {}); } };
 }
-type Sobre = { de: string; e?: object; m?: object; adios?: 1 };
+type Sobre = { de: string; e?: object; m?: object; a?: string; x?: 'fuera'; adios?: 1; yo?: string; apodo?: unknown };
 /** Lo común a los canales que solo reparten mensajes: repetir mi estado y notar los silencios. */
 function reparte(manda: (s: Sobre) => void, o: Oidos, cierra: () => void): { canal: Canal; llega(s: Sobre): void } {
-	const yo = codigoNuevo(), vistos = new Map<string, number>(); let mio: object | null = null, ultimo = 0;
+	let yo = codigoNuevo(); const vistos = new Map<string, number>(); let mio: object | null = null, ultimo = 0;
 	const late = setInterval(() => { const t = Date.now(); if (mio && t - ultimo > 1500) { ultimo = t; manda({ de: yo, e: mio }); } for (const [k, v] of vistos) if (t - v > 9000) { vistos.delete(k); o.seFue(k); } }, 500);
 	const irse = () => manda({ de: yo, adios: 1 });
 	addEventListener('pagehide', irse);
 	return {
-		canal: { yo, estado: (e) => { mio = e; ultimo = Date.now(); manda({ de: yo, e }); }, enviar: (m) => manda({ de: yo, m }), cerrar: () => { irse(); clearInterval(late); removeEventListener('pagehide', irse); cierra(); } },
-		llega: (s) => { if (!s || typeof s.de !== 'string' || s.de === yo) return; if (s.adios) { vistos.delete(s.de); o.seFue(s.de); return; } vistos.set(s.de, Date.now()); if (s.e) o.estado(s.de, s.e); if (s.m) o.mensaje(s.de, s.m); }
+		canal: { get yo() { return yo; }, estado: (e) => { mio = e; ultimo = Date.now(); manda({ de: yo, e }); }, enviar: (m, a) => manda({ de: yo, m, a }), sacar: (a) => manda({ de: yo, a, x: 'fuera', m: { t: 'fuera', a } }), cerrar: () => { irse(); clearInterval(late); removeEventListener('pagehide', irse); cierra(); } },
+		llega: (s) => { if (typeof s?.yo === 'string') { yo = s.yo; return; } if (s?.apodo) { o.apodo?.(s.apodo); return; } if (!s || (s.a && s.a !== yo && !s.x) || typeof s.de !== 'string' || s.de === yo) return; if (s.adios) { vistos.delete(s.de); o.seFue(s.de); return; } vistos.set(s.de, Date.now()); if (s.e) o.estado(s.de, s.e); if (s.m) o.mensaje(s.de, s.m); }
 	};
 }
 function porPestanas(codigo: string, o: Oidos): Canal {
@@ -45,26 +47,39 @@ function porPestanas(codigo: string, o: Oidos): Canal {
 	b.onmessage = (e) => r.llega(e.data as Sobre);
 	return r.canal;
 }
-/** El Worker propio: `servidor/sala.ts`. Reintenta solo si se corta. */
-function porServidor(url: string, codigo: string, o: Oidos): Promise<Canal> {
+/** El Worker propio: `servidor/sala.ts`. Reintenta solo si se corta. `ruta` dice a dónde, y en la plaza puede cambiar. */
+function porServidor(url: string, ruta: (llenas: string[]) => Promise<string>, o: Oidos, plaza = false): Promise<Canal> {
 	return new Promise((listo, falla) => {
-		let ws: WebSocket, fuera = false, abierto = false, intentos = 0;
-		const r = reparte((s) => { if (ws?.readyState === 1) ws.send(JSON.stringify(s)); }, o, () => { fuera = true; ws.close(); });
-		const abrir = () => {
-			ws = new WebSocket(`${url.replace(/^http/, 'ws')}/sala/${codigo}`);
-			ws.onopen = () => { intentos = 0; if (!abierto) { abierto = true; listo(r.canal); } };
-			ws.onmessage = (e) => { try { r.llega(JSON.parse(String(e.data)) as Sobre); } catch { /* basura */ } };
-			ws.onclose = (e) => { if (fuera) return; if (e.code === 4000) { fuera = true; const t = 'Esa casa ya está llena.'; if (abierto) o.cayo(t); else falla(new Error(t)); return; } if (++intentos > 5) { fuera = true; const t = 'No se pudo llegar a la sala. Revisa tu conexión.'; if (abierto) o.cayo(t); else falla(new Error(t)); return; } setTimeout(abrir, Math.min(8000, 400 * 2 ** intentos)); };
+		let ws: WebSocket | null = null, fuera = false, abierto = false, intentos = 0; const llenas: string[] = [];
+		const r = reparte((s) => { if (ws?.readyState === 1) ws.send(JSON.stringify(s)); }, o, () => { fuera = true; ws?.close(); }), fin = (t: string) => { fuera = true; if (abierto) o.cayo(t); else falla(new Error(t)); };
+		const otra = () => { if (fuera) return; if (++intentos > 5) { fin('No se pudo llegar a la sala. Revisa tu conexión.'); return; } setTimeout(() => void abrir(), Math.min(8000, 400 * 2 ** intentos)); };
+		const abrir = async () => {
+			let a: string; try { a = await ruta(llenas); } catch { otra(); return; } if (fuera) return;
+			const w = (ws = new WebSocket(`${url.replace(/^http/, 'ws')}${a}`));
+			w.onopen = () => { if (!abierto) { abierto = true; listo(r.canal); } };
+			w.onmessage = (e) => { intentos = 0; try { r.llega(JSON.parse(String(e.data)) as Sobre); } catch { /* basura */ } };
+			w.onclose = (e) => {
+				if (fuera) return;
+				if (e.code === 4000 && plaza) { llenas.push(a.match(/plaza\/(\w{8})/)![1]); otra(); return; }
+				if (e.code === 4000) fin('Esa casa ya está llena.'); else if (e.code === 4003) fin(plaza ? 'Varias personas pidieron que salieras de la plaza.' : 'Quien vive en esa casa cerró la puerta.'); else otra();
+			};
 		};
-		abrir();
+		void abrir();
 	});
 }
 export const SERVIDOR = (import.meta.env?.VITE_SALAS as string | undefined) ?? '';
 export function hayCanal(): 'claude' | 'servidor' | 'pestanas' | '' { if (enClaude()) return 'claude'; if (SERVIDOR) return 'servidor'; return location.hash.includes('prueba') || /^(localhost|127\.)/.test(location.hostname) ? 'pestanas' : ''; }
-export async function abrirCanal(codigo: string, o: Oidos): Promise<Canal> {
+const base = () => (SERVIDOR.startsWith('http') ? SERVIDOR : location.origin + SERVIDOR), falsa = () => { const i = new URLSearchParams(location.search).get('ip'); return i && /^(localhost|127\.)/.test(location.hostname) ? `ip=${i}` : ''; };
+/** ¿Se puede ir a la plaza con gente al azar? */
+export const hayPlaza = () => ['servidor', 'pestanas'].includes(hayCanal());
+export function abrirPlaza(o: Oidos): Promise<Canal> {
+	if (hayCanal() === 'pestanas') return Promise.resolve(porPestanas('plaza', o));
+	return porServidor(base(), async (no) => { const q = await fetch(`${base()}/plaza${no.length ? `?no=${no.join('.')}` : ''}`); if (!q.ok) throw new Error('puerta'); const { codigo } = (await q.json()) as { codigo: string }; if (!/^[a-z0-9]{8}$/.test(codigo)) throw new Error('puerta'); const f = falsa(); return `/plaza/${codigo}${f ? `?${f}` : ''}`; }, o, true);
+}
+export async function abrirCanal(codigo: string, o: Oidos, clave = ''): Promise<Canal> {
 	const c = hayCanal();
 	if (c === 'claude') return porClaude(codigo, o);
-	if (c === 'servidor') return porServidor(SERVIDOR.startsWith('http') ? SERVIDOR : location.origin + SERVIDOR, codigo, o);
+	if (c === 'servidor') { const q = [clave && `d=${clave}`, falsa()].filter(Boolean).join('&'); return porServidor(base(), () => Promise.resolve(`/sala/${codigo}${q ? `?${q}` : ''}`), o); }
 	if (c === 'pestanas') return porPestanas(codigo, o);
 	throw new Error('Jugar con amigos todavía no está encendido aquí.');
 }

@@ -22,7 +22,7 @@
 	"include": [
 		"src",
 		"pruebas",
-		"servidor/local.ts",
+		"servidor",
 		"vite.config.ts",
 		"herramientas"
 	]
