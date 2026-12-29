@@ -2928,5 +2928,13 @@
 	"De La Percha": "From La Percha",
 	"En La Percha venden conjuntos enteros. Los que completes salen también aquí.": "La Percha sells complete outfits. The ones you finish show up here too.",
 	"Lo que trae {}": "What {0} includes",
-	"Completar": "Complete"
+	"Completar": "Complete",
+	"Mañana te espera el próximo. Si faltas un día no pierdes nada.": "The next one is waiting for you tomorrow. If you miss a day you lose nothing.",
+	"¡Calendario completo!": "Calendar complete!",
+	"Abriste los 30 regalos, y este ya está guardado en tu casa. Mañana empieza otro con premios nuevos, y ya puedes ver cuáles son.": "You opened all 30 gifts, and this one is already stored in your house. Another one starts tomorrow with new prizes, and you can already see what they are.",
+	"Ya abriste el tuyo": "You already opened yours",
+	"Otro calendario, con 30 premios nuevos": "Another calendar, with 30 new prizes",
+	"Mañana": "Tomorrow",
+	"Día {}": "Day {0}",
+	"Día {}: {}{}": "Day {0}: {1}{2}"
 }

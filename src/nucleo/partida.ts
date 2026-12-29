@@ -21,8 +21,8 @@ export interface Partida {
 	nombre: string;
 	/** Lo escribió la persona aquí: ya no lo cambia el de su cuenta. */
 	nombrePropio: boolean;
-	/** El calendario de regalos: cuántos abrió y qué día de verdad fue el último. */
-	regalos: { n: number; dia: string };
+	/** El calendario de regalos: cuántos abrió, qué día de verdad fue el último, qué calendario va y sus 30 regalos. */
+	regalos: { n: number; dia: string; cual: number; l: string[] };
 	dinero: number;
 	aspecto: Aspecto;
 	/** Ropa comprada. */
@@ -80,9 +80,11 @@ export const TAMANOS = [1, 1.15, 1.3] as const;
 export type Letra = (typeof TAMANOS)[number];
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', nombrePropio: false, regalos: { n: 0, dia: '' }, dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, orilla: orillaNueva(), amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, pinata: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true, letra: 1, quieto: null, zurdo: false, nombres: false, teclas: {} } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', nombrePropio: false, regalos: { n: 0, dia: '', cual: -1, l: [] }, dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, orilla: orillaNueva(), amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, pinata: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true, letra: 1, quieto: null, zurdo: false, nombres: false, teclas: {} } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
+/** Un regalo escrito del calendario: «90» son monedas, «m:sofa» un mueble y «r:gorra» una prenda. */
+const esRegalo = (t: unknown) => typeof t === 'string' && (/^\d{1,3}$/.test(t) || (t.startsWith('m:') && MUEBLE.has(t.slice(2))) || (t.startsWith('r:') && PRENDA.has(t.slice(2))));
 export function leerPartida(q: unknown, yo: string): Partida {
 	const p = nuevaPartida(yo), o = q as Partida;
 	if (!o || typeof o !== 'object') return p;
@@ -102,7 +104,7 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.hora = ((Number(o.hora) || 9) % 24 + 24) % 24;
 	const ent = (v: unknown, tope: number) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(tope, Math.floor(v))) : 0);
 	p.dia = ent(o.dia, 1e6);
-	if (o.regalos && typeof o.regalos === 'object') p.regalos = { n: ent(o.regalos.n, 1e6), dia: typeof o.regalos.dia === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.regalos.dia) ? o.regalos.dia : '' };
+	if (o.regalos && typeof o.regalos === 'object') p.regalos = { n: ent(o.regalos.n, 1e6), dia: typeof o.regalos.dia === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.regalos.dia) ? o.regalos.dia : '', cual: -1, l: [] }; if (Array.isArray(o.regalos?.l) && o.regalos.l.length === 30 && o.regalos.l.every(esRegalo)) p.regalos = { ...p.regalos, cual: ent(o.regalos.cual, 1e5), l: [...o.regalos.l] };
 	const dia = (v: unknown) => (Number.isInteger(v) && (v as number) >= -1 && (v as number) <= 1e6 ? (v as number) : -1);
 	if (o.fiestas && typeof o.fiestas === 'object') for (const f of FIESTAS) { const q = o.fiestas[f.id]; if (q && typeof q === 'object' && ent(q.veces, 1e6)) p.fiestas[f.id] = { veces: ent(q.veces, 1e6), dia: dia(q.dia) }; }
 	if (o.deseos && typeof o.deseos === 'object') p.deseos = { n: ent(o.deseos.n, 1e6), noche: dia(o.deseos.noche) }; p.ganga = dia(o.ganga); p.pinata = dia(o.pinata);
