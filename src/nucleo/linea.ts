@@ -10,6 +10,8 @@ export type Apodo = [quien: number, como: number];
 // Todos los adjetivos valen igual con cualquier palabra, y ninguno dice si alguien es hombre o mujer.
 export const apodoNuevo = (r = Math.random): Apodo => [Math.floor(r() * QUIEN.length), Math.floor(r() * COMO.length)];
 export function leerApodo(q: unknown): Apodo { const [a, b] = Array.isArray(q) ? q : []; return [Number.isInteger(a) && a >= 0 && a < QUIEN.length ? a : 0, Number.isInteger(b) && b >= 0 && b < COMO.length ? b : 0]; }
+/** Para quien no escribió su nombre: una palabra corta, distinta de la de los demás. */
+export const nombreLibre = (r = Math.random) => QUIEN[Math.floor(r() * QUIEN.length)];
 export const escribeApodo = (a: Apodo) => `${QUIEN[a[0]]} ${COMO[a[1]]}`;
 /** El primero libre a partir del que se pidió: en una plaza no hay dos con el mismo. */
 export function apodoLibre(a: Apodo, usados: Apodo[]): Apodo { const T = QUIEN.length * COMO.length; for (let k = 0, n = a[1] * QUIEN.length + a[0]; k < T; k++, n = (n + 7) % T) { const q: Apodo = [n % QUIEN.length, Math.floor(n / QUIEN.length)]; if (!usados.some((u) => u[0] === q[0] && u[1] === q[1])) return q; } return a; }

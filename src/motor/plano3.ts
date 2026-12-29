@@ -18,7 +18,9 @@ export const CAJAS3: number[][] = [
 	// El campamento, la mesa de la radio.
 	[4.2, -9.4, 7.0, -7.0], [-12.2, 9.4, -9.4, 10.5]
 ];
-export const REDONDOS3: number[][] = [[FOGATA.x, FOGATA.z, 0.5], [TELESCOPIO.x, TELESCOPIO.z, 0.32], ...FAROLES3.map(([x, z]) => [x, z, 0.12]), [-14.6, 3.0, 0.3], [5.4, 9.4, 0.35], [-1.6, 9.6, 0.35], [-13.6, 11.9, 0.35], [10.9, 8.6, 0.35], [10.6, -8.2, 0.35], [3.35, 1.6, 0.14], [-7.0, 2.5, 0.2]];
+export const REDONDOS3: number[][] = [[FOGATA.x, FOGATA.z, 0.5], [TELESCOPIO.x, TELESCOPIO.z, 0.32], ...FAROLES3.map(([x, z]) => [x, z, 0.12]), [-14.6, 3.0, 0.3], [5.4, 9.4, 0.35], [-1.6, 9.6, 0.35], [-13.6, 11.9, 0.35], [10.9, 8.6, 0.35], [10.6, -8.2, 0.8], [3.35, 1.6, 0.14], [-7.0, 2.5, 0.2],
+	// Las patas del arco, los pinos bajitos y los arbustos.
+	[-14.7, 3.0, 0.72], [-15.6, 3.5, 0.3], [-15.6, 7.3, 0.25], [-14.9, 8.4, 0.5], [-9.0, 9.7, 0.15], [-6.5, -5.0, 0.88], [-4.2, -6.5, 1.15], [14.9, -8.4, 0.7], [15.0, -4.4, 0.75], [2.6, 12.2, 0.42], [8.6, 11.7, 0.6], [6.2, 0.1, 0.6], [11.3, 0.4, 0.48], [11.2, 5.2, 0.42], [-3.2, 3.6, 0.42], [-3.2, 12.2, 0.42]];
 export const LIMITE3 = { x0: -16.4, x1: 15.6, z0: -9.5, z1: 20 };
 export const BANCAS3: [number, number, number][] = [[4.7, -2.75, 0], [0.2, 11.6, 0], [-13.0, 4.0, Math.PI], [9.4, 5.9, Math.PI]];
 /** Troncos alrededor de la fogata: también son para sentarse. */
@@ -27,5 +29,5 @@ export const ALTOS3: number[][] = [[-14, -7.4, -5, 0.4, 4.2], [-2.8, 2.8, -5, 0.
 /** Altura del piso: la escalera sube de a poquito y el muelle va derecho. */
 export function suelo3(x: number, z: number): number {
 	const a = ALTO3, e = ESCALERA; if (x > a.x0 && z < a.z1 && z > a.z0 - 1) return a.y; if (x > e.x0 - 0.1 && x < e.x1 + 0.1 && z >= e.z0 && z < e.z1) return (a.y * (e.z1 - z)) / (e.z1 - e.z0);
-	return z > MUELLE3.z0 && x > MUELLE3.x0 - 0.1 && x < BRAZO3.x1 + 0.1 ? 0.12 : 0;
+	return (z > 12.45 && x > MUELLE3.x0 - 0.1 && x < MUELLE3.x1 + 0.1) || (z > BRAZO3.z0 - 0.1 && x > MUELLE3.x0 - 0.1 && x < BRAZO3.x1 + 0.1) ? 0.12 : 0;
 }

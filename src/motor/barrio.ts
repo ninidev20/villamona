@@ -59,11 +59,14 @@ export function banca(f: Forma, x: number, z: number, g: number, c: number) { f.
 
 /** Lo que estorba al caminar: cajas x0 z0 x1 z1, y redondos x z radio. */
 export const CAJAS: number[][] = [[-11.4, -5, -5.6, 0.55], [-3, -5, 3, 0.35], [5.6, -5, 11.4, 0.55], [-3, 0.2, -0.75, 1.35], [0.75, 0.2, 3, 1.35], [10.7, 2.3, 12.5, 4.0], [-3.0, 6.6, -1.4, 7.2], [-15, 13.7, -9.9, 20], [-8.3, 13.7, 15, 20], [-14.1, 0.1, -11.75, 1.55]];
-export const REDONDOS: number[][] = [[3.4, 6.2, 1.05], [-4.6, 5.3, 0.2], [9.4, 7.6, 0.2], [-14.2, 6.2, 0.25], [6.6, 8.7, 0.25], [-2.6, 10.1, 0.25], [12.9, 9.4, 0.25], [-4.35, 1.9, 0.12], [4.35, 1.9, 0.12], [-6.4, 8.6, 0.12], [8.35, 5.15, 0.3], [-3.45, 1.5, 0.14], ...MATAS.map(([x, z]) => [x, z, 0.34])];
+export const REDONDOS: number[][] = [[3.4, 6.2, 1.05], [-4.6, 5.3, 0.2], [9.4, 7.6, 0.2], [-14.2, 6.2, 0.25], [6.6, 8.7, 0.25], [-2.6, 10.1, 0.25], [12.9, 9.4, 0.25], [-4.35, 1.9, 0.12], [4.35, 1.9, 0.12], [-6.4, 8.6, 0.12], [8.35, 5.15, 0.3], [-3.45, 1.5, 0.14],
+	// Arbustos, macetas y los postes del muelle.
+	[-12.6, 8.0, 0.6], [-6.3, 5.4, 0.42], [1.4, 9.5, 0.42], [11.8, 6.6, 0.55], [12.3, 0.4, 0.45], [-11.6, 1.8, 0.12], [3.4, 1.5, 0.15], [-9.8, 12.6, 0.1], [-8.4, 12.6, 0.1],
+	...MATAS.map(([x, z]) => [x, z, 0.34])];
 export const LIMITE = { x0: -14, x1: 14, z0: 0.2, z1: 19.2 };
 export const MUELLE = { x0: -9.8, x1: -8.4, z0: 12.2, z1: 19.2 };
 /** Altura del piso en la calle: la playa baja hacia el mar y el muelle va derecho. */
-export const suelo = (x: number, z: number) => (x > MUELLE.x0 - 0.05 && x < MUELLE.x1 + 0.05 && z > MUELLE.z0 ? 0.12 : z > 10.2 ? -Math.min(0.62, (z - 10.2) * 0.13) : 0);
+export const suelo = (x: number, z: number) => (x > MUELLE.x0 - 0.05 && x < MUELLE.x1 + 0.05 && z > 10.2 ? (z > MUELLE.z0 - 0.05 ? 0.12 : 0) : z > 10.2 ? -Math.min(0.62, (z - 10.2) * 0.13) : 0);
 export const FAROLES: [number, number][] = [[-4.35, 1.9], [4.35, 1.9], [-6.4, 8.6]];
 
 /** Un arco con letrero para pasar de un barrio a otro. Cruza la vía a lo largo de Z. */
