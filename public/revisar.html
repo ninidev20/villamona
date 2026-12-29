@@ -5,7 +5,7 @@
 <script>
 // Prueba las salas con dos visitantes de mentira, en un código al azar para no molestar a nadie. No guarda nada.
 const base = location.pathname.replace(/\/[^/]*$/, ''), ws = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}`, letras = (l) => [...l].map((v) => 'abcdefghjkmnpqrstuvwxyz23456789'[v % 31]).join(''), azar = (n) => letras(crypto.getRandomValues(new Uint8Array(n)));
-const entra = (r) => new Promise((s, f) => { const w = new WebSocket(ws + r), o = []; w.onmessage = (e) => { try { o.push(JSON.parse(e.data)); } catch {} }; w.onopen = () => s({ w, o }); w.onclose = (e) => f(new Error(`cerró ${e.code}`)); setTimeout(() => f(new Error('no contestó')), 8000); });
+const entra = (r) => new Promise((s, f) => { const w = new WebSocket(ws + r), o = []; w.onmessage = (e) => { try { o.push(JSON.parse(e.data)); } catch {} }; w.onopen = () => s({ w, o }); w.onclose = async (e) => { const c = e.code === 1006 ? await fetch(base + r.split('?')[0], { method: 'POST' }).then((q) => q.status, () => 0) : 0; f(new Error(c === 426 ? 'la sala contesta, pero esta red o este navegador no deja pasar la conexión en vivo (WebSocket)' : `cerró ${e.code}${c ? `, contestó ${c}` : ''}`)); }; setTimeout(() => f(new Error('no contestó')), 8000); });
 const hasta = async (f) => { for (let k = 0; k < 80; k++) { if (f()) return; await new Promise((r) => setTimeout(r, 100)); } throw new Error('no llegó'); };
 const lista = document.getElementById('l'); let malas = 0;
 const paso = async (t, f) => { const li = document.createElement('li'); li.textContent = t; lista.append(li); try { await f(); li.className = 'si'; } catch (e) { malas++; li.className = 'no'; li.textContent = `${t}: ${e.message}`; } };
