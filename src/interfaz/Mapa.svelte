@@ -47,4 +47,5 @@
 	@media (orientation: portrait) { section { max-height: none; padding: 8px 8px; } h2 { font-size: 28px; } .dos { flex-direction: column; gap: 6px; } .plano { width: min(100% - 6px, 48vh); height: auto; align-self: center; } nav { gap: 2px; } }
 	@media (max-width: 400px) { nav .boton { font-size: 17px; padding-inline: 6px; gap: 4px; } } @media (max-height: 480px) { h2 { font-size: 25px; } section { padding: 6px 10px; gap: 2px; } }
 	@media (prefers-reduced-motion: reduce) { .yo .cara { animation: none; } }
+	@media (max-width: 345px) { nav { gap: 4px; } nav .boton { padding-inline: 4px; gap: 3px; font-size: 16px; } }
 </style>

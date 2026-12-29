@@ -53,9 +53,14 @@ try {
 		// Una camina y la otra la ve moverse.
 		await boton(c, 'Cerrar').click().catch(() => {}); oido.clear(); dicho.clear(); // Sin tarjeta de video el juego va a pocos cuadros por segundo: se le da tiempo, yendo y viniendo.
 		const t0 = Date.now(); for (let k = 0; oido.size < 4 && k < 12; k++) { const q = ['KeyS', 'KeyA', 'KeyD', 'KeyW'][k % 4]; await a.keyboard.down(q); await a.waitForTimeout(2500); await a.keyboard.up(q); } await a.waitForTimeout(1500); const s = ((Date.now() - t0) / 1000).toFixed(0), t = `Lola mandó ${dicho.size} posiciones y Beto oyó ${[...dicho].filter((q) => oido.has(q)).length}, en ${s} s`; if (oido.size < 4 || [...dicho].filter((q) => oido.has(q)).length < dicho.size * 0.8) mal.push(`plaza: ${t}`); else cuenta(`plaza: ${t}`); for (const p of [a, c]) await p.context().close();
-		// Un amigo que entra con el enlace de la casa.
-		const d = await abre({}, 'Lola'); await d.getByRole('button', { name: 'Con amigos' }).click(); if (await boton(d, 'Abrir mi casa').isVisible().catch(() => false) || !(await d.locator('.codigo').isVisible().catch(() => false))) { await boton(d, 'Abrir mi casa').waitFor({ timeout: 15000 }); await boton(d, 'Abrir mi casa').click(); }
+		// Un amigo que entra con el enlace: llega al pueblito con su propia casa, y entra a la de quien le invitó.
+		const abrir = (p) => p.getByRole('button', { name: /^Abrir (mi casa|el pueblito)$/ }).first();
+		const d = await abre({}, 'Lola'); await d.getByRole('button', { name: 'Con amigos' }).click(); if (await abrir(d).isVisible().catch(() => false) || !(await d.locator('.codigo').isVisible().catch(() => false))) { await abrir(d).waitFor({ timeout: 15000 }); await abrir(d).click(); }
 		const codigo = (await d.locator('.codigo').textContent({ timeout: 20000 })).trim(), v = await abre({}, 'Beto', `${url}#casa-${codigo}`); await v.locator('.jugar').click(); await d.locator('li', { hasText: 'Beto' }).waitFor({ timeout: 45000 }); await v.waitForTimeout(2500); await foto(v, 'visita'); await foto(d, 'casa-abierta'); cuenta('casa: Beto entró con el enlace y Lola lo ve en su lista');
+		if (await v.evaluate(() => 'villa' in window)) {
+			await v.waitForFunction(() => villa.lugar === 'pueblito' && villa.pueblo.otros.size === 1, null, { timeout: 30000 }); await v.waitForTimeout(1500); await foto(v, 'pueblito'); await v.evaluate(() => villa.tocarPuerta([...villa.pueblo.otros.keys()][0])); await v.waitForFunction(() => villa.lugar === 'casa' && villa.anfitrion, null, { timeout: 20000 }); await foto(v, 'pueblito-casa');
+			await d.evaluate(() => villa.cerrarPuerta(true)); await v.waitForFunction(() => villa.lugar === 'pueblito' && !villa.ajena, null, { timeout: 20000 }); cuenta('pueblito: Beto entró a casa de Lola, y al cerrar ella la puerta salió');
+		}
 	}
 } catch (e) { mal.push(e.message.split('\n').slice(0, 3).join(' ')); await foto(ultima, 'fallo').catch(() => {}); const t = await ultima.evaluate(() => document.body.innerText.slice(0, 400)).catch(() => ''); mal.push(`se veía: ${t.replace(/\s+/g, ' ')}`); }
 await b.close(); for (const m of [...new Set(mal)].slice(0, 8)) console.log(`::error title=${cual}::${m}`); if (mal.length) process.exit(1); cuenta('todo bien');
