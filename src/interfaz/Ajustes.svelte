@@ -3,16 +3,20 @@
 	import { HAY_IDIOMAS, INGLES, otroIdioma } from '../idioma';
 	import { NOMBRE, VERSION } from '../nombre';
 	import { cambiarTecla, nombreTecla, sirveTecla, TECLAS, teclaDe } from '../nucleo/teclas';
+	import { nombreLimpio, TOPE_NOMBRE } from '../nucleo/partida';
 	import { ENTRAR } from '../juego/cuenta';
 	import Cuenta from './Cuenta.svelte';
+	import Recreo from './Recreo.svelte';
 	import Icono from './Icono.svelte';
 	let { j }: { j: Juego } = $props();
-	let cambia = $state('');
+	let cambia = $state(''), nombre = $state('');
+	const ponNombre = (n: string) => { if (j.llamarse(n)) { nombre = ''; j.decir(`Listo: ahora te llamas ${j.p.nombre}`); } };
 	/** Espera la tecla nueva. Escape deja la que estaba. */
 	function oye(e: KeyboardEvent) { if (!cambia) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Escape') { cambia = ''; return; } if (!sirveTecla(e.code)) return; j.p.ajustes.teclas = cambiarTecla($state.snapshot(j.p.ajustes.teclas), cambia, e.code); cambia = ''; j.guardarPronto(); }
 	const LETRA = [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Más grande']] as const, pon = <K extends keyof typeof j.p.ajustes>(k: K, v: (typeof j.p.ajustes)[K]) => { j.p.ajustes[k] = v; j.guardarPronto(); };
-	let copiado = $state(''), pega = $state(''), seguro = $state(false), verCodigo = $state(''); const apartada = j.hayApartada;
+	let copiado = $state(''), pega = $state(''), seguro = $state(false), seVa = $state(false), queda: HTMLElement | undefined = $state(), verCodigo = $state(''); const apartada = j.hayApartada;
 	const vol = (k: 'sonido' | 'musica', v: number) => { j.p.ajustes[k] = v; if (k === 'sonido') j.sonido.volumen = v; else j.sonido.musica = v; j.sonido.ajustar(); if (k === 'sonido') j.sonido.son('toque'); j.guardarPronto(); };
+	$effect(() => queda?.focus());
 	async function copiar() { const t = j.copiarPartida(); try { await navigator.clipboard.writeText(t); copiado = 'Copiada. Pégala en el otro aparato.'; verCodigo = ''; } catch { verCodigo = t; copiado = 'Copia este texto:'; } }
 </script>
 <svelte:window onkeydowncapture={oye} />
@@ -20,6 +24,8 @@
 	<header><h2>Ajustes</h2><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>
 	<div class="rueda cuerpo">
 		{#if j.sesion}<div class="fila cuenta"><Cuenta {j} /><span>{j.sesion === 'sin' ? 'Tu partida te sigue a cualquier aparato.' : 'Tu partida se guarda en tu cuenta.'}</span></div>{/if}
+		<h3>Tu nombre</h3><form class="fila pegar" onsubmit={(e) => { e.preventDefault(); ponNombre(nombre); }}><input id="tu-nombre" type="text" aria-label="Tu nombre" maxlength={TOPE_NOMBRE} autocomplete="off" enterkeyhint="done" placeholder={j.p.nombre} bind:value={nombre} /><button class="boton chico" disabled={!nombreLimpio(nombre) || nombreLimpio(nombre) === j.p.nombre}>Cambiar</button></form>
+		{#if j.nombreCuenta && j.nombreCuenta !== j.p.nombre}<div class="fila cuenta-n"><button class="boton chico" onclick={() => ponNombre(j.nombreCuenta)}>Usar el de mi cuenta: {j.nombreCuenta}</button></div>{/if}
 		<label>Sonidos<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.sonido} oninput={(e) => vol('sonido', +e.currentTarget.value)} /></label>
 		<label>Música<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.musica} oninput={(e) => vol('musica', +e.currentTarget.value)} /></label>
 		<h3>Gráficos</h3><div class="fila">{#each [['auto', 'Automático'], ['alta', 'Más bonito'], ['baja', 'Más liviano']] as const as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.calidad === k} onclick={() => j.ponerCalidad(k)}>{n}</button>{/each}</div>
@@ -43,9 +49,13 @@
 		<details><summary>Qué se guarda y qué se ve</summary><p>Tu partida vive en este aparato. Si entras a tu cuenta de NiniDev20, también se guarda ahí. Para jugar no pedimos correo. Contamos cuánta gente juega, <a href="https://ninidev20.dev/privacidad" target="_blank">sin saber quién eres</a>, y ahí mismo puedes salirte.</p><p>Con amigos, viajan tu nombre, cómo te ves y tu casa, y no se guardan en ningún lado. Con gente al azar solo se ven tu apodo, tu ropa, dónde estás en el centro y las frases que escoges.</p><p>Mientras estás conectado, el servidor usa la dirección de tu internet para frenar a quien moleste. La olvida cuando la plaza se vacía.</p></details>
 		<p class="nota">{NOMBRE} {VERSION} · NiniDev20 · código libre, AGPL</p>
 	</div>
+	<footer>{#if seVa}<p>{j.sinGuardar ? 'Tu partida no se está guardando. Cópiala antes de irte.' : j.sala?.soyDueno ? 'Se cierra la sala para tus visitas. Tu partida queda guardada.' : 'Sales de la sala. Tu partida queda guardada.'}</p><div class="fila"><Recreo {j} t="Sí, salir" /><button class="boton chico va" bind:this={queda} onclick={() => (seVa = false)}>Quedarme</button></div>
+		{:else if j.sala || j.sinGuardar}<button class="boton chico" onclick={() => (seVa = true)}>Salir a NiniDev20</button>{:else}<Recreo {j} t="Salir a NiniDev20" />{/if}</footer>
 </section></div>
 <style>
 	.telon { position: absolute; inset: 0; background: rgb(51 33 79 / 0.45); display: flex; align-items: center; justify-content: center; padding: 12px; } section { max-height: 100%; width: min(500px, 100%); display: flex; flex-direction: column; padding: 14px; }
+	.cuenta { flex-wrap: nowrap; } .cuenta > :global(a) { flex: none; max-width: 60%; } .cuenta-n { margin-top: 6px; }
+	footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-top: 10px; } footer p { flex: 1 1 200px; margin: 0; font-weight: 800; }
 	header { display: flex; align-items: center; } h2 { font-size: 36px; flex: 1; } h3 { font-size: 25px; margin: 14px 0 4px; } .cuerpo { padding-right: 8px; min-height: 0; }
 	label { display: grid; grid-template-columns: 90px 1fr; align-items: center; min-height: 44px; font-weight: 800; } input[type='range'] { width: 100%; accent-color: var(--mar2); height: 40px; touch-action: none; }
 	.cuenta { flex-wrap: nowrap; align-items: center; font-size: 15px; line-height: 1.2; margin-bottom: 6px; }

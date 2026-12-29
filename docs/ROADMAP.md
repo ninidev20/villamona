@@ -259,6 +259,9 @@ Se adelantó para que en ninidev20.dev se juegue la demo antes de anunciar el ju
 - **Lo que tapa a quien juega se va del todo.** A medias, la copa de un árbol pone un velo verde sobre el piso.
 - **Todo color que se escoge se tiene que ver.** `pruebas/colores.test.ts` mide los dos colores de cada prenda.
 - **Los muebles grandes se usan desde cualquier orilla**, no por la distancia a su centro.
+- **El navegador también arrastra (0.19.1).** Si la página queda escogida (Ctrl+A), Firefox se lleva la imagen del lienzo y le quita el mueble a quien arrastra. El juego frena todo arrastre del navegador, y la prueba arrastra con la página escogida, con ratón y con dedo.
+- **El nombre se puede cambiar (0.19.1).** En Ajustes, y quien entra a su cuenta se llama como allá. Decisiones propias: lo que alguien escribe a propósito gana; el principio del correo nunca se usa como nombre; de un nombre largo quedan las palabras que caben en 14 letras.
+- **Del juego se llega a los demás (0.20.0).** «Más juegos» en la portada y «Salir a NiniDev20» en Ajustes llevan a `/recreo/`. Con una sala abierta, o si la partida no se está guardando, pregunta antes.
 
 ---
 

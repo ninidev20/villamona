@@ -2866,5 +2866,15 @@
 	"Preparar": "Make",
 	"Celeste": "Sky blue",
 	"A ti": "To you",
+	"Ahora te llamas {}, como en tu cuenta": "You are now called {0}, like in your account",
+	"Listo: ahora te llamas {}": "Done: you are now called {0}",
+	"Usar el de mi cuenta: {}": "Use the one from my account: {0}",
+	"Más juegos": "More games",
+	"Salir a NiniDev20": "Exit to NiniDev20",
+	"Sí, salir": "Yes, exit",
+	"Quedarme": "Stay",
+	"Tu partida no se está guardando. Cópiala antes de irte.": "Your game isn't being saved. Copy it before you leave.",
+	"Se cierra la sala para tus visitas. Tu partida queda guardada.": "The room closes for your guests. Your game stays saved.",
+	"Sales de la sala. Tu partida queda guardada.": "You leave the room. Your game stays saved.",
 	"Papel tapiz": "Wallpaper"
 }

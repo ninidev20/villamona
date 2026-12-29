@@ -36,6 +36,9 @@ export function entradas(c: HTMLCanvasElement, j: Juego): () => void {
 		if (!d.movio && !robado && d.boton === 0) j.tocar(d.x, d.y);
 		pellizco = 0; medio = null;
 	};
+	// El navegador no arrastra nada por su cuenta: si algo quedó escogido, se llevaba la imagen del juego y soltaba el mueble.
+	en(window, 'dragstart', (e: DragEvent) => e.preventDefault(), { capture: true, passive: false });
+	en(c, 'mousedown', (e: MouseEvent) => { e.preventDefault(); getSelection()?.removeAllRanges(); });
 	const toques = 'ontouchstart' in window;
 	// Cada toque queda reclamado: ni la página ni la app se quedan con el arrastre (lección de Pumzaka).
 	const toque = (f: (id: number, x: number, y: number) => void) => (e: TouchEvent) => { if (e.cancelable) e.preventDefault(); for (const q of e.changedTouches) f(q.identifier, q.clientX, q.clientY); };
@@ -50,7 +53,7 @@ export function entradas(c: HTMLCanvasElement, j: Juego): () => void {
 		j.mayus = e.shiftKey; if (e.ctrlKey || e.metaKey) { if (e.code === 'KeyZ' && j.panel === 'decorar') { e.preventDefault(); j.deshacer(); } return; }
 		if (escribe(e)) { if (e.code === 'Escape') (e.target as HTMLElement).blur(); return; }
 		// Con un botón escogido por teclado, Enter y espacio son del botón.
-		if ((e.code === 'Enter' || e.code === 'Space') && (e.target as HTMLElement)?.tagName === 'BUTTON') return;
+		if ((e.code === 'Enter' || e.code === 'Space') && /^(BUTTON|A)$/.test((e.target as HTMLElement)?.tagName ?? '')) return;
 		if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; j.tactil = false; j.sonido.despertar(); j.tecla(j.accion(e.code), true);
 	});
 	en(window, 'keyup', (e: KeyboardEvent) => { j.mayus = e.shiftKey; j.tecla(e.code, false); j.tecla(j.accion(e.code), false); });

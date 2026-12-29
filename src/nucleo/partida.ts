@@ -19,6 +19,8 @@ export interface Partida {
 	/** Número propio de esta persona: firma lo suyo sin saber quién es. */
 	yo: string;
 	nombre: string;
+	/** Lo escribió la persona aquí: ya no lo cambia el de su cuenta. */
+	nombrePropio: boolean;
 	dinero: number;
 	aspecto: Aspecto;
 	/** Ropa comprada. */
@@ -76,14 +78,14 @@ export const TAMANOS = [1, 1.15, 1.3] as const;
 export type Letra = (typeof TAMANOS)[number];
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, orilla: orillaNueva(), amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, pinata: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true, letra: 1, quieto: null, zurdo: false, nombres: false, teclas: {} } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', nombrePropio: false, dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, orilla: orillaNueva(), amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, pinata: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true, letra: 1, quieto: null, zurdo: false, nombres: false, teclas: {} } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
 	const p = nuevaPartida(yo), o = q as Partida;
 	if (!o || typeof o !== 'object') return p;
 	if (typeof o.yo === 'string' && /^[a-z0-9]{6,24}$/.test(o.yo)) p.yo = o.yo;
-	p.nombre = nombreLimpio(o.nombre);
+	p.nombre = nombreLimpio(o.nombre); p.nombrePropio = o.nombrePropio === true;
 	p.dinero = typeof o.dinero === 'number' && isFinite(o.dinero) ? Math.max(0, Math.min(9_999_999, Math.floor(o.dinero))) : p.dinero;
 	p.aspecto = leerAspecto(o.aspecto);
 	p.ropa = Array.isArray(o.ropa) ? [...new Set(o.ropa.filter((e) => PRENDA.has(e) || SERVICIOS.has(e)))] : [];
@@ -118,7 +120,10 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.ajustes = { sonido: u(a.sonido, 0.7), musica: u(a.musica, 0.5), calidad: ['auto', 'alta', 'baja'].includes(a.calidad) ? a.calidad : 'auto', decoran: a.decoran !== false, letra: TAMANOS.find((q) => q === a.letra) ?? 1, quieto: typeof a.quieto === 'boolean' ? a.quieto : null, zurdo: a.zurdo === true, nombres: a.nombres === true, teclas: leerTeclas(a.teclas) };
 	return p;
 }
-export const nombreLimpio = (n: unknown) => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 14) : '');
+export const nombreLimpio = (n: unknown) => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, TOPE_NOMBRE).trim() : '');
+export const TOPE_NOMBRE = 14;
+/** El nombre de la cuenta puede ser largo: se queda con las palabras enteras que quepan. */
+export function nombreCorto(n: string): string { let s = ''; for (const t of n.trim().split(/\s+/)) { const q = nombreLimpio(s ? `${s} ${t}` : t); if (s && `${s} ${t}`.length > TOPE_NOMBRE) break; s = q; } return s; }
 
 /** Cobra un turno, entero o a medias: plata, estrellas y marcas. */
 export function cobrarTurno(p: Partida, o: Oficio, puntaje: number, nivel: number, estreno: boolean, entero: boolean) {
