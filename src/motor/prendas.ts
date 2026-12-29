@@ -3,6 +3,7 @@
 import { P, type Color, type Forma } from './forma';
 import { T } from './losas';
 import { K } from './pelo';
+import { cadera2, espalda2, gafas2, mano2, sombrero2, torsoPuesto, torsoSuelto, zapato2 } from './prendas2';
 
 export const M = { brazo: 0.125, antebrazo: 0.12, muslo: 0.15, pierna: 0.145, pie: 0.055, cadera: 0.345, cuello: 0.285, hombro: 0.225, hx: 0.135 };
 export const PIEL = P(1);
@@ -13,15 +14,15 @@ type Perfil = [number, number][];
 export const CUERPO: Perfil = [[0.1, -0.03], [0.118, 0.01], [0.124, 0.07], [0.128, 0.13], [0.124, 0.19], [0.098, 0.238], [0.055, 0.262], [0.04, 0.275]];
 const ancho = (y: number) => { for (let k = 1; k < CUERPO.length; k++) if (y <= CUERPO[k][1]) { const [a, b] = [CUERPO[k - 1], CUERPO[k]]; return a[0] + ((b[0] - a[0]) * Math.max(0, y - a[1])) / (b[1] - a[1]); } return 0.04; };
 /** Dónde queda el frente de la tela en (x, y), con `k` de holgura. */
-const pecho = (x: number, y: number, k = 1.02) => 0.82 * Math.sqrt(Math.max(0.0004, (ancho(y) * k) ** 2 - x * x));
+export const pecho = (x: number, y: number, k = 1.02) => 0.82 * Math.sqrt(Math.max(0.0004, (ancho(y) * k) ** 2 - x * x));
 /** Una franja que abraza el torso. */
-const banda = (f: Forma, y0: number, y1: number, k: number, c: Color) => f.torno([[ancho(y0) * k - 0.012, y0], [ancho(y0) * k + 0.004, y0 + 0.004], [ancho(y1) * k + 0.004, y1 - 0.004], [ancho(y1) * k - 0.012, y1]], c, 18, true, 1, 0.835);
-const boton = (f: Forma, x: number, y: number, c: Color, k = 1.02, r = 0.009) => f.bola(x, y, pecho(x, y, k) + 0.004, r, c, 1, 0.5, 7);
-const bolsillo = (f: Forma, x: number, y: number, w: number, h: number, c: Color, k: number, tapa?: Color) => f.en(x, y, pecho(x, y, k), 0, x * 5.5, 0, () => { f.caja(0, 0, 0, w, h, 0.02, c, 0.005); if (tapa !== undefined) f.caja(0, h / 2 - 0.004, 0.006, w + 0.006, h * 0.36, 0.02, tapa, 0.005); });
-const cuelloVuelto = (f: Forma, c: Color) => { for (const s of S) f.en(s * 0.04, 0.25, 0.062, 0.5, s * 0.5, s * 0.5, () => f.caja(0, 0, 0, 0.065, 0.05, 0.018, c, 0.006)); };
+export const banda = (f: Forma, y0: number, y1: number, k: number, c: Color) => f.torno([[ancho(y0) * k - 0.012, y0], [ancho(y0) * k + 0.004, y0 + 0.004], [ancho(y1) * k + 0.004, y1 - 0.004], [ancho(y1) * k - 0.012, y1]], c, 18, true, 1, 0.835);
+export const boton = (f: Forma, x: number, y: number, c: Color, k = 1.02, r = 0.009) => f.bola(x, y, pecho(x, y, k) + 0.004, r, c, 1, 0.5, 7);
+export const bolsillo = (f: Forma, x: number, y: number, w: number, h: number, c: Color, k: number, tapa?: Color) => f.en(x, y, pecho(x, y, k), 0, x * 5.5, 0, () => { f.caja(0, 0, 0, w, h, 0.02, c, 0.005); if (tapa !== undefined) f.caja(0, h / 2 - 0.004, 0.006, w + 0.006, h * 0.36, 0.02, tapa, 0.005); });
+export const cuelloVuelto = (f: Forma, c: Color) => { for (const s of S) f.en(s * 0.04, 0.25, 0.062, 0.5, s * 0.5, s * 0.5, () => f.caja(0, 0, 0, 0.065, 0.05, 0.018, c, 0.006)); };
 
 export type Manga = 'nada' | 'bomba' | 'corta' | 'larga' | 'campana';
-export type Pierna = 'nada' | 'corto' | 'largo' | 'bermuda' | 'doblado' | 'ancho' | 'deportivo' | 'cargo' | 'campana' | 'bombacho' | 'mallas';
+export type Pierna = 'nada' | 'corto' | 'largo' | 'bermuda' | 'doblado' | 'ancho' | 'deportivo' | 'cargo' | 'campana' | 'bombacho' | 'mallas' | 'capri' | 'montuno';
 export interface Corte {
 	manga: Manga;
 	/** Las mangas (y la camisa de abajo) van del segundo color. */
@@ -39,22 +40,23 @@ export const CORTE: Record<string, Corte> = {
 	camiseta: { manga: 'corta' }, marinera: { manga: 'corta' }, playera: { manga: 'nada' }, beisbol: { manga: 'larga', doble: true, k: 1.03 }, polo: { manga: 'corta' }, blusa: { manga: 'bomba' }, sueter: { manga: 'larga', k: 1.07 }, chaleco: { manga: 'larga', doble: true }, capucha: { manga: 'larga', k: 1.07 }, rompeviento: { manga: 'larga', k: 1.08 },
 	abrigoL: { manga: 'larga', k: 1.08, cola: true }, camisa: { manga: 'corta' }, guayabera: { manga: 'corta' }, chaqueta: { manga: 'larga', k: 1.07 }, pescadora: { manga: 'corta', doble: true }, saco: { manga: 'larga', k: 1.05 }, kimono: { manga: 'campana', k: 1.04, cola: true },
 	overol: { manga: 'corta', doble: true, pierna: 'largo' }, vestido: { manga: 'bomba', falda: [0.125, 0.225] }, vestidoL: { manga: 'bomba', falda: [0.225, 0.225] }, bata: { manga: 'nada', falda: [0.12, 0.185] }, jardinera: { manga: 'corta', doble: true, falda: [0.13, 0.205] }, princesa: { manga: 'bomba', falda: [0.27, 0.285] }, pollera: { manga: 'nada', falda: [0.28, 0.315] },
-	pijama: { manga: 'larga', k: 1.05, pierna: 'largo' }, osito: { manga: 'larga', k: 1.12, pierna: 'ancho' }
+	pijama: { manga: 'larga', k: 1.05, pierna: 'largo' }, osito: { manga: 'larga', k: 1.12, pierna: 'ancho' },
+	banador: { manga: 'nada', pierna: 'nada' }, baloncesto: { manga: 'nada', cola: true }, chalecoS: { manga: 'corta', doble: true }, montuna: { manga: 'nada', falda: [0.225, 0.25] }, medico: { manga: 'larga', k: 1.06, cola: true }, astronauta: { manga: 'larga', k: 1.1, pierna: 'ancho' }, petalos: { manga: 'nada', falda: [0.13, 0.2] }, delantal: { manga: 'corta', doble: true, cola: true }, mezclilla: { manga: 'larga', k: 1.06 }, dino: { manga: 'larga', k: 1.12, pierna: 'ancho' }
 };
-export const FALDAS = new Set(['falda', 'faldaL', 'tul', 'recta']);
+export const FALDAS = new Set(['falda', 'faldaL', 'tul', 'recta', 'pareo', 'globoF']);
 /** Lo que se pone en la cabeza y aplasta el peinado. */
-export const TAPAN = new Set(['gorra', 'panuelo', 'pescador', 'paja', 'pintao', 'boina', 'lana', 'dormir', 'reina']);
+export const TAPAN = new Set(['gorra', 'panuelo', 'pescador', 'paja', 'pintao', 'boina', 'lana', 'dormir', 'reina', 'chef', 'marinero', 'pirata', 'rana']);
 
 // ── De la cintura para abajo ──
 export function cadera(f: Forma, arriba: string, abajo: string, carga: boolean) {
 	const c = CORTE[arriba] ?? CORTE.camiseta;
 	// Debajo de un abrigo, la falda se recoge.
-	const ap = (l: Perfil): Perfil => (c.cola ? l.map(([r, y]) => [Math.min(r, (y > 0.02 ? 0.111 + (0.08 - y) * 0.267 : 0.126 + (0.02 - y) * 0.19)), y]) : l), suelta = !c.cola;
+	const ap = (l: Perfil): Perfil => (c.cola ? l.map(([r, y]) => [Math.min(r, (y > 0.02 ? 0.111 + (0.08 - y) * 0.267 : 0.126 + (0.02 - y) * 0.19)), y]) : l), suelta = !c.cola, hecha = cadera2(f, arriba, abajo, carga);
 	if (abajo === 'falda') { f.torno(ap([[0.118, 0.065], [0.126, 0.03], [0.2, -0.1], [0.192, -0.106], [0.11, 0.0]]), BA, 20, false, 1, 0.92); if (suelta) f.torno([[0.122, 0.07], [0.127, 0.05], [0.124, 0.035]], BB, 18, true, 1, 0.86); }
 	if (abajo === 'faldaL') { f.torno(ap([[0.118, 0.065], [0.13, 0.02], [0.175, -0.1], [0.205, -0.215], [0.196, -0.22], [0.11, 0]]), BA, 20, true, 1, 0.92); f.torno(ap([[0.196, -0.18], [0.21, -0.2], [0.208, -0.222], [0.196, -0.222]]), BB, 20, false, 1, 0.92); }
 	if (abajo === 'tul') { for (const [r, y, m, h, q] of (suelta ? [0, 1, 2] : [0]).map((k) => [[0.262, -0.125, 0.138, 0.0, 0.86], [0.243, -0.078, 0.148, 0.012, 0.95], [0.222, -0.032, 0.16, 0.024, 1.04]][k])) f.torno(ap([[0.116, 0.064], [m, h], [r, y], [r - 0.012, y - 0.008], [0.11, 0.0]]), P(5, q), 22, true, 1, 0.93); if (suelta) { f.torno([[0.12, 0.072], [0.13, 0.055], [0.126, 0.03]], BB, 18, true, 1, 0.86); f.bola(0, 0.05, 0.112, 0.02, BB, 0.8, 0.7, 8); for (const s of S) f.en(s * 0.034, 0.05, 0.11, 0, 0, s * 0.3, () => f.cojin(0, 0, 0, 0.05, 0.036, 0.02, BB, 0.009, 2)); } }
 	if (abajo === 'recta') { f.torno(ap([[0.118, 0.065], [0.133, 0.02], [0.145, -0.08], [0.146, -0.165], [0.138, -0.168], [0.11, 0]]), BA, 20, true, 1, 0.92); if (suelta) f.torno([[0.122, 0.07], [0.127, 0.05], [0.124, 0.035]], BB, 18, true, 1, 0.86); if (suelta) for (const y of [-0.02, -0.07]) f.bola(0.05, y, 0.118, 0.01, BB, 1, 0.5, 7); }
-	if (c.falda) {
+	if (c.falda && !(hecha && arriba === 'petalos')) {
 		const [l, an] = c.falda;
 		if (arriba === 'princesa') {
 			for (const [y, r, q] of [[-0.27, 0.285, 0.92], [-0.19, 0.25, 0.97], [-0.1, 0.208, 1]]) { f.torno([[0.112, 0.085], [0.13, 0.04], [r * 0.8, y * 0.5], [r, y], [r - 0.014, y - 0.006], [0.1, 0]], P(3, q), 24, true, 1, 0.94); for (let k = 0; k < 14; k++) { const g = (k / 14) * Math.PI * 2; f.bola(Math.cos(g) * r, y + 0.002, Math.sin(g) * r * 0.94, 0.02, TB, 0.6, 1, 7); } }
@@ -78,7 +80,7 @@ export function cadera(f: Forma, arriba: string, abajo: string, carga: boolean) 
 	if (arriba === 'osito' && !carga) f.bola(0, 0.0, -0.125, 0.045, TA, 1, 1, 10);
 }
 /** Hasta qué altura sube cada zapato. Un pantalón angosto se mete en la caña; uno ancho la tapa. */
-export const CANA: Record<string, number> = { botas: 0.135, lluvia: 0.165, vaqueras: 0.17, altos: 0.134, medias: 0.17 };
+export const CANA: Record<string, number> = { botas: 0.135, lluvia: 0.165, vaqueras: 0.17, altos: 0.134, medias: 0.17, botines: 0.12, espaciales: 0.16 };
 export const ANCHOS = new Set<Pierna>(['ancho', 'campana', 'cargo', 'bombacho']);
 /** Una pierna: muslo o canilla. `c` es la tela, `d` el detalle y `cana` lo que sube el zapato. */
 export function pierna(f: Forma, cual: Pierna, parte: 'muslo' | 'canilla', s: number, c: Color, d: Color, cana = 0) {
@@ -96,9 +98,11 @@ export function pierna(f: Forma, cual: Pierna, parte: 'muslo' | 'canilla', s: nu
 	if (cual === 'bermuda') { f.torno([[0, 0.03], [0.066, 0.012], [0.072, -0.03], [0.045, -0.03]], c, 12); f.torno([[0.064, -0.012], [0.077, -0.016], [0.077, -0.038], [0.06, -0.04]], d, 14, false); return; }
 	if (cual === 'bombacho') { f.torno([[0, 0.05], [0.084, 0.03], [0.1, -0.03], [0.09, -0.085], [0.05, -0.105]], c, 14); f.torno([[0.05, -0.085], [0.06, -0.092], [0.06, -0.118], [0.045, -0.122]], d, 12, false); return; }
 	if (cana && !ANCHOS.has(cual)) { const g2 = cual === 'mallas' ? 0.9 : 1, t = cana - M.pierna - M.pie - 0.012; f.torno([[0, 0.03], [0.064 * g2, 0.012], [0.062 * g2, Math.max(t + 0.02, -0.03)], [0.053, t], [0.03, t]], c, 12); return; }
-	const b = cual === 'doblado' ? -0.085 : cual === 'mallas' ? -M.pierna + 0.012 : -M.pierna + 0.005, w = cual === 'ancho' ? 0.1 : cual === 'campana' ? 0.108 : cual === 'mallas' ? 0.05 : 0.066 * g;
+	const b = cual === 'doblado' || cual === 'capri' || cual === 'montuno' ? -0.085 : cual === 'mallas' ? -M.pierna + 0.012 : -M.pierna + 0.005, w = cual === 'ancho' ? 0.1 : cual === 'capri' ? 0.074 : cual === 'montuno' ? 0.08 : cual === 'campana' ? 0.108 : cual === 'mallas' ? 0.05 : 0.066 * g;
 	f.torno([[0, 0.03], [0.064 * g, 0.012], [(cual === 'campana' ? 0.061 : 0.066) * g, -0.05], [w, b], [0.04, b]], c, 12);
 	if (cual === 'doblado') f.torno([[0.062, b + 0.018], [0.076, b + 0.014], [0.077, b - 0.014], [0.058, b - 0.014]], d, 14, false);
+	if (cual === 'capri') { f.torno([[0.062, b + 0.012], [0.077, b + 0.008], [0.077, b - 0.004], [0.06, b - 0.005]], d, 14, false); f.bola(s * 0.076, b + 0.024, 0, 0.009, d, 1, 1, 7); }
+	if (cual === 'montuno') { f.torno([[0.066, b + 0.022], [0.083, b + 0.018], [0.083, b + 0.006], [0.064, b + 0.004]], d, 14, false); for (let k = 0; k < 14; k++) { const g = (k / 14) * Math.PI * 2; f.palo([Math.cos(g) * 0.075, b + 0.006, Math.sin(g) * 0.075], [Math.cos(g) * 0.079, b - 0.026, Math.sin(g) * 0.079], 0.0055, k % 2 ? c : d, 4); } }
 	if (cual === 'campana') f.torno([[0.09, b + 0.026], [0.107, b + 0.018], [0.111, b], [0.09, b - 0.002]], d, 14, false);
 	if (cual === 'deportivo') { f.en(s * 0.067, -0.05, 0, 0, 0, 0, () => f.caja(0, 0, 0, 0.013, 0.13, 0.03, d, 0.004)); f.torno([[0.055, b + 0.03], [0.07, b + 0.024], [0.068, b + 0.002], [0.045, b]], d, 12, false); }
 	if (cual === 'mallas') f.torno([[0.046, b + 0.02], [0.054, b + 0.016], [0.053, b + 0.002], [0.04, b]], d, 12, false);
@@ -129,7 +133,8 @@ export function torso(f: Forma, id: string, carga: boolean) {
 		case 'pescadora':
 			lleno(TB, 1); f.torno([[0.106, -0.055], [0.134, -0.035], [0.134, 0.0], [0.136, 0.08], [0.138, 0.15], [0.128, 0.212], [0.105, 0.225]], TA, 18, true, 1, 0.85); f.caja(0, 0.085, 0.104, 0.05, 0.27, 0.026, TB, 0.006); for (const s of S) { f.palo([s * 0.027, -0.045, 0.119], [s * 0.03, 0.21, 0.105], 0.007, P(3, 0.75), 5); bolsillo(f, s * 0.072, 0.02, 0.062, 0.062, P(3, 0.9), 1.12, P(3, 0.8)); bolsillo(f, s * 0.07, 0.125, 0.054, 0.05, P(3, 0.9), 1.1, P(3, 0.8)); } return;
 	}
-	lleno(TA);
+	if (torsoSuelto(f, id, lleno, pielTorso, tirantes)) return;
+	lleno(TA); torsoPuesto(f, id, carga, k);
 	switch (id) {
 		case 'camiseta': case 'marinera': f.torno([[0.05, 0.262], [0.066, 0.262], [0.062, 0.276], [0.048, 0.28]], TB, 14, true, 1, 0.9); break;
 		case 'beisbol': f.torno([[0.05, 0.258], [0.069, 0.256], [0.064, 0.274], [0.048, 0.28]], TB, 14, true, 1, 0.9); for (const [x, y, g] of [[-0.021, 0.12, 0.42], [0.021, 0.12, -0.42]]) f.en(x, y, pecho(x, y, k) + 0.002, 0, 0, g, () => f.caja(0, 0, 0, 0.02, 0.09, 0.012, TB, 0.004)); f.torno([[0.104, -0.064], [0.126, -0.058], [0.13, -0.036], [0.115, -0.03]], TB, 18, false, 1, 0.85); break;
@@ -168,7 +173,7 @@ export function torso(f: Forma, id: string, carga: boolean) {
 }
 /** Las mangas: brazo de arriba y antebrazo. */
 export function manga(f: Forma, id: string, parte: 'brazo' | 'antebrazo') {
-	const c = CORTE[id] ?? CORTE.camiseta, col = c.doble ? TB : TA, g = id === 'osito' ? 1.12 : id === 'chaleco' || id === 'beisbol' ? 0.95 : 1;
+	const c = CORTE[id] ?? CORTE.camiseta, col = c.doble ? TB : TA, g = id === 'osito' || id === 'dino' || id === 'astronauta' ? 1.12 : id === 'chaleco' || id === 'beisbol' ? 0.95 : 1;
 	if (parte === 'brazo') {
 		if (c.manga === 'larga') f.torno([[0, 0.04], [0.05 * g, 0.026], [0.054 * g, -0.05], [0.049 * g, -M.brazo], [0, -M.brazo - 0.045]], col, 12);
 		else if (c.manga === 'campana') f.torno([[0, 0.04], [0.052, 0.026], [0.062, -0.05], [0.068, -M.brazo], [0, -M.brazo - 0.05]], col, 12);
@@ -178,7 +183,7 @@ export function manga(f: Forma, id: string, parte: 'brazo' | 'antebrazo') {
 	}
 	if (c.manga === 'larga') {
 		f.torno([[0, 0.03], [0.05 * g, 0.005], [0.05 * g, -0.05], [0.052 * g, -M.antebrazo + 0.018], [0.036, -M.antebrazo + 0.016]], col, 12);
-		const puno: Color = id === 'sueter' ? P(3, 0.9) : id === 'abrigoL' || id === 'saco' ? P(3, 0.82) : id === 'osito' ? TA : c.doble ? P(4, 0.88) : TB;
+		const puno: Color = id === 'sueter' ? P(3, 0.9) : id === 'abrigoL' || id === 'saco' ? P(3, 0.82) : id === 'osito' || id === 'dino' ? TA : id === 'medico' || id === 'mezclilla' ? P(3, 0.86) : c.doble ? P(4, 0.88) : TB;
 		f.torno([[0.05 * g, -0.085], [0.057 * g, -0.09], [0.055 * g, -0.112], [0.038, -0.112]], puno, 12); if (id === 'osito') f.bola(0, -M.antebrazo - 0.03, 0.022, 0.022, TB, 1, 0.5, 8);
 	}
 	if (c.manga === 'campana') { f.torno([[0, 0.045], [0.066, 0.012], [0.08, -0.05], [0.092, -M.antebrazo + 0.024], [0.08, -M.antebrazo + 0.02], [0.04, -0.05]], col, 14); f.torno([[0.084, -0.082], [0.095, -0.088], [0.096, -0.104], [0.08, -0.103]], TB, 14, false); }
@@ -206,7 +211,7 @@ export function zapato(f: Forma, id: string, s: number, tapa = false) {
 		// falls through
 		case 'tenis': suela(CR, 0.026, 0.116, 0.176); f.cojin(0, y + 0.048, 0.024, 0.106, 0.066, 0.16, ZA, 0.03, 3); f.cojin(0, y + 0.036, 0.094, 0.1, 0.036, 0.04, ZB, 0.016, 2); if (id === 'tenis') f.torno([[0.05, y + 0.07], [0.056, y + 0.085], [0.05, y + 0.095]], ZB, 12); for (const k of [0, 1]) f.caja(0, y + 0.078 - k * 0.004, 0.05 + k * 0.022, 0.05, 0.007, 0.009, CR, 0.002); break;
 		case 'plataforma': for (const [h, c] of [[0.011, ZA], [0.029, ZB], [0.045, ZA]] as const) f.cojin(0, y + h, 0.028, 0.124, 0.02, 0.184, c, 0.009, 2); f.cojin(0, y + 0.068, 0.028, 0.11, 0.052, 0.166, ZA, 0.025, 3); f.torno([[0.046, y + 0.08], [0.058, y + 0.09], [0.054, y + 0.104], [0.046, y + 0.104]], ZB, 12); f.en(0, y + 0.092, 0.068, 0.35, 0, 0, () => { f.bola(0, 0, 0, 0.018, ORO, 1, 0.5, 5); }); break;
-		default: f.tela(T.piel, 32, () => f.cojin(0, y + 0.03, 0.026, 0.084, 0.06, 0.14, PIEL, 0.028, 2));
+		default: if (!zapato2(f, id, s, tapa, y, pie, tobillo, suela)) f.tela(T.piel, 32, () => f.cojin(0, y + 0.03, 0.026, 0.084, 0.06, 0.14, PIEL, 0.028, 2));
 	}
 }
 
@@ -216,6 +221,7 @@ export const frente = (x: number, y: number, mas = 0) => { const R = K.r + mas, 
 const florita = (f: Forma, r: number, c: Color, centro: Color) => { for (let e = 0; e < 5; e++) { const q = (e / 5) * Math.PI * 2; f.bola(Math.cos(q) * r, Math.sin(q) * r, 0, r * 0.8, c, 1, 0.6, 7); } f.bola(0, 0, r * 0.4, r * 0.55, centro, 1, 0.8, 7); };
 export function sombrero(f: Forma, id: string, pelo: string) {
 	const y = K.y, alto = pelo === 'afro' ? 0.15 : pelo === 'copete' ? 0.05 : 0, junta = (x: number) => (pelo === 'pompones' ? x * 0.42 : pelo === 'dosmonos' ? x * 0.5 : x);
+	sombrero2(f, id, pelo, y, alto);
 	switch (id) {
 		case 'gorra': f.torno([[0.315, y + 0.095], [0.318, y + 0.13], [0.29, y + 0.22], [0.2, y + 0.29], [0, y + 0.31]], CA, 22, true, 1, 0.94); f.en(0, y + 0.115, 0.2, 0.18, 0, 0, () => f.cojin(0, 0, 0.09, 0.42, 0.03, 0.28, CB, 0.014, 2)); f.bola(0, y + 0.31, 0, 0.03, CB, 0.6, 1, 8); break;
 		case 'panuelo': f.torno([[0.3, y + 0.095], [0.318, y + 0.12], [0.3, y + 0.21], [0.21, y + 0.28], [0, y + 0.3]], CA, 22, true, 1, 0.94); f.torno([[0.3, y + 0.088], [0.322, y + 0.096], [0.321, y + 0.12], [0.3, y + 0.124]], P(9, 0.86), 22, false, 1, 0.94); f.bola(0, y + 0.09, -0.3, 0.04, P(9, 0.86), 1, 0.8, 9); for (const s of S) f.en(s * 0.05, y + 0.02, -0.33, -0.2, 0, s * 0.45, () => f.cojin(0, 0, 0, 0.07, 0.15, 0.025, CA, 0.011, 2)); break;
@@ -240,7 +246,7 @@ export function sombrero(f: Forma, id: string, pelo: string) {
 }
 export function gafas(f: Forma, id: string) {
 	if (!id) return;
-	const y = K.y - 0.042;
+	const y = K.y - 0.042; if (gafas2(f, id)) return;
 	if (id === 'buceo') {
 		f.en(0, y + 0.012, frente(0.05, y) + 0.02, 0, 0, 0, () => { f.cojin(0, 0, 0, 0.36, 0.17, 0.06, LA, 0.03, 3); f.luce(0.2, () => f.tela(T.vidrio, 64, () => f.cojin(0, 0.004, 0.02, 0.3, 0.115, 0.044, LB, 0.02, 2))); });
 		for (const s of S) { f.palo([s * 0.17, y + 0.012, frente(0.17, y) + 0.004], [s * 0.285, y + 0.012, 0.0], 0.022, 0x2a2440, 7); } f.palo([0.305, y - 0.12, 0.09], [0.315, y + 0.34, -0.02], 0.022, LA, 9); f.bola(0.315, y + 0.34, -0.02, 0.026, LB, 1, 1, 9); f.palo([0.305, y - 0.12, 0.09], [0.21, y - 0.15, 0.21], 0.018, LA, 8); return;
@@ -259,6 +265,7 @@ export function gafas(f: Forma, id: string) {
 // ── Espalda ──
 export function espalda(f: Forma, id: string, vuelo: number) {
 	const correas = (c: Color) => { for (const s of S) { f.palo([s * 0.085, 0.235, -0.1], [s * 0.088, 0.255, 0.02], 0.016, c, 6); f.palo([s * 0.088, 0.255, 0.02], [s * 0.098, 0.08, 0.1], 0.016, c, 6); } };
+	espalda2(f, id, correas);
 	switch (id) {
 		case 'mochila': f.cojin(0, 0.12, -0.16, 0.24, 0.27, 0.13, EA, 0.055, 3); f.cojin(0, 0.075, -0.235, 0.17, 0.12, 0.05, P(13, 0.9), 0.024, 3); f.caja(0, 0.11, -0.262, 0.05, 0.022, 0.014, EB, 0.004); correas(EB); f.palo([-0.03, 0.27, -0.15], [0.03, 0.27, -0.15], 0.012, EB, 6); break;
 		case 'guitarraE': f.en(0, 0.1, -0.165, 0, Math.PI, 0.62, () => { f.tela(T.madera, 48, () => { f.en(0, -0.1, 0, Math.PI / 2, 0, 0, () => f.torno([[0, -0.03], [0.125, -0.03], [0.135, 0], [0.125, 0.03], [0, 0.03]], EA, 18, false)); f.en(0, 0.045, 0, Math.PI / 2, 0, 0, () => f.torno([[0, -0.029], [0.095, -0.029], [0.104, 0], [0.095, 0.029], [0, 0.029]], EA, 16, false)); f.caja(0, 0.25, 0.012, 0.036, 0.3, 0.03, EB, 0.006); f.caja(0, 0.425, 0.012, 0.062, 0.08, 0.026, EB, 0.01); }); f.en(0, -0.02, 0.031, Math.PI / 2, 0, 0, () => f.torno([[0.036, 0.002], [0, 0.003]], 0x3a2618, 14, false)); f.caja(0, -0.13, 0.034, 0.08, 0.016, 0.012, EB, 0.003); }); f.palo([-0.1, 0.24, 0.03], [0.1, 0.02, 0.09], 0.012, EB, 6); f.palo([-0.1, 0.24, 0.03], [-0.09, 0.235, -0.12], 0.012, EB, 6); break;
@@ -276,6 +283,7 @@ export function espalda(f: Forma, id: string, vuelo: number) {
 // ── En la mano ──
 /** Lo que se lleva en la mano derecha. El origen es la palma y siempre va derecho hacia arriba. */
 export function mano(f: Forma, id: string) {
+	mano2(f, id);
 	switch (id) {
 		case 'globo': { const p = (t: number) => [t * 0.27 + Math.sin(t * 5) * 0.015, t * 0.62, 0.0]; for (let k = 0; k < 6; k++) f.palo(p(k / 6), p((k + 1) / 6), 0.0035, MB, 4); f.en(0.275, 0.78, 0, 0, 0, -0.12, () => { f.luce(0.12, () => f.torno([[0, -0.165], [0.05, -0.14], [0.115, -0.05], [0.13, 0.03], [0.1, 0.105], [0, 0.145]], MA, 18)); f.torno([[0.022, -0.182], [0, -0.155]], P(16, 0.8), 8); f.bola(-0.05, 0.06, 0.095, 0.024, CR, 1.3, 0.4, 8); }); break; }
 		case 'paleta': f.torno([[0, -0.07], [0.016, -0.06], [0.05, 0.05], [0.044, 0.05]], MB, 14); f.torno([[0.05, 0.04], [0.054, 0.05], [0.05, 0.058]], P(17, 0.88), 14, false); f.tela(T.corcho, 64, () => f.bola(0, 0.062, 0, 0.056, MA, 1.05, 1, 13)); f.bola(0.012, 0.112, 0.01, 0.022, CR, 0.7, 1, 8); f.bola(0.0, 0.128, 0.012, 0.014, 0xef3f6b, 1, 1, 8); f.palo([0.02, 0.06, -0.01], [0.055, 0.165, -0.02], 0.007, 0x57a8f0, 6); break;

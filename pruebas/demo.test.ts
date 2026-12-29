@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { huellaDeLlave, llaveDe } from '../src/juego/completa';
+import { loTiene } from '../src/juego/completa';
 import { BARRIOS } from '../src/juego/barrios';
 import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../src/nucleo/demo';
 import { HISTORIAS } from '../src/nucleo/historias';
@@ -18,8 +18,8 @@ describe('la demo', () => {
 		const mal = [...ENCARGOS, ...HISTORIAS].filter((e) => encargoEnDemo(e) && !cumple(e.pide)).map((e) => e.id); expect(mal).toEqual([]);
 		expect(PRENDA.size).toBe(PRENDAS.length); expect(BARRIOS.calle.pasos.length).toBeGreaterThan(0);
 	});
-	test('la llave se lee del enlace y otra cualquiera no abre', async () => {
-		expect(llaveDe('#llave-abcdefghjkmnpqrstuvwxyz2')).toBe('abcdefghjkmnpqrstuvwxyz2'); expect(llaveDe('#llave-corta')).toBe(''); expect(llaveDe('#casa-abcdefgh')).toBe('');
-		const h = await huellaDeLlave('no-es-la-llave'), fuente = await Bun.file('src/juego/completa.ts').text(); expect(h).toHaveLength(64); expect(fuente.includes(h)).toBe(false);
+	test('la cuenta dice quién lo tiene, y lo que no se entiende no cambia nada', () => {
+		expect(loTiene({ cuenta: { juegos: ['zadkira', 'villamona'] } })).toBe(true); expect(loTiene({ cuenta: { juegos: ['zadkira'] } })).toBe(false); expect(loTiene({ cuenta: null })).toBe(false); expect(loTiene({ cuenta: {} })).toBe(false);
+		for (const q of [null, undefined, 'x', { error: 'x' }, 3]) expect(loTiene(q)).toBe(null);
 	});
 });

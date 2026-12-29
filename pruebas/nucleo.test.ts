@@ -107,7 +107,7 @@ describe('peinados', () => {
 });
 
 describe('ropa a lo grande', () => {
-	test('hay 80 prendas o más y 22 peinados, y todo se puede ganar', () => { expect(PRENDAS.length).toBeGreaterThanOrEqual(80); expect(PEINADOS.length).toBe(22); expect(new Set(PRENDAS.map((q) => q.id)).size).toBe(PRENDAS.length); for (const q of PRENDAS) expect(q.gratis ? q.precio === 0 : q.precio > 0).toBe(true); });
+	test('hay 120 prendas, 28 peinados y 200 muebles, y todo se puede ganar', () => { expect(PRENDAS.length).toBe(120); expect(PEINADOS.length).toBe(28); expect(MUEBLES.filter((m) => !m.fijo).length).toBe(200); expect(new Set(PRENDAS.map((q) => q.id)).size).toBe(PRENDAS.length); for (const q of PRENDAS) expect(q.gratis ? q.precio === 0 : q.precio > 0).toBe(true); });
 	test('los dos tintes reparten el pelo y no lo dejan de un solo color', () => {
 		for (const h of PEINADOS) for (const m of ['puntas', 'mechas', 'mitades'] as const) for (const cabeza of [undefined, poner('gorra')]) {
 			const v = persona({ ...ASPECTO, pelo: h.id, modo: m, puesto: { ...ASPECTO.puesto, ...(cabeza ? { cabeza } : {}) } }).v; let a = 0, b = 0; for (let i = 9; i < v.length; i += 16) { if (v[i] === 2) a++; if (v[i] === 15) b++; }
