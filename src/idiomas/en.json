@@ -2876,5 +2876,18 @@
 	"Tu partida no se está guardando. Cópiala antes de irte.": "Your game isn't being saved. Copy it before you leave.",
 	"Se cierra la sala para tus visitas. Tu partida queda guardada.": "The room closes for your guests. Your game stays saved.",
 	"Sales de la sala. Tu partida queda guardada.": "You leave the room. Your game stays saved.",
+	"{} monedas": "{0} coins",
+	"Te llevas {}.": "You get {0}.",
+	"{}: ya está guardado en tu casa. Toca Decorar para ponerlo.": "{0}: it's in your home storage. Tap Decorate to place it.",
+	"{}: ya lo tenías, así que te llevas {} monedas.": "{0}: you already had it, so you get {1} coins.",
+	"{}: ya está en tu ropero.": "{0}: it's in your wardrobe.",
+	"Tu regalo de hoy": "Today's gift",
+	"Abrir el regalo de hoy": "Open today's gift",
+	"Regalos de cada día": "Daily gifts",
+	"Abrir el de hoy": "Open today's",
+	"Mañana te espera el próximo. Si faltas un día no pierdes nada: sigue aquí cuando vuelvas.": "The next one is waiting for you tomorrow. If you miss a day you lose nothing: it will still be here when you come back.",
+	"Un regalo cada día": "A gift every day",
+	", ya es tuyo": ", already yours",
+	"Regalo {}: {}{}": "Gift {0}: {1}{2}",
 	"Papel tapiz": "Wallpaper"
 }
