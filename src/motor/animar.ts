@@ -1,5 +1,6 @@
 // Pone el cuerpo en pose cada cuadro, sin animaciones grabadas. El frente es +Z.
 import { doblez, giroXYZ, hueso, por, topar } from './mates';
+import { K } from './pelo';
 import { H, M } from './persona';
 import { HUESOS } from './pintor';
 import type { Vehiculo } from '../nucleo/vehiculos';
@@ -13,6 +14,8 @@ type V = [number, number, number];
 export const MONTADO = new Set<Gesto>(['', 'saluda', 'corazon', 'risa', 'paz', 'brazos', 'riega']);
 /** Dónde quedaron los pies la última vez, medidos desde la persona: ahí van los patines. */
 export const PIES: { i: V; d: V } = { i: [0, 0, 0], d: [0, 0, 0] };
+/** Cuánto queda la cabeza por encima del colchón. */
+const ALMOHADA = 0.29;
 const raiz = new Float32Array(16);
 const pt = (m: Float32Array, x: number, y: number, z: number): V => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14]];
 const s = Math.sin, c = Math.cos;
@@ -20,7 +23,7 @@ export const huesosNuevos = () => new Float32Array(HUESOS * 16);
 
 export function posar(p: Pose, r: Float32Array) {
 	const k = p.marcha, f = p.fase, g = p.gesto, resp = s(p.t * 2.2);
-	let cy = M.cadera + Math.abs(s(f)) * 0.022 * k + resp * 0.002, cx = 0, incX = 0.1 * k, incZ = s(f) * 0.035 * k, tor = s(f) * 0.1 * k, cabX = -0.04 * k + resp * 0.01, cabY = s(p.t * 0.6) * 0.06 * (1 - k), cabZ = -s(f) * 0.03 * k, salto = 0, vuelta = 0, tumba = 0, atras = 0;
+	let cy = M.cadera + Math.abs(s(f)) * 0.022 * k + resp * 0.002, cx = 0, incX = 0.1 * k, incZ = s(f) * 0.035 * k, tor = s(f) * 0.1 * k, cabX = -0.04 * k + resp * 0.01, cabY = s(p.t * 0.6) * 0.06 * (1 - k), cabZ = -s(f) * 0.03 * k, salto = 0, vuelta = 0, atras = 0;
 	const pie = (l: number): V => { const q = f + (l > 0 ? Math.PI : 0); return [l * 0.062, M.pie + Math.max(0, c(q)) * 0.075 * k, s(q) * 0.13 * k]; };
 	let pI = pie(-1), pD = pie(1), rod: V = [0, 0, 1];
 	// Manos, medidas desde el pecho.
@@ -46,7 +49,8 @@ export function posar(p: Pose, r: Float32Array) {
 	if (g === 'muestra') { salto = p.tg > 0.75 && p.tg < 1.25 ? s((p.tg - 0.75) * 2 * Math.PI) * 0.12 : 0; mI = [-0.13, 0.42, 0.02]; mD = [0.13, 0.42, 0.02]; cI = [-1, -0.2, 0]; cD = [1, -0.2, 0]; cabX = -0.12; }
 	if (g === 'sirve') { mI = [-0.15, 0.1, 0.2]; mD = [0.15, 0.1, 0.2]; cI = [-1, -0.6, -0.1]; cD = [1, -0.6, -0.1]; incX *= 0.3; tor *= 0.3; incZ *= 0.4; }
 	if (g === 'sentado') { cy = 0.07; pI = [-0.07, -0.03 - 0.12, 0.215]; pD = [0.07, -0.15, 0.215]; pI[1] += Math.max(0, s(p.t * 1.6)) * 0.03; mI = [-0.1, -0.02, 0.15]; mD = [0.1, -0.02, 0.15]; incX = -0.03; rod = [0, 1, 0.3]; }
-	if (g === 'acostado') { tumba = 1; cy = M.cadera; mI = [-0.14, -0.02, 0.05]; mD = [0.14, -0.02, 0.05]; pI = [-0.065, M.pie, 0]; pD = [0.065, M.pie, 0]; cabY = 0; }
+	// Acostado: el sitio es el centro de la cabeza, sobre la almohada. El cuerpo va bajo la cobija, que se dibuja aparte.
+	if (g === 'acostado') { r.fill(0); giroXYZ(p.x, p.y, p.z, 0, p.giro, 0, raiz); por(raiz, giroXYZ(0, ALMOHADA + s(p.t * 1.9) * 0.004, 0, 0.42 - Math.PI / 2, 0, s(p.t * 0.23) * 0.05), raiz); por(raiz, giroXYZ(0, -K.y, 0, 0, 0, 0), r.subarray(H.cabeza * 16, H.cabeza * 16 + 16) as Float32Array); return; }
 	// Poses para la foto.
 	if (g === 'cintura') { mI = [-0.13, 0.0, 0.05]; mD = [0.13, 0.0, 0.05]; cI = [-1, 0.1, -0.35]; cD = [1, 0.1, -0.35]; cx = 0.02; incZ = -0.07; cabZ = 0.1; pD = [0.11, M.pie, 0.05]; }
 	if (g === 'paz') { mD = [0.2, 0.36, 0.14]; cD = [1, -0.5, 0.1]; mI = [-0.13, 0.0, 0.05]; cI = [-1, 0.1, -0.35]; cabZ = 0.13; incZ = -0.05; }
@@ -75,8 +79,6 @@ export function posar(p: Pose, r: Float32Array) {
 	if (p.lleva && !p.monta && (g === '' || g === 'sentado' || g === 'cintura' || g === 'penosa' || g === 'piso')) { mD = [0.235, 0.1 + Math.abs(s(f)) * 0.012 * k, 0.165 + s(f) * 0.02 * k]; cD = [0.8, -0.7, -0.2]; }
 	giroXYZ(p.x, p.y + salto, p.z, 0, p.giro + vuelta, 0, raiz);
 	if (atras) por(raiz, giroXYZ(0, 0, atras, 0, 0, 0), raiz);
-	// Acostado: se tiende con la cabeza hacia atrás y la espalda en el colchón.
-	if (tumba) por(raiz, giroXYZ(0, 0.12, 0.62, -Math.PI / 2, 0, 0), raiz);
 	const b = (i: number) => r.subarray(i * 16, i * 16 + 16) as Float32Array;
 	const cad = giroXYZ(cx, cy, 0, incX * 0.4, tor * -0.3, incZ);
 	por(raiz, cad, b(H.cadera));
@@ -93,7 +95,7 @@ export function posar(p: Pose, r: Float32Array) {
 		const a = pt(to, l * M.hx, M.hombro, 0), t = pt(to, ...o), [u, e] = doblez(a, t, M.brazo, M.antebrazo, d);
 		por(raiz, hueso(a[0], a[1], a[2], u[0], u[1], u[2], 0, 0, 1), b(m));
 		por(raiz, hueso(u[0], u[1], u[2], e[0], e[1], e[2], 0, 0.2, 1), b(q));
-		if (l > 0) { const c = b(H.cosa); if (p.lleva && !tumba && !(p.monta && p.monta !== 'patines')) { const n = Math.hypot(e[0] - u[0], e[1] - u[1], e[2] - u[2]) || 1, h = (i: number) => e[i] + ((e[i] - u[i]) / n) * 0.016; por(raiz, giroXYZ(h(0), h(1), h(2), 0, 0, s(p.t * 1.7) * 0.03 + incZ * 0.5), c); } else c.fill(0); }
+		if (l > 0) { const c = b(H.cosa); if (p.lleva && !(p.monta && p.monta !== 'patines')) { const n = Math.hypot(e[0] - u[0], e[1] - u[1], e[2] - u[2]) || 1, h = (i: number) => e[i] + ((e[i] - u[i]) / n) * 0.016; por(raiz, giroXYZ(h(0), h(1), h(2), 0, 0, s(p.t * 1.7) * 0.03 + incZ * 0.5), c); } else c.fill(0); }
 	}
 }
 /** Qué cara toca ahora: 0 normal, 1 parpadeo, 2 alegre, 3 boca abierta. */

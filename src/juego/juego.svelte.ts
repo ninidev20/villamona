@@ -14,8 +14,8 @@ import { VEHICULO, type Vehiculo } from '../nucleo/vehiculos';
 import { MONTADO, type Gesto } from '../motor/animar';
 import { interior, type Pieza } from '../motor/interior';
 import { T } from '../motor/losas';
-import { giroXYZ, hacia, topar, uno } from '../motor/mates';
-import { hayMolde, mueble } from '../motor/muebles';
+import { giroCorto, giroXYZ, hacia, topar, uno } from '../motor/mates';
+import { bulto, hayMolde, mueble } from '../motor/muebles';
 import { FOTOS, LISA, Pintor, Quads, rgb, tintas, type Escena, type Figura, type Luz, type Malla } from '../motor/pintor';
 import { leerFoto, LADO_FOTO, revelar, type Filtro } from './foto';
 import { Desfile } from './desfile.svelte';
@@ -367,7 +367,7 @@ export class Juego {
 			const m = MUEBLE.get(o.id)!, y = alturaDe(o, this.hogar), r = 0.45 + Math.max(m.w, m.d) / 2, g = (o.g * Math.PI) / 4, giro = (x: number, z: number): [number, number] => [o.x + x * Math.cos(g) + z * Math.sin(g), o.z - x * Math.sin(g) + z * Math.cos(g)];
 			if (m.usa === 'ropero' || m.usa === 'espejo') c(`o:${o.n}`, 'Vestirme', o.x, m.h * 0.6, o.z, r, () => this.vestir('vestir'));
 			else if (m.asientos) m.asientos.forEach(([ax, az, ay, ag], i) => { const [x, z] = giro(ax, az); c(`o:${o.n}:${i}`, 'Sentarme', x, ay + 0.2, z, 0.75, () => this.sentarse(x, ay - 0.0, z, g + ag)); });
-			else if (m.cama && !this.deVisitaFuera) { const [x, z] = giro(0, -m.d / 2 + 0.05); c(`o:${o.n}`, 'Dormir hasta mañana', o.x, 0.5, o.z, r + 0.1, () => { this.sentarse(x, m.cama!, z, g, true); setTimeout(() => { this.negro = true; setTimeout(() => { if (this.p.hora > 7.2) this.p.dia++; this.p.hora = 7.2; this.negro = false; for (const q of this.vecinos.values()) { q.p = this.puesto(q); this.asentar(q); } this.amanece(); }, 700); }, 900); }); }
+			else if (m.cama && !this.deVisitaFuera) { const [x, z] = giro(0, m.almohada ?? -0.53); c(`o:${o.n}`, 'Dormir hasta mañana', o.x, 0.5, o.z, r + 0.1, () => { this.sentarse(x, m.cama!, z, g, true); setTimeout(() => { this.negro = true; setTimeout(() => { if (this.p.hora > 7.2) this.p.dia++; this.p.hora = 7.2; this.negro = false; for (const q of this.vecinos.values()) { q.p = this.puesto(q); this.asentar(q); } this.amanece(); }, 700); }, 900); }); }
 			else if (m.luz || m.usa) c(`o:${o.n}`, o.on ? 'Apagar' : 'Encender', o.x, y + m.h * 0.6, o.z, r + 0.15, () => { if (this.puedoDecorar) { this.cambiar({ t: 'pon', o: { ...$state.snapshot(o), on: !o.on } }, false); this.sonido.son('toque'); } });
 		}
 		return l;
@@ -981,6 +981,8 @@ export class Juego {
 		const de = this.panel === 'decorar', fo = this.panel === 'foto', tit = this.pantalla === 'titulo', y = this.yo, wc = w?.camara?.(horizontal) ?? null;
 		if (tit) { this.giroCam = Math.sin(this.t * 0.12) * 0.07 + 0.6; this.alzaCam = 0.15; this.lejos = horizontal ? 5.4 : 7.2; }
 		const mx = wc ? wc.mira[0] : tit ? (horizontal ? -0.4 : 0.2) : y.x, mz = wc ? wc.mira[2] : tit ? 1.6 : adentro && !fo ? topar(y.z, this.sitio.z0 + 1.6, this.sitio.z1 - 2.1) : y.z;
+		// Al acostarse, la cámara se va para los pies de la cama: así se ve la cara.
+		if (y.gesto === 'acostado' && y.tg < 1.4 && !fo) this.giroCam += giroCorto(y.giro + 0.3 - this.giroCam) * (1 - Math.exp(-4 * dt));
 		if (wc) { this.giroCam = wc.giro; this.alzaCam = wc.alza; this.lejos = wc.lejos; }
 		if (!de) { this.camX = hacia(this.camX, mx, 9, dt); this.camZ = hacia(this.camZ, mz, 9, dt); }
 		this.camY = hacia(this.camY, wc ? wc.mira[1] : tit ? (horizontal ? 1.25 : 1.5) : de ? 0.35 : fo ? y.y + (y.gesto === 'piso' ? 0.42 : y.gesto === 'sentado' ? 0.5 : 0.66) : y.y + (adentro ? 0.62 : 0.85), 9, dt);
@@ -1010,6 +1012,7 @@ export class Juego {
 			this.adentro(figuras, luces, aire.noche, cielo, mancha);
 		}
 		w?.figuras?.(figuras, luces, mancha);
+		if (adentro) for (const a of [y, ...[...this.visitas.values()].filter((v) => v.lugar === this.lugar).map((v) => v.actor)]) if (a.gesto === 'acostado') this.arropar(a, figuras);
 		if (!de && (!w || w.conmigo)) { figuras.push(y.figura); this.rodado.poner(figuras, y); if (!this.sentado) mancha(y.x, y.y + 0.012, y.z, 0.3, 0.26, 0, 0.36); }
 		if (!de && !w && !tit) for (const b of this.manada.todas(this.visitas)) { figuras.push(b.figura); if (!b.arriba) mancha(b.x, b.y + 0.011, b.z, 0.17, 0.22, b.giro, 0.3); }
 		if (F && aqui3(this.lugar) && !tit) { const q = 0.8 + Math.sin(this.t * 9) * 0.08 + Math.sin(this.t * 23) * 0.05; luces.push({ x: FOGATA.x, y: ALTO3.y + 0.6, z: FOGATA.z, r: 4 * q * (0.25 + aire.noche), g: 2 * q * (0.25 + aire.noche), b: 0.7 * q * (0.25 + aire.noche), radio: 5.5 }); if (this.cuadro % 9 === 0) this.chispa(FOGATA.x + (Math.random() - 0.5) * 0.2, ALTO3.y + 0.5, FOGATA.z, 0, 0.9, 0, T.pBrillo, 0xffb03c, 0.9, 0.06); if (this.cuadro % 4 === 0) this.chispa(12.6 + Math.random(), 0.15, -1.2 + Math.random() * 0.4, (Math.random() - 0.5) * 0.5, 0.6, 0.3, T.pBrillo, 0xffffff, 0.6, 0.09); }
@@ -1042,6 +1045,14 @@ export class Juego {
 		for (const { a, lugar } of this.vecinos.values()) if (lugar === this.lugar) { figuras.push(a.figura); if (a.gesto !== 'sentado') mancha(a.x, 0.012, a.z, 0.3, 0.26, 0, 0.34); }
 		// Lo escogido lleva un marco en el piso.
 		const e = this.panel === 'decorar' ? this.elegido : null; if (e && MUEBLE.get(e.id)!.va !== 'pared') { const m = MUEBLE.get(e.id)!, g = (e.g * Math.PI) / 4, c = Math.cos(g), n = Math.sin(g), y = alturaDe(e, casa) + 0.024, w = m.w / 2 + 0.05, d = m.d / 2 + 0.05, q = (u: number, v: number) => [e.x + u * c + v * n, y, e.z - u * n + v * c], col = this.malPuesto ? [1, 0.25, 0.25] : [1, 1, 1]; for (const [a, b, h, k] of [[-w, -d, w, -d + 0.035], [-w, d - 0.035, w, d], [-w, -d, -w + 0.035, d], [w - 0.035, -d, w, d]]) this.manchas.pon([q(a, b), q(a, k), q(h, k), q(h, b)], LISA, col[0], col[1], col[2], 0.95); }
+	}
+	/** La cobija sobre quien duerme, del color de su cama. */
+	private bultos: Malla[] = [];
+	private arropar(a: Actor, figuras: Figura[]) {
+		const casa = this.casaAqui, o = casa.objetos.find((q) => MUEBLE.get(q.id)!.cama !== undefined && Math.hypot(q.x - a.x, q.z - a.z) < 1); if (!o) return;
+		if (!this.bultos.length) this.bultos = [this.pintor.malla(bulto(1)), this.pintor.malla(bulto(2))];
+		const h = giroXYZ(a.x, a.y, a.z, 0, a.giro, 0), k = 1 + Math.sin(this.t * 1.9) * 0.025; for (const i of [4, 5, 6]) h[i] *= k;
+		figuras.push({ malla: this.bultos[o.id === 'camaLuna' || o.id === 'camaCarro' ? 1 : 0], huesos: h, tintas: tintasMueble(o) });
 	}
 	private adornos = new Map<string, Figura>();
 	private adorno(id: FiestaId, b: Fuera): Figura { const k = id + b; let q = this.adornos.get(k); if (!q) { for (const f of this.adornos.values()) this.pintor.soltar(f.malla); this.adornos.clear(); q = { malla: this.pintor.malla(decorado(id, b, FIESTA.get(id)!.colores)), huesos: uno(), tintas: tintas([]) }; this.adornos.set(k, q); } return q; }

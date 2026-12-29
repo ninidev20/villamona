@@ -90,3 +90,10 @@ const hornilla = (f: Forma, x: number, z: number) => f.en(x, 0.73, z, 0, 0, 0, (
 export const LEJOS: Record<string, Hace> = {};
 export const hayMolde = (id: string) => id in HACE || id in LEJOS;
 export function mueble(id: string): Forma { const f = new Forma(); (HACE[id] ?? LEJOS[id] ?? HACE.banqueta)(f); return f; }
+/** El bulto de quien duerme bajo la cobija, desde la barbilla: el origen es el centro de su cabeza, a la altura del colchón. */
+export function bulto(tinta: 1 | 2): Forma {
+	const f = new Forma(), c = P(tinta);
+	f.tela(T.tejido, 32, () => { f.cojin(0, 0.05, 0.62, 0.54, 0.24, 0.8, c, 0.11, 4); f.bola(0, 0.1, 0.42, 0.21, c, 0.5, 1.05, 16); for (const s of [-1, 1]) f.bola(s * 0.09, 0.12, 0.95, 0.085, c, 1, 0.85, 12); });
+	f.tela(T.tejido, 32, () => f.cojin(0, 0.1, 0.24, 0.6, 0.15, 0.13, CR, 0.06, 3));
+	return f;
+}

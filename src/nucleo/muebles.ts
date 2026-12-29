@@ -22,8 +22,10 @@ export interface Mueble {
 	tapa?: number;
 	/** Dónde se sienta la gente: x, z, altura y hacia dónde mira. */
 	asientos?: [number, number, number, number][];
-	/** Dónde se acuesta. */
+	/** A qué altura se acuesta uno. */
 	cama?: number;
+	/** Dónde va la cabeza, si la almohada no está donde siempre. */
+	almohada?: number;
 	/** Donde se echa una mascota: a qué altura. */
 	nido?: number;
 	/** Luz: color, alcance y altura. */
@@ -202,13 +204,13 @@ export const MUEBLES: Mueble[] = [
 	c('patitas', 3, 'camaPatita', 'Cama de patita', 'dormir', 510, 1.4, 2.1, 1.5, 0xffc2cf, 0xb97a45, ['Cobija', 'Pata'], { tela: true, cama: 0.45 }),
 	// ── Colección del campamento ──
 	c('campamento', 1, 'farolC', 'Farol de campamento', 'luces', 90, 0.28, 0.28, 0.42, 0x3f9d57, 0x4b4360, ['Metal', 'Varillas'], { va: 'encima', luz: [0xffe0a0, 3.2, 0.2] }),
-	c('campamento', 1, 'saco', 'Saco de dormir', 'dormir', 160, 0.9, 1.95, 0.24, 0xef7b45, 0x57a8f0, ['Tela', 'Forro'], { tela: true, cama: 0.14 }),
+	c('campamento', 1, 'saco', 'Saco de dormir', 'dormir', 160, 0.9, 1.95, 0.24, 0xef7b45, 0x57a8f0, ['Tela', 'Forro'], { tela: true, cama: 0.14, almohada: -0.66 }),
 	c('campamento', 1, 'troncoA', 'Banco de tronco', 'sentarse', 140, 1.44, 0.46, 0.46, 0xef3f6b, 0x8a5233, ['Cojines', 'Corteza'], { tela: true, asientos: [[-0.33, 0, 0.42, 0], [0.33, 0, 0.42, 0]] }),
 	c('campamento', 2, 'fogataC', 'Fogata', 'luces', 190, 0.92, 0.92, 0.62, 0xff8a3c, 0x8a5233, ['Llamas', 'Leña'], { luz: [0xff9a4a, 4, 0.4] }),
 	c('campamento', 2, 'mapa', 'Mapa del cerro', 'pared', 130, 1.16, 0.08, 0.84, 0xf2e3c4, 0xb97a45, ['Papel', 'Palos'], { va: 'pared', alto: 1.5 }),
 	c('campamento', 2, 'hamacaM', 'Silla colgante', 'sentarse', 260, 1.0, 0.95, 1.86, 0xffd98a, 0xdba869, ['Cojín', 'Mimbre'], { tela: true, asientos: [[0, 0.04, 0.5, 0]] }),
 	c('campamento', 3, 'telescopioC', 'Telescopio', 'adornos', 290, 0.8, 0.8, 1.42, 0x57a8f0, 0xb97a45, ['Tubo', 'Patas']),
-	c('campamento', 3, 'carpa', 'Cama carpa', 'dormir', 530, 1.44, 2.14, 1.56, 0x86cf5b, 0xb97a45, ['Tela', 'Madera'], { tela: true, disenoA: 'rayas', cama: 0.44 }),
+	c('campamento', 3, 'carpa', 'Cama carpa', 'dormir', 530, 1.44, 2.14, 1.56, 0x86cf5b, 0xb97a45, ['Tela', 'Madera'], { tela: true, disenoA: 'rayas', cama: 0.44, almohada: -0.24 }),
 	// ── Colección de la radio ──
 	c('radio', 1, 'discos', 'Cajón de discos', 'adornos', 80, 0.44, 0.38, 0.44, 0xef3f6b, 0xdba869, ['Portada', 'Madera'], { va: 'encima' }),
 	c('radio', 1, 'notas', 'Notas en la pared', 'pared', 110, 1.4, 0.1, 0.62, 0xef3f6b, 0x57a8f0, ['Unas', 'Otras'], { va: 'pared', alto: 1.5, luz: [0xffd0dc, 2, 1.5] }),
