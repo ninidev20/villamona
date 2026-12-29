@@ -12,6 +12,7 @@
 	async function copiar() { try { await navigator.clipboard.writeText(porEnlace ? enlace : j.sala!.codigo); copiado = true; setTimeout(() => (copiado = false), 2500); } catch { copiado = false; } }
 	function sacar(id: string) { if (echa !== id) { echa = id; return; } echa = ''; j.echar(id); }
 </script>
+{#snippet fiesta()}{#if j.lugar === 'casa' && !j.ajena}{#if j.juntos.aqui}<button class="boton chico" onclick={() => j.juntos.acabar()}>Terminar la fiesta</button>{:else}<button class="boton chico mar" onclick={() => { j.panel = ''; j.juntos.empezar(); }}><Icono n="estrella" t={18} />Hacer una fiesta con piñata</button>{/if}{/if}{/snippet}
 <div class="telon"><section class="cuadro" aria-label="Jugar con más gente">
 	<header><h2>{j.sala?.plaza ? 'La plaza' : j.enGrupo ? 'El pueblito' : j.sala ? 'Tu gente' : '¿Con quién juegas?'}</h2><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>
 	{#if j.sala?.plaza}
@@ -26,13 +27,13 @@
 		{:else if j.sala.soyDueno}<p>Dale este código a tus amigos. Cada quien llega con su propia casa.</p><button class="codigo" onclick={copiar} aria-label="Copiar el código {j.sala.codigo}">{j.sala.codigo}</button><button class="boton mar" onclick={copiar}><Icono n={copiado ? 'visto' : 'copiar'} t={22} />{copiado ? 'Copiado' : porEnlace ? 'Copiar enlace' : 'Copiar código'}</button>
 		{:else if j.enGrupo}<p>{j.sala.estado === 'lista' ? 'Tu casa está aquí mientras juegas con ellos, y todo se te sigue guardando.' : 'Buscando el pueblito…'}</p>
 		{:else}<p>{j.sala.estado === 'lista' ? `Estás en casa de ${j.sala.dueno}. ${j.decoran ? 'Te deja decorar.' : 'Aquí solo decora quien vive en la casa.'}` : 'Buscando la casa…'}</p>{/if}
-		{#if j.enGrupo && j.sala.estado === 'lista'}{@const si = j.p.ajustes.decoran}<div class="mia"><h3>Mi casa</h3><button class="boton chico" class:puesto={!j.cerrada} aria-pressed={!j.cerrada} onclick={() => j.cerrarPuerta(!j.cerrada)}>{#if !j.cerrada}<Icono n="visto" t={18} />{/if}Pueden entrar</button><button class="boton chico" class:puesto={si && !j.cerrada} aria-pressed={si} disabled={j.cerrada} onclick={() => j.ponerDecoran(!si)}>{#if si && !j.cerrada}<Icono n="visto" t={18} />{/if}Pueden mover muebles</button></div>
+		{#if j.enGrupo && j.sala.estado === 'lista'}{@const si = j.p.ajustes.decoran}<div class="mia"><h3>Mi casa</h3><button class="boton chico" class:puesto={!j.cerrada} aria-pressed={!j.cerrada} onclick={() => j.cerrarPuerta(!j.cerrada)}>{#if !j.cerrada}<Icono n="visto" t={18} />{/if}Pueden entrar</button><button class="boton chico" class:puesto={si && !j.cerrada} aria-pressed={si} disabled={j.cerrada} onclick={() => j.ponerDecoran(!si)}>{#if si && !j.cerrada}<Icono n="visto" t={18} />{/if}Pueden mover muebles</button>{@render fiesta()}</div>
 		{:else if j.sala.soyDueno}<button class="boton chico" class:puesto={j.decoran} aria-pressed={j.decoran} onclick={() => j.ponerDecoran(!j.decoran)}>{#if j.decoran}<Icono n="visto" t={18} />{/if}Pueden decorar conmigo</button>{/if}
-		{#if j.sala.gente.length}<ul>{#each j.sala.gente as g (g.id)}<li><span><b>{g.nombre}</b> {donde(g)}</span>{#if j.sala.soyDueno}<button class="boton chico" class:peligro={echa === g.id} onclick={() => sacar(g.id)}>{echa === g.id ? '¿Seguro?' : 'Sacar'}</button>{/if}</li>{/each}</ul>{:else if j.sala.soyDueno}<p class="nota">Todavía no llega nadie. Puedes seguir jugando mientras tanto.</p>{/if}
+		{#if j.sala.gente.length}<ul>{#each j.sala.gente as g (g.id)}<li><span><b>{g.nombre}</b> {donde(g)}</span>{#if j.enGrupo}<button class="boton chico" aria-label="Regalo o trabajo con {g.nombre}" onclick={() => j.amigo(g.id)}>Ver</button>{/if}{#if j.sala.soyDueno}<button class="boton chico" class:peligro={echa === g.id} onclick={() => sacar(g.id)}>{echa === g.id ? '¿Seguro?' : 'Sacar'}</button>{/if}</li>{/each}</ul>{:else if j.sala.soyDueno}<p class="nota">Todavía no llega nadie. Puedes seguir jugando mientras tanto.</p>{/if}
 		{#if j.enGrupo && j.sala.estado === 'lista' && j.lugar !== 'pueblito'}<button class="boton va" onclick={() => { j.panel = ''; j.ir('pueblito'); }}>Ir al pueblito</button>{/if}
 		<button class="boton peligro" onclick={() => j.salirDeSala()}>{j.enGrupo ? 'Salir del pueblito' : j.sala.soyDueno ? 'Cerrar mi casa' : 'Volver a mi barrio'}</button>
 	{:else}
-		<div class="modo"><h3>A tu ritmo</h3><p>Es como estás ahora. Nadie te ve y todo se guarda aquí.</p></div>
+		<div class="modo"><h3>A tu ritmo</h3><p>Es como estás ahora. Nadie te ve y todo se guarda aquí.</p>{@render fiesta()}</div>
 		<div class="modo"><h3>Con tus amigos</h3>
 			{#if j.puedeInvitar}<p>Las casas de todos, hasta ocho, en un mismo pueblito. Cada quien entra a la de los demás.</p><button class="boton va" onclick={() => void j.invitar()}>Abrir el pueblito</button>
 				<label for="cod">¿Te invitaron? Escribe el código</label>

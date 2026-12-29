@@ -30,7 +30,7 @@
 	<div class="arriba">
 		<button class="boton icono" aria-label="Dejar el turno" onclick={() => j.salirTurno()}><Icono n="cerrar" t={20} /></button>
 		{#if queda !== null}<span class="reloj cuadro" class:apura={queda <= 10} aria-label="Quedan {queda} segundos">{Math.floor(queda / 60)}:{String(queda % 60).padStart(2, '0')}</span>{/if}
-		<span class="meta cuadro" role="meter" aria-label="Cómo va el turno" aria-valuenow={Math.round(w.puntaje * 100)}><i style:width="{w.puntaje * 100}%"></i>{#each [30, 62, 90] as p (p)}<b style:left="{p}%" class:ya={w.puntaje * 100 >= p}></b>{/each}</span>
+		<span class="meta cuadro" role="meter" aria-label={j.juntos.pareja ? `Cómo va el turno. ${j.juntos.pareja.nombre} va por ${Math.round(j.juntos.pareja.va * 100)}` : 'Cómo va el turno'} aria-valuenow={Math.round(w.puntaje * 100)}><i style:width="{w.puntaje * 100}%"></i>{#if j.juntos.pareja}<i class="dupla" style:width="{j.juntos.pareja.va * 100}%"></i>{/if}{#each [30, 62, 90] as p (p)}<b style:left="{p}%" class:ya={w.puntaje * 100 >= p}></b>{/each}</span>
 		<span class="plata cuadro" aria-label="Llevas {t.lleva} monedas">{#key t.lleva}<i class:sube={t.lleva > 0}><Icono n="moneda" t={20} />{t.lleva}</i>{/key}</span>
 	</div>
 	{#if w instanceof ORaspados}<Raspados {w} tactil={j.tactil} />{:else if w instanceof OPesca}<Pesca {w} {j} />{:else if w instanceof OMudanza}<Mudanza {w} {j} />{:else if w instanceof OEstilo}<Estilo {w} {j} />{:else if w instanceof OPintura}<Pintura {w} {j} />{:else if w instanceof OCafe}<Cafe {w} {j} />{:else if w instanceof OReparto}<Reparto {w} {j} />{:else if w instanceof OBano}<Bano {w} {j} />{/if}
@@ -45,12 +45,13 @@
 			<ol>{#each o.pasos as p (p)}<li>{p}</li>{/each}</ol>
 			<p class="nota">{(j.tactil ? o.dedos : o.teclas).join(' · ')}</p>
 			{#if m.veces}<p class="datos">Tu mejor turno: {Math.round(m.mejor * 100)}%{#if sig}. Te faltan {sig - m.estrellas} {sig - m.estrellas === 1 ? 'estrella' : 'estrellas'} para el nivel {t.nivel + 1}{/if}</p>{/if}
+			{#if j.juntos.pareja}<p class="propina"><Icono n="amigos" t={22} />En pareja con {j.juntos.pareja.nombre}: su avance es la raya rosada</p>{/if}
 			{#if t.estreno}<p class="propina"><Icono n="moneda" t={20} />+{PROPINA} por ser tu primer turno de hoy</p>{/if}
 			<div class="fila fin"><button class="boton" onclick={() => j.dejarTurno()}>Ahora no</button><button class="boton va empezar" onclick={() => j.empezarTurno()}>Empezar</button></div>
 		{:else}
 			<header class="centro">{@render estrellas(t.estrellas, 58)}<h2>{t.entero ? NOTA[t.estrellas] : 'Cobraste lo que hiciste'}</h2></header>
 			<p class="paga"><Icono n="moneda" t={36} />{t.paga}</p>
-			<ul>{#each t.cuenta as c (c)}<li>{c}</li>{/each}{#if t.record}<li class="bien">Es tu mejor turno hasta ahora</li>{/if}{#if t.subio}<li class="bien">Subiste al nivel {t.nivel + 1}: {VECINO.get(o.de)!.nombre} te va a pedir más y te paga mejor</li>{/if}</ul>
+			<ul>{#each t.cuenta as c (c)}<li>{c}</li>{/each}{#if j.juntos.pareja?.mia}{@const q = j.juntos.pareja}<li class:bien={q.premio > 0}>{q.premio ? `Con ${q.nombre} ganaste ${q.premio} más` : !q.acabo ? `Esperando a ${q.nombre}…` : 'En pareja se gana más cuando los dos sacan una estrella'}</li>{/if}{#if t.record}<li class="bien">Es tu mejor turno hasta ahora</li>{/if}{#if t.subio}<li class="bien">Subiste al nivel {t.nivel + 1}: {VECINO.get(o.de)!.nombre} te va a pedir más y te paga mejor</li>{/if}</ul>
 			<div class="fila fin"><button class="boton" onclick={() => j.dejarTurno()}>Volver al barrio</button><button class="boton va empezar" onclick={() => j.empezarTurno()}>Otro turno</button></div>
 		{/if}
 	</section></div>
@@ -59,6 +60,7 @@
 	.arriba { position: absolute; left: calc(8px + var(--i)); right: calc(8px + var(--d)); top: calc(8px + var(--a)); display: flex; align-items: center; gap: 6px; pointer-events: none; } .arriba .boton { pointer-events: auto; }
 	.reloj { font: 400 31px/1 Jersey, monospace; padding: 6px 12px 10px; } .apura { background: var(--coral); color: #fff; }
 	.meta { position: relative; flex: 1; max-width: 300px; height: 24px; background: var(--papel2); } .meta i { display: block; height: 100%; background: var(--mango); transition: width 0.3s; } .meta b { position: absolute; top: -6px; width: 5px; height: 36px; margin-left: -2px; background: var(--linea); } .meta .ya { background: var(--mar); box-shadow: 0 0 0 2px var(--linea); }
+	.meta .dupla { position: absolute; left: 0; bottom: 0; height: 9px; background: #e0457b; box-shadow: 0 -2px 0 var(--linea); }
 	.plata { padding: 5px 9px 8px; } .plata i { display: flex; gap: 5px; align-items: center; font: 400 27px/1 Jersey, monospace; } .sube { animation: brinca 0.4s cubic-bezier(0.2, 1.7, 0.4, 1); } @keyframes brinca { from { transform: translateY(-7px) scale(1.25); } } @media (prefers-reduced-motion: reduce) { .sube { animation: none; } }
 	.telon { position: absolute; inset: 0; background: rgb(51 33 79 / 0.45); display: flex; align-items: center; justify-content: center; padding: 12px; } section { width: min(440px, 100%); max-height: 100%; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 9px; }
 	header { display: flex; align-items: center; justify-content: space-between; gap: 10px; } h2 { font-size: 40px; } .nivel { font: 400 25px/1 Jersey, monospace; background: var(--mar); color: #fff; padding: 4px 11px 7px; } .centro { flex-direction: column; gap: 8px; text-align: center; }

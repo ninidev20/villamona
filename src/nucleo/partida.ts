@@ -50,6 +50,8 @@ export interface Partida {
 	/** Los sitios que ya conoce por dentro, y el último día en que hizo algo ahí (−1 si nada). */
 	conoce: Record<string, number>;
 	/** Pasos del principio ya vistos. */
+	/** Último día en que le tocó algo de una piñata. */
+	pinata: number;
 	guia: number;
 	/** Hora del barrio, de 0 a 24. */
 	hora: number;
@@ -74,7 +76,7 @@ export const TAMANOS = [1, 1.15, 1.3] as const;
 export type Letra = (typeof TAMANOS)[number];
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, orilla: orillaNueva(), amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true, letra: 1, quieto: null, zurdo: false, nombres: false, teclas: {} } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], conoce: {}, orilla: orillaNueva(), amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, pinata: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true, letra: 1, quieto: null, zurdo: false, nombres: false, teclas: {} } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
@@ -98,7 +100,7 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.dia = ent(o.dia, 1e6);
 	const dia = (v: unknown) => (Number.isInteger(v) && (v as number) >= -1 && (v as number) <= 1e6 ? (v as number) : -1);
 	if (o.fiestas && typeof o.fiestas === 'object') for (const f of FIESTAS) { const q = o.fiestas[f.id]; if (q && typeof q === 'object' && ent(q.veces, 1e6)) p.fiestas[f.id] = { veces: ent(q.veces, 1e6), dia: dia(q.dia) }; }
-	if (o.deseos && typeof o.deseos === 'object') p.deseos = { n: ent(o.deseos.n, 1e6), noche: dia(o.deseos.noche) }; p.ganga = dia(o.ganga);
+	if (o.deseos && typeof o.deseos === 'object') p.deseos = { n: ent(o.deseos.n, 1e6), noche: dia(o.deseos.noche) }; p.ganga = dia(o.ganga); p.pinata = dia(o.pinata);
 	if (o.visitas && typeof o.visitas === 'object') for (const v of VECINOS) if (dia(o.visitas[v.id]) >= 0) p.visitas[v.id] = o.visitas[v.id];
 	if (o.pasarela && typeof o.pasarela === 'object') p.pasarela = { dia: Number.isInteger(o.pasarela.dia) ? o.pasarela.dia : -1, mejor: ent(o.pasarela.mejor, 3), veces: ent(o.pasarela.veces, 1e6) };
 	for (const q of OFICIOS) { const m = o.trabajos?.[q.id]; if (m && typeof m === 'object') p.trabajos[q.id] = { veces: ent(m.veces, 1e6), estrellas: ent(m.estrellas, 1e6), mejor: typeof m.mejor === 'number' && m.mejor >= 0 && m.mejor <= 1 ? m.mejor : 0, dia: typeof m.dia === 'number' && isFinite(m.dia) ? Math.floor(m.dia) : -1 }; }

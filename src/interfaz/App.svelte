@@ -21,7 +21,7 @@
 	import { ES_DEMO } from '../juego/completa';
 	import Vestir from './Vestir.svelte';
 	import type { Ventana } from './paneles';
-	const j = new Juego(), ES_VENTANA = new Set<string>(['ajustes', 'amigos', 'casas', 'decorar', 'diario', 'edificio', 'foto', 'garaje', 'mapa', 'mascotas', 'muebleria', 'pasarela'] satisfies Ventana[]);
+	const j = new Juego(), ES_VENTANA = new Set<string>(['ajustes', 'amigos', 'casas', 'decorar', 'diario', 'edificio', 'foto', 'garaje', 'mapa', 'mascotas', 'muebleria', 'pasarela', 'dupla', 'regalo'] satisfies Ventana[]);
 	// Para probar desde la consola en la propia máquina.
 	if (/^(localhost|127\.)/.test(location.hostname)) { (window as unknown as { villa: Juego }).villa = j; Object.assign(j, { PRENDA, MUEBLE }); }
 	let c: HTMLCanvasElement, falla = $state(''), listo = $state(false), aviso = $state(''), gente = $state('');

@@ -12,5 +12,6 @@ import { RECUERDOS } from './recuerdos';
 Object.assign(LEJOS, COLECCIONES, COLECCIONES2, COLECCIONES3, COLECCIONES4, RECUERDOS);
 export { Orilla } from '../juego/orilla';
 export { letreroPlaya, playa } from './playa';
+export { pinata } from './fiestas';
 export { adentroDe } from '../nucleo/interiores';
 export { boteCasa, boya, boyaGrande, cabana, centro, cerro, letreroPueblito, loteLibre, pueblito, torre };
