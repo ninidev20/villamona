@@ -19,8 +19,9 @@ Quien paga recibe, sin compras dentro del juego y sin anuncios:
 | Vehículos | Ninguno | 5 |
 | Mascotas | Ninguna | 6, que también se visten |
 | Fotos | Tomarlas | Tomarlas y colgarlas en la casa |
-| Amigos | Visitar | Visitar y ser visitado, hasta 8 |
-| Gente al azar | La plaza | La plaza |
+| Historias | El primer capítulo de cada vecino de la calle | 60 capítulos |
+| Amigos | Visitar y ser visitado, hasta 8 | Visitar y ser visitado, hasta 8 |
+| Gente al azar | La plaza, en el centro | La plaza, en el centro |
 
 Son unas 10 a 15 horas para verlo todo a ritmo tranquilo. Ese número es una meta y se mide en la etapa 10. Al pagar se sigue con la misma partida.
 
@@ -199,13 +200,21 @@ Pedida el 29 dic 2026 y adelantada. La primera parte ya está hecha (versión 0.
 
 ## Etapa 10. Demo, idiomas y compra
 **Entra**
-- La demo separada del juego completo, con la misma partida.
+- La demo separada del juego completo, con la misma partida. **Ya está (0.9.0):** ver «La demo» más abajo.
 - Inglés completo, revisado por alguien que lo hable.
 - Cuenta NiniDev20 y compra única. Todo probado primero en modo de prueba.
 - Medir cuántas horas toma verlo todo y equilibrar precios y pagas con ese dato.
 
 **Está lista cuando** una compra de prueba abre el juego completo en dos aparatos y la demo nunca lo abre.
 **Espera permiso:** cobrar de verdad.
+
+### La demo (0.9.0)
+Se adelantó para que en ninidev20.dev se juegue la demo antes de anunciar el juego. Decisiones de diseño:
+- **Lo que falta se ve.** Los barrios, casas, muebles, ropa y trabajos del completo salen con candado y «Muy pronto». La ropa del completo se puede probar, solo no se compra.
+- **Nadie pierde nada.** La partida es la misma en la demo y en el completo. Quien ya tenía cosas del completo las sigue usando; la demo solo cierra lo que falta por conseguir. A esa persona se le avisa una vez.
+- **Con amigos se juega entero** en la demo: es lo que más ganas da de seguir. El centro se abre solo mientras se está en la plaza con gente al azar.
+- **Qué entra** lo decide `src/nucleo/demo.ts`, y una prueba revisa que todo encargo de la demo se pueda cumplir sin salir de ella.
+- **Quién tiene el completo** lo decide `src/juego/completa.ts`: hoy, un enlace de prueba (`docs/PUBLICAR.md`); mañana, la compra. El candado es de cortesía, porque el código es libre y corre en el aparato de cada quien.
 
 ## Etapa 11. A la venta
 **Entra**

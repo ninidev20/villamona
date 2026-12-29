@@ -30,6 +30,7 @@
 	let ultimo = $state('');
 	/** Lo que está viendo ahora y todavía no es suyo: eso es lo que ofrece el botón grande. */
 	const deAqui = $derived(parte ? (puesta ? [puesta.id] : []) : hoja === 'pelo' ? [`pelo:${a.pelo}`, `modo:${a.modo}`] : hoja === 'maquillaje' ? ['estuche'] : []), esta = $derived(ultimo && falta.includes(ultimo) && deAqui.includes(ultimo) ? ultimo : (falta.find((id) => deAqui.includes(id)) ?? (falta.length === 1 ? falta[0] : '')));
+	const hay = $derived(falta.filter((id) => j.vendeRopa(id)).length);
 	let cuenta = $state(false);
 	$effect(() => { if (!falta.length) cuenta = false; });
 	const DONDE: Record<string, string> = { arriba: 'Arriba', abajo: 'Abajo', zapatos: 'Zapatos', cabeza: 'En la cabeza', lentes: 'Lentes', espalda: 'En la espalda', mano: 'En la mano' };
@@ -49,7 +50,7 @@
 	<div class="cuerpo rueda">
 		{#if cuenta && falta.length}
 			<h3>Te estás probando</h3><p class="nota">Todavía no es tuyo. Compra solo lo que quieras.</p>
-			<ul class="bolsa">{#each falta as id (id)}<li><span class="mini"><Retrato pide={() => retrato(id)} /></span><span class="que"><b>{nombreDe(id)}</b><small>{donde(id)}</small></span><button class="boton chico va" aria-label="Comprar {nombreDe(id)} por {precioDe(id)}" onclick={() => j.comprarUna(id)}><Icono n="moneda" t={18} o="#fff" />{precioDe(id)}</button><button class="boton chico" aria-label="Quitarme {nombreDe(id)}" onclick={() => j.quitarPrueba(id)}><Icono n="cerrar" t={16} /></button></li>{/each}</ul>
+			<ul class="bolsa">{#each falta as id (id)}<li><span class="mini"><Retrato pide={() => retrato(id)} /></span><span class="que"><b>{nombreDe(id)}</b><small>{donde(id)}</small></span>{#if j.vendeRopa(id)}<button class="boton chico va" aria-label="Comprar {nombreDe(id)} por {precioDe(id)}" onclick={() => j.comprarUna(id)}><Icono n="moneda" t={18} o="#fff" />{precioDe(id)}</button>{:else}<button class="boton chico" aria-label="{nombreDe(id)} viene en el juego completo" onclick={() => j.comprarUna(id)}><Icono n="candado" t={18} /></button>{/if}<button class="boton chico" aria-label="Quitarme {nombreDe(id)}" onclick={() => j.quitarPrueba(id)}><Icono n="cerrar" t={16} /></button></li>{/each}</ul>
 			{#if total > j.p.dinero}<p class="nota">Para todo te faltan {total - j.p.dinero} monedas. Puedes comprar una sola.</p>{/if}
 			<button class="boton chico" onclick={() => j.salirDeVestir(false)}>Salir sin comprar nada</button>
 		{:else if hoja === 'cara'}
@@ -59,13 +60,13 @@
 			<h3>Cachetes</h3>
 			<div class="fila opciones">{#each ['Sin rubor', 'Poquito', 'Mucho'] as m, k (m)}<button class="boton chico" class:puesto={a.rubor === k} aria-pressed={a.rubor === k} onclick={() => pon({ rubor: k })}>{m}</button>{/each}<button class="boton chico" class:puesto={a.pecas} aria-pressed={a.pecas} onclick={() => pon({ pecas: !a.pecas })}>Pecas</button></div>
 		{:else if hoja === 'pelo'}
-			{#if modos.length > 1}<div class="tira opciones">{#each modos as q (q.id)}<button class="boton chico" class:puesto={a.modo === q.id} aria-pressed={a.modo === q.id} onclick={() => { ultimo = `modo:${q.id}`; pon({ modo: q.id }); if (q.id !== 'uno') tono = 2; }}>{q.nombre}{#if salon && !tieneRopa(j.p, `modo:${q.id}`)}<span class="cuesta"><Icono n="moneda" t={15} />{q.precio}</span>{/if}</button>{/each}</div>{/if}
+			{#if modos.length > 1}<div class="tira opciones">{#each modos as q (q.id)}<button class="boton chico" class:puesto={a.modo === q.id} aria-pressed={a.modo === q.id} onclick={() => { ultimo = `modo:${q.id}`; pon({ modo: q.id }); if (q.id !== 'uno') tono = 2; }}>{q.nombre}{#if salon && !tieneRopa(j.p, `modo:${q.id}`)}<span class="cuesta">{#if j.vendeRopa(`modo:${q.id}`)}<Icono n="moneda" t={15} />{q.precio}{:else}<Icono n="candado" t={15} />{/if}</span>{/if}</button>{/each}</div>{/if}
 			{#if a.modo !== 'uno'}<div class="fila opciones"><button class="tono" class:puesto={tono === 1} aria-pressed={tono === 1} onclick={() => (tono = 1)}><i style:background={hex(a.tinte)}></i>Primer color</button><button class="tono" class:puesto={tono === 2} aria-pressed={tono === 2} onclick={() => (tono = 2)}><i style:background={hex(a.tinte2)}></i>Segundo color</button></div>{/if}
 			<Colores l={tono === 2 ? TINTES : PELOS} v={tono === 1 ? a.tinte : a.tinte2} nombre={tono === 1 ? 'Color de pelo' : 'Segundo color'} pon={(c) => pon(tono === 1 ? { tinte: c } : { tinte2: c })} />
-			<div class="rejilla">{#each cortes as p (p.id)}{#key `${a.tinte}|${a.tinte2}|${a.modo}|${a.piel}|${a.ojos}|${a.mirada}|${a.labios}|${a.sombra}|${a.carita}`}<button class="casilla" class:puesto={a.pelo === p.id} aria-pressed={a.pelo === p.id} onclick={() => { ultimo = `pelo:${p.id}`; pon({ pelo: p.id }, true); }}><Retrato pide={() => j.retratos.peinado(p.id, $state.snapshot(a) as Aspecto)} /><span>{p.nombre}</span>{#if salon}<em>{#if tieneRopa(j.p, `pelo:${p.id}`)}Es tuyo{:else}<Icono n="moneda" t={16} />{p.precio}{/if}</em>{/if}</button>{/key}{/each}</div>
+			<div class="rejilla">{#each cortes as p (p.id)}{#key `${a.tinte}|${a.tinte2}|${a.modo}|${a.piel}|${a.ojos}|${a.mirada}|${a.labios}|${a.sombra}|${a.carita}`}<button class="casilla" class:puesto={a.pelo === p.id} aria-pressed={a.pelo === p.id} onclick={() => { ultimo = `pelo:${p.id}`; pon({ pelo: p.id }, true); }}><Retrato pide={() => j.retratos.peinado(p.id, $state.snapshot(a) as Aspecto)} /><span>{p.nombre}</span>{#if salon}<em>{#if tieneRopa(j.p, `pelo:${p.id}`)}Es tuyo{:else if !j.vendeRopa(`pelo:${p.id}`)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{p.precio}{/if}</em>{/if}</button>{/key}{/each}</div>
 			{#if !salon && !crear}<p class="nota">En la peluquería de la calle hay más cortes, tinte de dos colores y maquillaje.</p>{/if}
 		{:else if hoja === 'maquillaje'}
-			{#if !estuche}<p class="nota">Pruébalo todo. El estuche cuesta {ESTUCHE} una sola vez y luego lo usas en tu casa cuando quieras.</p>{/if}
+			{#if !estuche}<p class="nota">{j.vendeRopa('estuche') ? `Pruébalo todo. El estuche cuesta ${ESTUCHE} una sola vez y luego lo usas en tu casa cuando quieras.` : 'Pruébalo todo. El estuche viene en el juego completo.'}</p>{/if}
 			<h3>Labios</h3>{@render paleta(LABIOS, a.labios, 'Labios', (c) => pon({ labios: c }))}
 			<h3>Sombra</h3>{@render paleta(SOMBRAS, a.sombra, 'Sombra', (c) => pon({ sombra: c }))}
 			<h3>Dibujito</h3>
@@ -82,7 +83,7 @@
 			{/if}
 			<div class="rejilla">
 				{#if OPCIONAL[parte]}<button class="casilla" class:puesto={!puesta} aria-pressed={!puesta} onclick={() => visten(null)}><span class="nada"><Icono n="cerrar" t={36} /></span><span>Nada</span></button>{/if}
-				{#each lista as q (q.id)}{@const m = puesta?.id === q.id ? puesta : null}{#key m ? `${m.a}|${m.b}|${m.d}` : ''}<button class="casilla" class:puesto={!!m} aria-pressed={!!m} onclick={() => visten(q.id)}><Retrato pide={() => j.retratos.prenda(q.id, m?.a ?? q.a, m?.b ?? q.b, m?.d ?? q.d ?? 'liso', $state.snapshot(a) as Aspecto)} /><span>{q.nombre}</span>{#if tienda}<em>{#if tieneRopa(j.p, q.id)}Es tuya{:else}<Icono n="moneda" t={16} />{q.precio}{/if}</em>{/if}</button>{/key}{/each}
+				{#each lista as q (q.id)}{@const m = puesta?.id === q.id ? puesta : null}{#key m ? `${m.a}|${m.b}|${m.d}` : ''}<button class="casilla" class:puesto={!!m} aria-pressed={!!m} onclick={() => visten(q.id)}><Retrato pide={() => j.retratos.prenda(q.id, m?.a ?? q.a, m?.b ?? q.b, m?.d ?? q.d ?? 'liso', $state.snapshot(a) as Aspecto)} /><span>{q.nombre}</span>{#if tienda}<em>{#if tieneRopa(j.p, q.id)}Es tuya{:else if !j.vendeRopa(q.id)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{q.precio}{/if}</em>{/if}</button>{/key}{/each}
 			</div>
 			{#if !tienda && !crear}<p class="nota">En La Percha hay más para escoger.</p>{/if}
 			{#if a.puesto.arriba && PRENDA.get(a.puesto.arriba.id)?.entero && parte === 'abajo'}<p class="nota">Llevas algo de una sola pieza: lo de abajo se verá cuando te lo quites.</p>{/if}
@@ -92,9 +93,10 @@
 		{#if crear}<label>Tu nombre<input id="nombre" maxlength="14" autocomplete="off" enterkeyhint="done" placeholder="Vecino" bind:value={nombre} onkeydown={(e) => e.key === 'Enter' && listo()} /></label>{/if}
 		<button class="boton azar" class:cede={paga && falta.length > 0} onclick={() => { if (crear) { const antes = j.p.aspecto; j.sorpresa(); if (j.prueba) j.p.aspecto = $state.snapshot(j.prueba) as Aspecto; void antes; } else j.sorpresa(); }} aria-label="Sorpréndeme"><Icono n="dado" t={26} /></button>
 		{#if crear || !falta.length}<button class="boton va ancho" onclick={listo}>{crear ? 'Mudarme' : 'Listo'}</button>
-		{:else if cuenta}<button class="boton" onclick={() => (cuenta = false)}>Volver</button><button class="boton va ancho doble" onclick={() => j.comprarPuesto()}><small>{falta.length === 1 ? 'Comprar' : `Comprar las ${falta.length} por`}</small><span><Icono n="moneda" t={20} o="#fff" />{total}</span></button>
+		{:else if cuenta}<button class="boton" onclick={() => (cuenta = false)}>Volver</button><button class="boton va ancho doble" disabled={!hay} onclick={() => j.comprarPuesto()}><small>{hay < 2 ? 'Comprar' : `Comprar las ${hay} por`}</small><span><Icono n="moneda" t={20} o="#fff" />{total}</span></button>
 		{:else}
-			{#if esta}<button class="boton va ancho doble" onclick={() => j.comprarUna(esta)}><small>Comprar {nombreDe(esta)}</small><span><Icono n="moneda" t={20} o="#fff" />{precioDe(esta)}</span></button>{/if}
+			{#if esta && !j.vendeRopa(esta)}<button class="boton ancho doble" onclick={() => j.comprarUna(esta)}><small>{nombreDe(esta)}</small><span><Icono n="candado" t={20} />En el completo</span></button>
+			{:else if esta}<button class="boton va ancho doble" onclick={() => j.comprarUna(esta)}><small>Comprar {nombreDe(esta)}</small><span><Icono n="moneda" t={20} o="#fff" />{precioDe(esta)}</span></button>{/if}
 			{#if falta.length > 1 || !esta}<button class="boton doble" class:ancho={!esta} onclick={() => (cuenta = true)} aria-label="Ver las {falta.length} cosas que te estás probando"><small>Te pruebas</small><span>{falta.length} {falta.length === 1 ? 'cosa' : 'cosas'}</span></button>{/if}
 		{/if}
 	</footer>

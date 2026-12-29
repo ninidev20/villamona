@@ -26,11 +26,13 @@ import { acomodar, alturaDe, aplicar, arrastrar, cabe, casaInicial, cuartoDe, ES
 import { COLECCIONES, MUEBLE, MUEBLES, RECUERDO, VENTA, type Clase } from '../nucleo/muebles';
 import { abierto, acercarse, apuntar, corazones, PUNTOS } from '../nucleo/amistad';
 import { adoptar, cobrarTurno, comprarAdorno, botarFoto, codigoNuevo, comprarCasa, comprarMueble, comprarRopa, comprarVehiculo, desempacar, empacar, enmarcar, leerPartida, mudarse, nombreLimpio, nuevaPartida, tieneCasa, tieneRopa, valeUsado, vender, type Partida } from '../nucleo/partida';
-import { alAzar, conLoSuyo, leerAspecto, llevaDe, precioDe, sinEso, type Aspecto } from '../nucleo/ropa';
+import { alAzar, conLoSuyo, leerAspecto, llevaDe, nombreDe, precioDe, sinEso, type Aspecto } from '../nucleo/ropa';
 import { MANIQUIES, SITIOS, TIENDAS } from '../nucleo/tiendas';
 import { avance, ENCARGO, MATAS, siguiente, VECINO, VECINOS, type Encargo } from '../nucleo/vecinos';
 import { LLAVE } from '../nombre';
 import { ANCHO, aparta, type Bulto } from './apartar';
+import { revisarLlave, ES_DEMO } from './completa';
+import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../nucleo/demo';
 import { Actor, Vestidor } from './actor';
 import { aireDe, nublar } from './aire';
 import { Ajuste, calidadInicial, resolucion, TOPES } from './calidad';
@@ -75,6 +77,27 @@ export class Juego {
 	aviso: { t: string; n: number } | null = $state(null);
 	premio: number = $state(0);
 	negro = $state(false);
+	// ── La demo y el juego completo ──
+	/** Si se tiene el juego completo. En la demo se cierra solo lo que falta por conseguir: lo ganado se sigue usando. */
+	completa = $state(!ES_DEMO);
+	/** La ventana que cuenta qué trae el completo, y por qué salió. */
+	vende: { por: string } | null = $state(null);
+	verCompleta(por = '') { this.vende = { por }; this.charla = null; if (this.panel === 'charla') this.panel = ''; this.sonido.son('toque'); }
+	/** Se puede ir a un barrio: el de siempre, el de la casa donde se vive o se visita, y el centro si es la plaza. */
+	abre(b: string): boolean { return this.completa || (b !== 'centro' && b !== 'cerro') || [this.p.casa, this.hogar].some((c) => VIVIENDAS[c.tipo].barrio === b) || (b === 'centro' && !!this.sala?.plaza); }
+	vendeRopa(id: string) { return this.completa || ropaEnDemo(id); }
+	vendeMueble(id: string) { return this.completa || muebleEnDemo(MUEBLE.get(id)!); }
+	vendeCasa(t: Vivienda) { return this.completa || t === DEMO.casa; }
+	daTrabajo(o: Oficio) { return this.completa || DEMO.trabajos.includes(o); }
+	/** El capítulo que un vecino tiene para contar, si se puede contar aquí. */
+	private cuento(id: string): Capitulo | null { const c = capituloDe(id, this.p.historias, this.p.amistad[id] ?? 0); return c && (this.completa || encargoEnDemo(c)) ? c : null; }
+	/** Tiene cosas del juego completo, de cuando estaba abierto. */
+	get guardaMas() { const p = this.p; return p.otras.length > 0 || p.casa.tipo !== DEMO.casa || p.mascotas.length > 0 || Object.keys(p.garaje).length > 0 || p.ropa.some((id) => !ropaEnDemo(id)) || p.tuvo.some((id) => { const m = MUEBLE.get(id); return !!m && !muebleEnDemo(m); }) || p.historias.length > DEMO.vecinos.length; }
+	private async abrirLlave() {
+		const q = await revisarLlave(); if (q.si) this.completa = true; if (q.recien) this.decir('Listo: este navegador tiene el juego completo'); else if (q.mala) this.decir('Ese enlace ya no sirve. Pide uno nuevo');
+		// A quien ya jugaba se le dice una sola vez que lo suyo sigue ahí.
+		if (!q.si && this.guardaMas) try { if (!localStorage.getItem(`${LLAVE}.demo`)) { localStorage.setItem(`${LLAVE}.demo`, '1'); this.verCompleta('Ahora esto es la demo. Lo tuyo sigue aquí.'); } } catch { /* sin permiso para guardar */ }
+	}
 	tactil = $state(false);
 	ancho = $state(1); alto = $state(1);
 	palanca: { x: number; y: number; dx: number; dy: number } | null = $state(null);
@@ -160,7 +183,7 @@ export class Juego {
 	get aspecto(): Aspecto { return this.prueba ?? this.p.aspecto; }
 	get elegido(): Objeto | null { return this.sel === null ? null : (this.hogar.objetos.find((o) => o.n === this.sel) ?? null); }
 	get puedoDecorar() { return !this.ajena || this.decoran; }
-	get encargo(): Encargo | null { return this.p.encargo ? (ENCARGO.get(this.p.encargo.id) ?? null) : null; }
+	get encargo(): Encargo | null { const e = this.p.encargo ? (ENCARGO.get(this.p.encargo.id) ?? null) : null; return e && (this.completa || encargoEnDemo(e)) ? e : null; }
 	get avance(): [number, number] | null { const e = this.encargo; return e ? avance(e.pide, this.p.aspecto, this.p.casa, this.p.encargo!.regadas.length, !!this.montado) : null; }
 	/** Los moldes que llegan después. Quien pide uno antes de tiempo recibe una malla vacía, que se llena sola al llegar. */
 	private mundo: typeof import('../motor/mundo') | null = null;
@@ -199,7 +222,7 @@ export class Juego {
 		setTimeout(() => { if (this.vivo) void this.traerOficios(); }, 1500);
 		addEventListener('resize', () => { this.porMedir = true; });
 		// Un enlace de invitación pegado con el juego ya abierto.
-		addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
+		void this.abrirLlave(); addEventListener('hashchange', () => { if (location.hash.startsWith('#llave-')) { void this.abrirLlave(); return; } const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
 		document.addEventListener('visibilitychange', () => { this.sonido.callar(document.hidden); clearTimeout(this.ausente); if (document.hidden) { this.guardar(); if (this.sala?.plaza) this.ausente = setTimeout(() => { if (this.sala?.plaza) { this.salirDeSala(); this.decir('Saliste de la plaza por estar un rato sin jugar'); } }, 90000); } });
 		addEventListener('pagehide', () => this.guardar());
 		const m = location.hash.match(/^#casa-([a-z0-9]{8})$/); if (m) this.invitacion = m[1]; else if (conAmigos()) this.paraAmigos = this.puedeInvitar;
@@ -232,7 +255,7 @@ export class Juego {
 
 	// ── Ir de un lugar a otro ──
 	ir(l: Lugar, yaMismo = false, donde: [number, number] | null = null) { if (this.turno) this.dejarTurno();
-		if (this.cambioLugar > 0) return;
+		if (this.cambioLugar > 0) return; if (!this.abre(l)) { this.verCompleta(l === 'centro' ? 'El centro viene en el juego completo.' : 'El cerro viene en el juego completo.'); return; }
 		if (!this.mundo && !yaMismo && (l === 'centro' || l === 'cerro')) { void this.traerMundo().then((si) => (si ? this.ir(l, false, donde) : this.decir('No llegó el barrio. Revisa tu conexión'))); return; }
 		const hace = () => {
 			const de = this.lugar; this.lugar = l; this.ruta = []; this.alLlegar = null; this.pararse(); this.cerca = null; this.panel = ''; this.sel = null; this.charla = null;
@@ -263,7 +286,7 @@ export class Juego {
 	/** Lo que un vecino tiene para ti ahora mismo, si tiene algo. */
 	private pendienteDe(id: string): string {
 		const e = this.encargo; if (e) return e.pide.t === 'lleva' ? (e.pide.a === id ? 'Espera lo que le llevas' : '') : e.de !== id ? '' : this.avance![0] >= this.avance![1] ? 'Ya está lo que pidió: ve a contarle' : ''; if (this.ajena) return '';
-		return capituloDe(id, this.p.historias, this.p.amistad[id] ?? 0) ? 'Quiere contarte algo' : '';
+		return this.cuento(id) ? 'Quiere contarte algo' : '';
 	}
 	senales(): Senal[] {
 		const l: Senal[] = [], pon = (id: string, tipo: Senal['tipo'], nombre: string, dice: string, q: [Fuera, number, number] | null, mas: Partial<Senal> = {}) => { if (q) l.push({ id, tipo, nombre, dice, b: q[0], x: q[1], z: q[2], llama: false, ...mas }); };
@@ -350,6 +373,7 @@ export class Juego {
 	enRefugio = $state(false);
 	abrirMascotas(refugio = false) { this.charla = null; this.enRefugio = refugio; this.panel = 'mascotas'; this.sonido.son('puerta'); }
 	adoptar(e: Especie, nombre: string): Mascota | null {
+		if (!this.completa) { this.verCompleta('Las mascotas vienen en el juego completo.'); return null; }
 		const m = adoptar(this.p, e, nombre); if (!m) { this.sonido.son('no'); this.decir('No te alcanzan las monedas'); return null; }
 		this.premio++; this.sonido.son('logro'); this.querer('iris', PUNTOS.encargo); this.lluvia(this.yo.x, 1.4, this.yo.z, T.pCorazon, [0xff7fa4, 0xef3f6b], 14); this.yo.hacer('corazon'); this.decir(`${m.nombre} ya es de tu familia`); this.guardar(); return m;
 	}
@@ -422,7 +446,7 @@ export class Juego {
 	enTaller = $state(false);
 	abrirGaraje(taller = false) { this.charla = null; this.enTaller = taller; this.panel = 'garaje'; this.sonido.son('puerta'); }
 	subirse(v: Vehiculo | '') { this.p.monta = v; this.vel = [0, 0]; if (this.yo.gesto && !MONTADO.has(this.yo.gesto)) this.pararse(); if (v && !MONTADO.has(this.yo.gesto)) this.yo.hacer(''); this.sonido.son(v ? 'timbre' : 'quita'); this.guardarPronto(); }
-	comprarRueda(v: Vehiculo) { const barca = v === 'lancha'; if (!comprarVehiculo(this.p, v)) { this.sonido.son('no'); this.decir('No te alcanzan las monedas'); return; } this.premio++; this.sonido.son('logro'); this.yo.hacer(''); if (barca) this.p.monta = ''; this.querer(barca ? 'coral' : 'gael', PUNTOS.encargo); this.decir(barca ? '¡Lancha! Está amarrada en el muelle' : `¡${VEHICULO.get(v)!.nombre}! Ya puedes salir a rodar`); this.guardar(); }
+	comprarRueda(v: Vehiculo) { if (!this.completa) { this.verCompleta('Los vehículos vienen en el juego completo.'); return; } const barca = v === 'lancha'; if (!comprarVehiculo(this.p, v)) { this.sonido.son('no'); this.decir('No te alcanzan las monedas'); return; } this.premio++; this.sonido.son('logro'); this.yo.hacer(''); if (barca) this.p.monta = ''; this.querer(barca ? 'coral' : 'gael', PUNTOS.encargo); this.decir(barca ? '¡Lancha! Está amarrada en el muelle' : `¡${VEHICULO.get(v)!.nombre}! Ya puedes salir a rodar`); this.guardar(); }
 	pintarRueda(v: Vehiculo, q: { a?: number; b?: number }) { const g = this.p.garaje[v]; if (!g) return; Object.assign(g, q); this.sonido.son('pinta', Math.random() * 5); this.guardarPronto(); }
 	/** El botón de la rueda: con uno solo se sube y se baja; con varios se escoge. */
 	rueda() { const l = (Object.keys(this.p.garaje) as Vehiculo[]).filter((v) => v !== 'lancha'); if (!l.length || !this.calle || this.navega) return; if (l.length === 1) this.subirse(this.p.monta ? '' : l[0]); else this.abrirGaraje(); }
@@ -437,9 +461,11 @@ export class Juego {
 		this.ruta = []; a.meta = Math.atan2(this.yo.x - a.x, this.yo.z - a.z); this.yo.meta = a.meta + Math.PI; if (a.gesto !== 'sentado') a.hacer('saluda'); vq.espera = 2;
 		if (this.p.saludo[id] !== this.p.dia) { this.p.saludo[id] = this.p.dia; this.querer(id, PUNTOS.visita); }
 		const cerrar = { t: 'Chao', hace: () => this.cerrar() };
+		// En la demo, los vecinos de otros barrios saludan pero no dan encargos.
+		if (!this.completa && !DEMO.vecinos.includes(id)) { di(v.saludos[Math.floor(Math.random() * v.saludos.length)], [{ t: 'Conocer su historia', principal: true, hace: () => this.verCompleta(`${v.nombre} y su historia vienen en el juego completo.`) }, cerrar]); return; }
 		if (vq.lugar === 'casa' && !e) { this.deVisita(id, di, cerrar); return; }
 		const pasa = id === 'fito' ? [{ t: 'La pasarela de hoy', hace: () => this.abrirPasarela() }] : id === 'gael' ? [{ t: 'Ver vehículos', hace: () => this.abrirGaraje(true) }] : id === 'coral' ? [{ t: 'Ver la lancha', hace: () => this.abrirGaraje(true) }] : id === 'simon' ? [{ t: 'Ver casas del cerro', hace: () => { this.charla = null; this.panel = 'casas'; } }] : [], tienda = id === 'iris' ? { t: 'Adoptar una mascota', principal: true, hace: () => this.abrirMascotas(true) } : id === 'ofelia' ? { t: 'Ver matas', principal: true, hace: () => this.verMuebles('plantas') } : v.lugar === 'muebleria' ? { t: 'Ver muebles', principal: true, hace: () => { this.enTienda = ''; this.charla = null; this.panel = 'muebleria' as Panel; } } : v.lugar === 'ropa' ? { t: 'Probarme ropa', principal: true, hace: () => { this.charla = null; this.vestir('tienda'); } } : null;
-		const of = OFICIOS.find((o) => o.de === id), ganga = id === 'tono' && hayMercado(this.hoy) && this.p.ganga !== this.p.dia ? [{ t: 'La ganga de hoy', hace: () => this.verGanga() }] : [], ven = this.puedeVenir(id) ? [{ t: 'Ven a mi casa', hace: () => this.traer(id) }] : [], curro: Charla['botones'] = [...ganga, ...pasa, ...(of && LISTOS.includes(of.id) ? [{ t: `Trabajar: ${of.nombre.toLowerCase()}`, hace: () => this.ofrecer(of.id) }] : []), ...ven];
+		const of = OFICIOS.find((o) => o.de === id), ganga = id === 'tono' && hayMercado(this.hoy) && this.p.ganga !== this.p.dia ? [{ t: 'La ganga de hoy', hace: () => this.verGanga() }] : [], ven = this.puedeVenir(id) ? [{ t: 'Ven a mi casa', hace: () => this.traer(id) }] : [], curro: Charla['botones'] = [...ganga, ...pasa, ...(of && LISTOS.includes(of.id) ? [{ t: this.daTrabajo(of.id) ? `Trabajar: ${of.nombre.toLowerCase()}` : `${of.nombre}: en el completo`, hace: () => this.ofrecer(of.id) }] : []), ...ven], sigue: Charla['botones'] = !this.completa && !this.cuento(id) && this.p.historias.includes(`h-${id}-1`) ? [{ t: 'Que me cuente más', hace: () => this.verCompleta(`La historia de ${v.nombre} sigue en el juego completo.`) }] : [];
 		if (e?.pide.t === 'lleva' && e.pide.a === id) { this.cumplir(e, a); di(e.gracias, [cerrar]); return; }
 		if (e?.de === id) {
 			const [n, de] = this.avance!;
@@ -449,9 +475,9 @@ export class Juego {
 		}
 		const dichos = v.saludos.filter((s) => !/\bsol\b/.test(s) || (!this.moja && enHora(this.hora, [7, 18]))), saludo = dichos[Math.floor(Math.random() * dichos.length)];
 		if (e) { di(`${saludo} Veo que ya tienes un encargo de ${VECINO.get(e.de)!.nombre}.`, [...(tienda ? [tienda] : []), ...curro.map((c) => ({ ...c, principal: !tienda })), cerrar]); return; }
-		const cap = capituloDe(id, this.p.historias, this.p.amistad[id] ?? 0); if (cap && !sinCuento) { this.contar(cap, 0, di); return; }
-		const s = siguiente(id, this.p.hechos);
-		di(`${saludo} ${s.dice}`, [{ t: `Lo hago por ${s.paga}`, principal: !tienda, hace: () => { this.p.encargo = { id: s.id, regadas: [] }; this.sonido.son('logro'); this.guardarPronto(); this.cerrar(); if (this.p.guia === 3) this.guia(4); } }, ...curro, ...(tienda ? [tienda] : []), cerrar]);
+		const cap = this.cuento(id); if (cap && !sinCuento) { this.contar(cap, 0, di); return; }
+		const s = siguiente(id, this.p.hechos, this.completa ? undefined : encargosEnDemo(id));
+		di(`${saludo} ${s.dice}`, [{ t: `Lo hago por ${s.paga}`, principal: !tienda, hace: () => { this.p.encargo = { id: s.id, regadas: [] }; this.sonido.son('logro'); this.guardarPronto(); this.cerrar(); if (this.p.guia === 3) this.guia(4); } }, ...curro, ...(tienda ? [tienda] : []), ...sigue, cerrar]);
 	}
 	/** Un capítulo: se conversa página por página y al final viene lo que hay que hacer. */
 	private contar(c: Capitulo, k: number, di: (t: string, b: Charla['botones']) => void) {
@@ -517,10 +543,10 @@ export class Juego {
 		this.fiesta = { titulo: `${VECINO.get(id)!.nombre} te quiere más`, texto: `Se abrió algo nuevo de la ${c.nombre.toLowerCase()}. Está en la mueblería.`, ids };
 	}
 	private regar(i: number) { const [x, z] = MATAS[i]; this.yo.meta = Math.atan2(x - this.yo.x, z - this.yo.z); this.yo.hacer('riega'); this.sonido.son('agua'); for (let k = 0; k < 14; k++) this.chispa(x + (Math.random() - 0.5) * 0.4, 1 + Math.random() * 0.3, z + (Math.random() - 0.5) * 0.4, 0, -1.2, 0, T.pBrillo, 0x8fdcf0, 0.6, 0.07); this.p.encargo!.regadas.push(i); this.guardarPronto(); const [n, de] = this.avance!; this.decir(n >= de ? '¡Listas! Vuelve con Nube' : `Van ${n} de ${de}`); }
-	cerrar() { if (this.panel === 'trabajo') { this.salirTurno(); return; } if (this.panel === 'vestir') { this.salirDeVestir(false); return; } if (this.panel === 'foto') { this.salirDeFoto(); return; } if (this.panel === 'pasarela') { this.dejarPasarela(); return; } if (this.panel === 'decorar') { this.salirDeDecorar(); return; } this.panel = ''; this.charla = null; this.persona = null; }
+	cerrar() { if (this.vende) { this.vende = null; return; } if (this.panel === 'trabajo') { this.salirTurno(); return; } if (this.panel === 'vestir') { this.salirDeVestir(false); return; } if (this.panel === 'foto') { this.salirDeFoto(); return; } if (this.panel === 'pasarela') { this.dejarPasarela(); return; } if (this.panel === 'decorar') { this.salirDeDecorar(); return; } this.panel = ''; this.charla = null; this.persona = null; }
 
 	// ── Trabajos ──
-	ofrecer(id: Oficio) { void this.traerOficios(); const m = this.p.trabajos[id]; this.charla = null; this.turno = { oficio: id, fase: 'antes', nivel: nivelDe(m.estrellas), estreno: m.dia !== this.p.dia, paga: 0, estrellas: 0, record: false, subio: false, cuenta: [], sale: false, lleva: 0, entero: true }; this.panel = 'trabajo'; this.sonido.son('puerta'); }
+	ofrecer(id: Oficio) { if (!this.daTrabajo(id)) { this.verCompleta(`${OFICIO.get(id)!.nombre}: ese trabajo viene en el juego completo.`); return; } void this.traerOficios(); const m = this.p.trabajos[id]; this.charla = null; this.turno = { oficio: id, fase: 'antes', nivel: this.completa ? nivelDe(m.estrellas) : Math.min(DEMO.nivel, nivelDe(m.estrellas)), estreno: m.dia !== this.p.dia, paga: 0, estrellas: 0, record: false, subio: false, cuenta: [], sale: false, lleva: 0, entero: true }; this.panel = 'trabajo'; this.sonido.son('puerta'); }
 	private vista = { giro: 0, alza: 0, lejos: 0 };
 	empezarTurno() {
 		const t = this.turno; if (!t || t.fase === 'juego' || !this.oficios) return;
@@ -537,7 +563,7 @@ export class Juego {
 	/** La cámara cae en su sitio de una vez, sin viajar. */
 	private saltar = false;
 	private cobrar(entero = true) {
-		const t = this.turno!, w = this.trabajo!; Object.assign(t, cobrarTurno(this.p, t.oficio, w.puntaje, t.nivel, t.estreno, entero), { cuenta: w.cuenta, fase: 'fin', sale: false, entero });
+		const t = this.turno!, w = this.trabajo!; Object.assign(t, cobrarTurno(this.p, t.oficio, w.puntaje, t.nivel, t.estreno, entero), { cuenta: w.cuenta, fase: 'fin', sale: false, entero }); if (!this.completa && t.nivel >= DEMO.nivel) t.subio = false;
 		const eg = this.encargo; if (eg?.pide.t === 'gana' && eg.pide.o === t.oficio && t.estrellas >= eg.pide.n && !this.p.encargo!.regadas.length) { this.p.encargo!.regadas.push(1); t.cuenta.push(`Lo que pidió ${VECINO.get(eg.de)!.nombre} ya está: ve a contarle`); }
 		if (t.paga) { this.premio++; this.sonido.son('moneda'); } if (t.estrellas) { this.sonido.son('logro'); this.querer(OFICIO.get(t.oficio)!.de, t.estrellas * PUNTOS.estrella); } this.guardar();
 	}
@@ -565,14 +591,14 @@ export class Juego {
 	get porPagar(): string[] { return this.prueba ? llevaDe(this.prueba).filter((id) => !tieneRopa(this.p, id)) : []; }
 	/** Compra una sola cosa de las que se está probando; lo demás sigue siendo prueba. */
 	comprarUna(id: string): boolean {
-		if (!this.prueba || !this.porPagar.includes(id)) return false; const n = precioDe(id); if (!comprarRopa(this.p, id)) { this.sonido.son('no'); this.decir(`Te faltan ${n - this.p.dinero} monedas`); return false; }
+		if (!this.prueba || !this.porPagar.includes(id)) return false; if (!this.vendeRopa(id)) { this.verCompleta(`${nombreDe(id)} viene en el juego completo.`); return false; } const n = precioDe(id); if (!comprarRopa(this.p, id)) { this.sonido.son('no'); this.decir(`Te faltan ${n - this.p.dinero} monedas`); return false; }
 		// Lo comprado se queda puesto aunque después salga sin comprar el resto.
 		this.p.aspecto = conLoSuyo($state.snapshot(this.p.aspecto) as Aspecto, $state.snapshot(this.prueba) as Aspecto, id); this.sonido.son('moneda'); this.premio++; this.guardarPronto(); return true;
 	}
 	/** Se quita algo que se estaba probando: vuelve lo que llevaba antes. */
 	quitarPrueba(id: string) { if (this.prueba) this.probar(sinEso($state.snapshot(this.prueba) as Aspecto, $state.snapshot(this.p.aspecto) as Aspecto, id), false); }
-	get cuesta(): number { return this.porPagar.reduce((n, id) => n + precioDe(id), 0); }
-	comprarPuesto(): boolean { if (this.cuesta > this.p.dinero) { this.sonido.son('no'); this.decir(`Te faltan ${this.cuesta - this.p.dinero} monedas`); return false; } for (const id of [...this.porPagar]) comprarRopa(this.p, id); this.sonido.son('moneda'); this.premio++; this.guardarPronto(); return true; }
+	get cuesta(): number { return this.porPagar.filter((id) => this.vendeRopa(id)).reduce((n, id) => n + precioDe(id), 0); }
+	comprarPuesto(): boolean { if (this.cuesta > this.p.dinero) { this.sonido.son('no'); this.decir(`Te faltan ${this.cuesta - this.p.dinero} monedas`); return false; } for (const id of this.porPagar.filter((q) => this.vendeRopa(q))) comprarRopa(this.p, id); this.sonido.son('moneda'); this.premio++; this.guardarPronto(); return true; }
 	salirDeVestir(quedarse: boolean) {
 		if (quedarse && this.prueba) { if (this.porPagar.length) return; this.p.aspecto = $state.snapshot(this.prueba) as Aspecto; if (this.p.guia === 0) this.guia(1); this.guardarPronto(); }
 		const n = quedarse ? 0 : this.porPagar.length; if (n) this.decir(n === 1 ? 'Devolviste lo que no compraste' : `Devolviste las ${n} cosas que no compraste`);
@@ -594,7 +620,7 @@ export class Juego {
 	}
 	get fotosQueCaben() { return TOPE_FOTOS - Object.keys(this.p.casa.fotos ?? {}).length; }
 	enmarcarFoto() {
-		const f = this.foto.lista; if (!f) return;
+		const f = this.foto.lista; if (!f) return; if (!this.completa) { this.verCompleta('Colgar tus fotos en la casa viene en el juego completo.'); return; }
 		if (!enmarcar(this.p, this.foto.marco, codigoNuevo(6), f.chica)) { this.sonido.son('no'); this.decir('Tu casa ya tiene doce fotos: bota una para guardar esta'); return; }
 		this.version++; this.foto.lista = null; this.sonido.son('logro'); this.decir('Lista para colgar: está en Decorar, con tus muebles'); this.guardarPronto();
 	}
@@ -659,14 +685,14 @@ export class Juego {
 	pintar(q: Partial<Pick<Objeto, 'a' | 'b' | 'd'>>) { const o = this.elegido; if (!o) return; this.cambiar({ t: 'pon', o: { ...($state.snapshot(o) as Objeto), ...q } }); this.sonido.son('pinta', Math.random() * 5); }
 	pintarCuarto(k: number, q: Partial<Cuarto>) { this.cambiar({ t: 'cuarto', k, c: { ...($state.snapshot(this.hogar.cuartos[k]) as Cuarto), ...q } }); this.sonido.son('pinta', Math.random() * 5); }
 	pintarFachada(q: Partial<Casa['fachada']>) { this.cambiar({ t: 'fachada', f: { ...$state.snapshot(this.hogar.fachada), ...q } }); this.sonido.son('pinta', Math.random() * 5); }
-	comprar(id: string) { const m = MUEBLE.get(id)!; if (!abierto(this.p, m)) { this.sonido.son('no'); return false; } if (!comprarMueble(this.p, id)) { this.sonido.son('no'); this.decir('No te alcanzan las monedas'); return false; } this.premio++; this.sonido.son('moneda'); this.decir(`${m.nombre}: ya está en tu casa, guardado`); const c = apuntar(this.p, m); if (c) { this.sonido.son('logro'); this.fiesta = { titulo: `¡${c.nombre} completa!`, texto: 'Tienes las ocho piezas. Tu trofeo está guardado en casa.', ids: ['trofeo'] }; } this.guardarPronto(); return true; }
+	comprar(id: string) { const m = MUEBLE.get(id)!; if (!this.vendeMueble(id)) { this.verCompleta(`${m.nombre} viene en el juego completo.`); return false; } if (!abierto(this.p, m)) { this.sonido.son('no'); return false; } if (!comprarMueble(this.p, id)) { this.sonido.son('no'); this.decir('No te alcanzan las monedas'); return false; } this.premio++; this.sonido.son('moneda'); this.decir(`${m.nombre}: ya está en tu casa, guardado`); const c = apuntar(this.p, m); if (c) { this.sonido.son('logro'); this.fiesta = { titulo: `¡${c.nombre} completa!`, texto: 'Tienes las ocho piezas. Tu trofeo está guardado en casa.', ids: ['trofeo'] }; } this.guardarPronto(); return true; }
 	corazonesDe(id: string) { return corazones(this.p.amistad[id] ?? 0); }
 	// ── Mudarse ──
 	/** Compra o cambia de vivienda. Con visitas adentro no se puede. */
 	mudarme(t: Vivienda) {
 		if (this.ajena || this.p.casa.tipo === t) return;
 		if (this.sala) { this.decir('Cierra tu casa a las visitas antes de mudarte'); this.sonido.son('no'); return; }
-		const nueva = !tieneCasa(this.p, t);
+		const nueva = !tieneCasa(this.p, t); if (nueva && !this.vendeCasa(t)) { this.verCompleta(`${VIVIENDAS[t].nombre} viene en el juego completo.`); return; }
 		if (!(nueva ? comprarCasa(this.p, t) : mudarse(this.p, t))) { this.sonido.son('no'); this.decir('No te alcanzan las monedas'); return; }
 		this.pila = []; this.deshacerN = 0; this.sel = null; this.objetos.clear(); this.version++; this.cuartoFirma = ''; this.guardar();
 		if (nueva) this.premio++; this.sonido.son('logro'); this.decir(nueva ? `¡Llaves nuevas! ${VIVIENDAS[t].nombre}` : `Te mudaste: ${VIVIENDAS[t].nombre.toLowerCase()}`); this.panel = ''; this.ir('casa');
@@ -819,7 +845,7 @@ export class Juego {
 		this.decir(this.sala.plaza ? 'Listo. Si más personas lo piden, sale de la plaza' : `${v.nombre} salió de tu casa`);
 	}
 	private quitar(id: string) { this.visitas.get(id)?.actor.irse(); this.visitas.delete(id); if (this.sala) this.sala.gente = this.sala.gente.filter((q) => q.id !== id); }
-	salirDeSala() { if (!this.sala && !this.canal) return; this.canal?.cerrar(); this.canal = null; for (const v of this.visitas.values()) v.actor.irse(); this.visitas.clear(); this.burbujas = []; const era = !!this.ajena; this.sala = null; this.ajena = null; this.convite = null; this.persona = null; this.oferta = null; this.duenoId = ''; if (this.panel === 'persona') this.panel = ''; this.decoran = this.p.ajustes.decoran; this.pila = []; this.deshacerN = 0; if (era) { this.version++; this.objetos.clear(); this.ir('casa', true); } }
+	salirDeSala() { if (!this.sala && !this.canal) return; this.canal?.cerrar(); this.canal = null; for (const v of this.visitas.values()) v.actor.irse(); this.visitas.clear(); this.burbujas = []; const era = !!this.ajena; this.sala = null; this.ajena = null; this.convite = null; this.persona = null; this.oferta = null; this.duenoId = ''; if (this.panel === 'persona') this.panel = ''; this.decoran = this.p.ajustes.decoran; this.pila = []; this.deshacerN = 0; if (era) { this.version++; this.objetos.clear(); this.ir('casa', true); } else if (esFuera(this.lugar) && !this.abre(this.lugar)) { this.cambioLugar = 0; this.ir('calle', true, [0, 5.2]); } }
 	ponerDecoran(si: boolean) { this.decoran = si; if (!this.sala?.anonima) this.p.ajustes.decoran = si; this.mandar(true); this.guardarPronto(); }
 	private pedirCasa() { if (reloj() - this.pidio < 2) return; this.pidio = reloj(); this.canal?.enviar({ t: 'dame' }); }
 	/** Se comparan ya leídos: así da igual en qué orden se escribió cada mueble. */
@@ -926,7 +952,7 @@ export class Juego {
 	}
 	private andar(dt: number) {
 		this.yo.monta = this.montado; if (this.yo.monta) this.yo.pintura = this.p.garaje[this.yo.monta]!; this.vuelta();
-		const y = this.yo, tk = (a: string, b: string) => (this.teclas.has(a) || this.teclas.has(b) ? 1 : 0), quieto = this.panel !== '' && this.panel !== 'gestos';
+		const y = this.yo, tk = (a: string, b: string) => (this.teclas.has(a) || this.teclas.has(b) ? 1 : 0), quieto = (this.panel !== '' && this.panel !== 'gestos') || !!this.vende;
 		let mx = tk('KeyD', 'ArrowRight') - tk('KeyA', 'ArrowLeft') + this.fuerza[0], mz = tk('KeyW', 'ArrowUp') - tk('KeyS', 'ArrowDown') + this.fuerza[1];
 		if (this.panel === 'decorar' && (mx || mz)) { const c = Math.cos(this.giroCam), s = Math.sin(this.giroCam), S = this.dentro; this.camX = topar(this.camX + (mx * c - mz * s) * dt * 5, S.x0, S.x1); this.camZ = topar(this.camZ + (-mx * s - mz * c) * dt * 5, S.z0, S.z1); }
 		if (quieto || this.cambioLugar > 0) { mx = mz = 0; }
@@ -1177,7 +1203,7 @@ export class Juego {
 			if (this.miBurbuja.hasta > this.t) pon('yo', this.miBurbuja.t, this.yo);
 			// Solo el más cercano dice su nombre: en una fiesta no se amontonan los letreros.
 			let junto = '', d0 = 3.2; for (const [id, q] of this.vecinos) if (q.lugar === this.lugar) { const d = Math.hypot(q.a.x - this.yo.x, q.a.z - this.yo.z); if (d < d0) { d0 = d; junto = id; } }
-			const e = this.encargo; if (!this.panel) for (const v of VECINOS) if (this.vecinos.get(v.id)!.lugar === this.lugar) { const a = this.vecinos.get(v.id)!.a, d = Math.hypot(a.x - this.yo.x, a.z - this.yo.z), toca = e ? (e.pide.t === 'lleva' ? e.pide.a === v.id : e.de === v.id && this.avance![0] >= this.avance![1]) : false; if (toca) pon(`v${v.id}`, '!', a); else if (!e && d < (this.fiestaAqui ? 0 : 9) + (v.id === junto ? 9 : 0) && this.lugar !== 'casa' && capituloDe(v.id, this.p.historias, this.p.amistad[v.id] ?? 0)) pon(`v${v.id}`, v.id === junto ? `${v.nombre} quiere contarte algo` : 'Psst…', a); else if (v.id === junto) pon(`v${v.id}`, `${v.nombre} · ${(OFICIOS.find((o) => o.de === v.id)?.nombre ?? v.oficio)}`, a); }
+			const e = this.encargo; if (!this.panel) for (const v of VECINOS) if (this.vecinos.get(v.id)!.lugar === this.lugar) { const a = this.vecinos.get(v.id)!.a, d = Math.hypot(a.x - this.yo.x, a.z - this.yo.z), toca = e ? (e.pide.t === 'lleva' ? e.pide.a === v.id : e.de === v.id && this.avance![0] >= this.avance![1]) : false; if (toca) pon(`v${v.id}`, '!', a); else if (!e && d < (this.fiestaAqui ? 0 : 9) + (v.id === junto ? 9 : 0) && this.lugar !== 'casa' && this.cuento(v.id)) pon(`v${v.id}`, v.id === junto ? `${v.nombre} quiere contarte algo` : 'Psst…', a); else if (v.id === junto) pon(`v${v.id}`, `${v.nombre} · ${(OFICIOS.find((o) => o.de === v.id)?.nombre ?? v.oficio)}`, a); }
 		}
 		if (l.length || this.burbujas.length) this.burbujas = l;
 		const o = this.panel === 'decorar' ? this.elegido : null;
