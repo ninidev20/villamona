@@ -36,6 +36,12 @@ export const BARRIOS: Record<Fuera, FichaBarrio> = {
 		puertas: [], pasos: [{ a: 'centro', x: -15.7, z: 5.4, r: 1.4, texto: 'Ir al centro', llega: [-14.4, 5.4, Math.PI / 2] }]
 	}
 };
+/** Los sitios que salen en el mapa: a dónde se puede ir de un toque. Las viviendas y los vecinos se agregan solos. */
+export const SITIOS_MAPA: Record<Fuera, { id: string; nombre: string; icono: string; x: number; z: number }[]> = {
+	calle: [{ id: 'ropa', nombre: 'La Percha', icono: 'percha', x: -8.5, z: 1.7 }, { id: 'muebleria', nombre: 'Mueblería', icono: 'caja', x: 8.5, z: 1.7 }, { id: 'salon', nombre: 'Peluquería', icono: 'brocha', x: -12.95, z: 1.8 }, { id: 'muelle', nombre: 'Muelle', icono: 'gota', x: -9.1, z: 17 }],
+	centro: [{ id: 'cafe', nombre: 'Café', icono: 'corazon', x: -9.5, z: 1.5 }, { id: 'taller', nombre: 'Taller', icono: 'rueda', x: 13.4, z: 2.6 }, { id: 'vivero', nombre: 'Vivero', icono: 'sol', x: 11.5, z: 12.9 }, { id: 'laguna', nombre: 'Laguna', icono: 'gota', x: 3.2, z: 15 }],
+	cerro: [{ id: 'refugio', nombre: 'Refugio', icono: 'huella', x: -10.7, z: 1.6 }, { id: 'mirador', nombre: 'Mirador', icono: 'estrella', x: 6.6, z: -3.4 }, { id: 'lanchas', nombre: 'Lanchas', icono: 'gota', x: -6, z: 16.6 }]
+};
 /** Dónde está una vivienda en su barrio; si no es de ahí, el primer solar. */
 export const solarDe = (b: Fuera, t: Vivienda): Solar => BARRIOS[b].solares.find((s) => s.tipos.includes(t)) ?? BARRIOS[b].solares[0];
 export const esFuera = (l: string): l is Fuera => l in BARRIOS;

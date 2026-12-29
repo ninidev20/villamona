@@ -9,7 +9,7 @@ import { entero, PUESTO } from '../motor/vehiculos';
 import { AGUAS, BOYAS, FONDO_BAHIA, navegable, NIVEL } from './bahia';
 import { Manada } from './manada';
 import { acariciar, ADORNO, CARINO, cuentaMascota, ESPECIE, hallazgo, leerMascotas, nombreDeMascota, oyeMascota, type Especie, type Mascota, type Va } from '../nucleo/mascotas';
-import { alturaDePuesto, BARRIOS, esFuera, solarDe, type FichaBarrio, type Fuera } from './barrios';
+import { alturaDePuesto, BARRIOS, esFuera, SITIOS_MAPA, solarDe, type FichaBarrio, type Fuera } from './barrios';
 import { Rodado } from './rodado';
 import { VEHICULO, type Vehiculo } from '../nucleo/vehiculos';
 import { MONTADO, type Gesto } from '../motor/animar';
@@ -48,7 +48,9 @@ import { BAILE, decorado } from '../motor/fiestas';
 export type Lugar = Fuera | 'casa' | 'muebleria' | 'ropa';
 /** Un vecino en su día: dónde está, a dónde va y por dónde. */
 interface Vive { a: Actor; ruta: number; espera: number; lugar: Lugar; p: Puesto; camino: [number, number][]; sale: boolean; seco: boolean }
-export type Panel = 'trabajo' | '' | 'vestir' | 'decorar' | 'muebleria' | 'charla' | 'ajustes' | 'amigos' | 'persona' | 'gestos' | 'casas' | 'foto' | 'pasarela' | 'garaje' | 'diario' | 'mascotas';
+/** Algo que sale en el mapa. */
+export interface Senal { id: string; tipo: 'yo' | 'amigo' | 'vecino' | 'sitio'; nombre: string; dice: string; b: Fuera; x: number; z: number; icono?: string; aspecto?: Aspecto; /** Tiene algo para ti. */ llama: boolean }
+export type Panel = 'trabajo' | '' | 'vestir' | 'decorar' | 'muebleria' | 'charla' | 'ajustes' | 'amigos' | 'persona' | 'gestos' | 'casas' | 'foto' | 'pasarela' | 'garaje' | 'diario' | 'mascotas' | 'mapa';
 export interface Cerca { id: string; texto: string; x: number; y: number; z: number; r: number; hace: () => void; /** Se toca con el dedo, pero no sale en el botón. */ callado?: boolean }
 /** Los trabajos que pasan en un barrio de verdad: si estás en otro lado, te llevan. */
 const LUGAR_DE: Partial<Record<Oficio, Fuera>> = { raspados: 'calle', pesca: 'calle', pintura: 'calle', cafe: 'centro', bano: 'cerro' };
@@ -225,9 +227,9 @@ export class Juego {
 	decir(t: string) { this.aviso = { t, n: (this.aviso?.n ?? 0) + 1 }; }
 
 	// ── Ir de un lugar a otro ──
-	ir(l: Lugar, yaMismo = false) { if (this.turno) this.dejarTurno();
+	ir(l: Lugar, yaMismo = false, donde: [number, number] | null = null) { if (this.turno) this.dejarTurno();
 		if (this.cambioLugar > 0) return;
-		if (!this.mundo && !yaMismo && (l === 'centro' || l === 'cerro')) { void this.traerMundo().then((si) => (si ? this.ir(l) : this.decir('No llegó el barrio. Revisa tu conexión'))); return; }
+		if (!this.mundo && !yaMismo && (l === 'centro' || l === 'cerro')) { void this.traerMundo().then((si) => (si ? this.ir(l, false, donde) : this.decir('No llegó el barrio. Revisa tu conexión'))); return; }
 		const hace = () => {
 			const de = this.lugar; this.lugar = l; this.ruta = []; this.alLlegar = null; this.pararse(); this.cerca = null; this.panel = ''; this.sel = null; this.charla = null;
 			this.vel = [0, 0]; const naveg = this.navega && AGUAS[l as Fuera]; this.navega = !!naveg;
@@ -237,6 +239,7 @@ export class Juego {
 				else { const p = b.puertas.find((q) => q.a === de), [x, z] = p ? [p.x, p.z] : solarDe(l, this.hogar.tipo).puerta; this.yo.x = x; this.yo.z = z + (z > 15 ? 0.6 : 1.05); this.yo.meta = this.yo.giro = 0; this.giroCam = 0; }
 			}
 			else { const s = this.sitio; this.yo.x = s.puerta; this.yo.z = s.z1 - 0.95; this.yo.meta = this.yo.giro = Math.PI; this.giroCam = 0; }
+			if (donde) { [this.yo.x, this.yo.z] = this.pisable(donde[0], donde[1], 0.2) ? donde : this.hueco(...donde); this.yo.meta = this.yo.giro = 0; }
 			this.yo.y = this.navega ? NIVEL : this.suelo(this.yo.x, this.yo.z); this.lejos = esFuera(l) ? 5.4 : 6.4; this.alzaCam = esFuera(l) ? 0.36 : 0.62;
 			this.camX = this.yo.x; this.camZ = this.yo.z; this.distCam = this.lejos; this.alzaVe = this.alzaCam;
 			if (esFuera(l) && this.p.guia === 2) this.guia(3);
@@ -245,6 +248,38 @@ export class Juego {
 		if (yaMismo) { hace(); return; }
 		this.sonido.son('puerta'); this.negro = true; this.cambioLugar = 0.5;
 		setTimeout(() => { hace(); this.negro = false; }, 230);
+	}
+	// ── El mapa ──
+	abrirMapa() { this.panel = 'mapa'; this.sonido.son('toque'); }
+	/** En qué punto del barrio queda alguien: los de adentro de una casa o una tienda salen en su puerta. */
+	private enElMapa(l: string, x: number, z: number, casa: Casa = this.hogar): [Fuera, number, number] | null {
+		if (esFuera(l)) return [l, x, z]; if (l === 'casa') { const b = VIVIENDAS[casa.tipo].barrio, s = solarDe(b, casa.tipo); return [b, s.puerta[0], s.puerta[1] + 0.8]; }
+		const p = BARRIOS.calle.puertas.find((q) => q.a === l); return p ? ['calle', p.x, p.z + 0.8] : null;
+	}
+	/** Lo que un vecino tiene para ti ahora mismo, si tiene algo. */
+	private pendienteDe(id: string): string {
+		const e = this.encargo; if (e) return e.pide.t === 'lleva' ? (e.pide.a === id ? 'Espera lo que le llevas' : '') : e.de !== id ? '' : this.avance![0] >= this.avance![1] ? 'Ya está lo que pidió: ve a contarle' : ''; if (this.ajena) return '';
+		return capituloDe(id, this.p.historias, this.p.amistad[id] ?? 0) ? 'Quiere contarte algo' : '';
+	}
+	senales(): Senal[] {
+		const l: Senal[] = [], pon = (id: string, tipo: Senal['tipo'], nombre: string, dice: string, q: [Fuera, number, number] | null, mas: Partial<Senal> = {}) => { if (q) l.push({ id, tipo, nombre, dice, b: q[0], x: q[1], z: q[2], llama: false, ...mas }); };
+		for (const b of Object.keys(SITIOS_MAPA) as Fuera[]) for (const s of SITIOS_MAPA[b]) pon(`s:${s.id}`, 'sitio', s.nombre, '', [b, s.x, s.z], { icono: s.icono });
+		pon('s:casa', 'sitio', this.ajena ? 'Su casa' : 'Mi casa', '', this.enElMapa('casa', 0, 0), { icono: 'casa' });
+		for (const v of VECINOS) { const q = this.vecinos.get(v.id)!, d = this.pendienteDe(v.id); pon(`v:${v.id}`, 'vecino', v.nombre, d || (q.lugar === 'casa' ? 'De visita' : q.p.hace), this.enElMapa(q.lugar, q.a.x, q.a.z), { aspecto: v.aspecto, llama: !!d }); }
+		for (const [id, v] of this.visitas) pon(`a:${id}`, 'amigo', v.nombre, v.lugar === 'casa' ? 'En la casa' : v.lugar === 'ropa' ? 'En La Percha' : v.lugar === 'muebleria' ? 'En la mueblería' : 'Anda por aquí', this.enElMapa(v.lugar, v.x, v.z), { aspecto: v.actor.aspecto });
+		pon('yo', 'yo', 'Tú', '', this.enElMapa(this.lugar, this.yo.x, this.yo.z), { aspecto: this.yo.aspecto });
+		return l;
+	}
+	/** Un barrio visto desde arriba, con la vivienda que toca. */
+	vistaDe(b: Fuera) {
+		const s = solarDe(b, this.hogar.tipo), casa = s.tipos.includes(this.hogar.tipo) ? this.hogar : this.casaDe(s.tipos[0]), hazla = () => this.retratos.vista(`mapa|${b}|${casa.tipo}|${JSON.stringify(casa.fachada)}`, BARRIOS[b].limite, () => [this.mallaBarrio(b), ...BARRIOS[b].solares.map((q) => { const c = q.tipos.includes(this.hogar.tipo) ? this.hogar : this.casaDe(q.tipos[0]); return { malla: this.mallaCasa(c.tipo), huesos: giroXYZ(q.x, q.y, q.z, 0, 0, 0), tintas: this.tintasFachada(c.fachada, 0, 0xaee4f7) }; }), ...(b === 'calle' ? this.fMatas : [])].map((q) => ({ ...q, cede: false })));
+		return b === 'calle' || this.mundo ? hazla() : this.traerMundo().then((si) => (si ? hazla() : null));
+	}
+	/** Ir a un punto del mapa: caminando si es aquí mismo, o de una vez si queda en otra parte. */
+	viajar(b: Fuera, x: number, z: number) {
+		if (this.navega) { this.decir('Primero amarra la lancha'); return; } this.panel = '';
+		if (this.lugar === b) { const [a, c] = this.pisable(x, z, 0.2) ? [x, z] : this.hueco(x, z); this.caminarA(a, c); return; }
+		this.ir(b, false, [x, z]);
 	}
 	guia(n: number) { if (n > this.p.guia) { this.p.guia = n; this.sonido.son('logro'); if (n === 4) this.pagar(100); this.guardarPronto(); } }
 	pagar(n: number) { this.p.dinero += n; this.premio++; this.sonido.son('moneda'); this.guardarPronto(); }
@@ -726,7 +761,7 @@ export class Juego {
 		if (this.panel === 'decorar') { if (c === 'KeyR' || c === 'KeyE') this.girar(); else if (c === 'KeyQ') this.girar(-1); else if (c === 'Delete' || c === 'Backspace') this.guardarMueble(); else if (c === 'KeyZ') this.deshacer(); else if (c === 'KeyP' && this.sel !== null) this.pintando = !this.pintando; return; }
 		if (this.panel === 'charla' && (c === 'KeyE' || c === 'Enter')) { (this.charla?.botones.find((b) => b.principal) ?? this.charla?.botones.at(-1))?.hace(); return; }
 		if (this.panel) return;
-		if (c === 'KeyE' || c === 'Space' || c === 'Enter') this.usar(); else if (c === 'KeyT') this.panel = 'diario'; else if (c === 'KeyC') this.decorar(); else if (c === 'KeyV') this.vestir(); else if (c === 'KeyB') this.gestoDe('baila'); else if (c === 'KeyH') this.gestoDe('saluda'); else if (c === 'KeyF') this.abrirFoto(); else if (c === 'KeyM') this.rueda(); else if (c === 'KeyG' && this.p.mascotas.length && !this.navega) this.abrirMascotas();
+		if (c === 'KeyE' || c === 'Space' || c === 'Enter') this.usar(); else if (c === 'KeyT') this.panel = 'diario'; else if (c === 'KeyC') this.decorar(); else if (c === 'KeyV') this.vestir(); else if (c === 'KeyB') this.gestoDe('baila'); else if (c === 'KeyH') this.gestoDe('saluda'); else if (c === 'KeyF') this.abrirFoto(); else if (c === 'KeyM') this.abrirMapa(); else if (c === 'KeyR') this.rueda(); else if (c === 'KeyG' && this.p.mascotas.length && !this.navega) this.abrirMascotas();
 	}
 	soltarTeclas() { this.trabajo?.tecla?.('Space', false); this.teclas.clear(); this.fuerza = [0, 0]; this.palanca = null; }
 	gestoDe(g: Gesto) { this.pararse(); this.ruta = []; this.yo.hacer(this.yo.gesto === g && g === 'baila' ? '' : g); if (g === 'corazon') this.lluvia(this.yo.x, 1.3, this.yo.z, T.pCorazon, [0xff7fa4, 0xef3f6b], 7); this.sonido.son('viste'); }
