@@ -1,0 +1,29 @@
+name: Sonda
+on:
+  push:
+    branches: [sonda-arrastre]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: VITE_SALAS=http://localhost:4181 VITE_IDIOMAS=1 bunx vite build --outDir dist-sala
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.navegador }}
+      - run: |
+          PORT=4181 DIST=dist-sala bun servidor/local.ts &
+          sleep 2
+          PLAYWRIGHT_EN=/tmp/pw/x.js xvfb-run -a node herramientas/sonda.mjs ${{ matrix.navegador }} http://localhost:4181/
