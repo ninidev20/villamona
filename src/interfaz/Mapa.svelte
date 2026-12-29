@@ -19,7 +19,7 @@
 {#snippet cara(q: Senal)}{#key JSON.stringify(q.aspecto)}<Retrato pide={() => j.retratos.cara(q.aspecto!)} />{/key}{/snippet}
 <div class="telon"><section class="cuadro" aria-label="Mapa">
 	<header><h2>Mapa</h2><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>
-	<nav>{#each ZONAS as [z, n] (z)}{@const c = cuenta(z)}<button class="boton chico" class:puesto={b === z} aria-pressed={b === z} onclick={() => { b = z; ve = ''; }}>{n}{#if yo?.b === z}<i class="aqui" title="Aquí estás"></i>{/if}{#if c.amigos}<span class="n amigo" title="Amigos">{c.amigos}</span>{/if}{#if c.llama}<span class="n" title="Tienen algo para ti">!</span>{/if}</button>{/each}</nav>
+	<nav>{#each ZONAS as [z, n] (z)}{@const c = cuenta(z)}<button class="boton chico" class:puesto={b === z} aria-pressed={b === z} onclick={() => { b = z; ve = ''; }}>{#if !j.abre(z)}<Icono n="candado" t={16} />{/if}{n}{#if yo?.b === z}<i class="aqui" title="Aquí estás"></i>{/if}{#if c.amigos}<span class="n amigo" title="Amigos">{c.amigos}</span>{/if}{#if c.llama}<span class="n" title="Tienen algo para ti">!</span>{/if}</button>{/each}</nav>
 	<div class="dos">
 		<div class="plano">
 			{#if vista}<img src={vista.u} alt="{BARRIOS[b].nombre} desde arriba" draggable="false" />

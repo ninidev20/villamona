@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 const [, , cual = 'chromium', url = 'http://localhost:4173/', sal = 'fotos', sola = ''] = process.argv, pw = createRequire(process.env.PLAYWRIGHT_EN ?? import.meta.url)('playwright'); mkdirSync(sal, { recursive: true });
 const b = await pw[cual].launch(cual === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : cual === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } : {});
-const mal = [], cuenta = (t) => console.log(`::notice title=${cual}::${t}`); let ultima;
+const enCasa = /localhost|127\./.test(url), completa = enCasa ? `${url}?completa` : url, mal = [], cuenta = (t) => console.log(`::notice title=${cual}::${t}`); let ultima;
 const abre = async (o = {}, nombre = '', donde = url) => {
 	const c = await b.newContext({ viewport: { width: 900, height: 560 }, locale: 'es-PA', ...o }), p = (ultima = await c.newPage());
 	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
@@ -19,7 +19,7 @@ const pintado = async (p, d) => { const f = (await p.screenshot()).toString('bas
 try {
 	// Alguien que llega por primera vez, en computadora y en teléfono.
 	for (const [n, o] of [['compu', {}], ['tele', { viewport: { width: 390, height: 780 }, hasTouch: true, ...(cual === 'firefox' ? {} : { isMobile: true }) }], ['chico', { viewport: { width: 320, height: 568 }, hasTouch: true }]]) {
-		const p = await abre(o); await foto(p, `${n}-titulo`); await cabe(p, `${n} título`); await p.locator('.jugar').click(); await p.locator('#nombre').fill('Rosa'); await p.waitForTimeout(700); await foto(p, `${n}-crear`); await cabe(p, `${n} crear`);
+		const p = await abre(o, '', completa); await foto(p, `${n}-titulo`); await cabe(p, `${n} título`); await p.locator('.jugar').click(); await p.locator('#nombre').fill('Rosa'); await p.waitForTimeout(700); await foto(p, `${n}-crear`); await cabe(p, `${n} crear`);
 		await boton(p, 'Mudarme').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await p.waitForTimeout(900); const colores = await pintado(p, `${n} casa`); await foto(p, `${n}-casa`); await cabe(p, `${n} casa`); await boton(p, 'Decorar').click(); await p.waitForTimeout(1200); await foto(p, `${n}-decorar`); await cabe(p, `${n} decorar`);
 		// La tienda cobra una cosa a la vez, y salir de un trabajo a la mitad paga lo hecho. (`villa` solo existe en localhost.)
 		if (n !== 'compu' && (await p.evaluate(() => 'villa' in window))) {
@@ -35,6 +35,15 @@ try {
 			await p.locator('.fila').getByRole('button', { name: 'Mirador' }).click(); await p.waitForFunction(() => villa.lugar === 'cerro' && villa.yo.y > 1.9 && !villa.panel, null, { timeout: 20000 }).catch(() => mal.push(`${n} mapa: no llegó al mirador`));
 		}
 		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${colores} colores en pantalla`); await p.context().close();
+	}
+	// La demo: enseña lo que trae el completo, no deja pasar al centro, y un enlace inventado no la abre.
+	{
+		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola'), si = await p.getByText('Demo gratis').isVisible(); if (!si && enCasa) mal.push('la demo no se anuncia');
+		if (si) {
+			await boton(p, 'Qué trae el completo').click(); await p.waitForTimeout(1500); await cabe(p, 'demo'); await foto(p, 'demo'); await boton(p, 'Seguir jugando').click(); await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 });
+			await p.locator('button[aria-label="Abrir el mapa"]:visible').first().click(); await p.locator('nav').getByRole('button', { name: /^Centro/ }).click(); await boton(p, 'Ir al centro').click({ timeout: 30000 }); await p.getByText('El centro viene en el juego completo.').waitFor({ timeout: 15000 }); await foto(p, 'demo-centro');
+			const q = await abre({}, 'Lola', `${url}#llave-${'a'.repeat(28)}`); await q.getByText('Ese enlace ya no sirve').waitFor({ timeout: 15000 }); if (!(await q.getByText('Demo gratis').isVisible()) || q.url().includes('llave')) mal.push('una llave inventada cambió algo'); await q.context().close(); cuenta('demo: el centro está cerrado y una llave inventada no abre nada');
+		} else cuenta('demo: aquí todavía se juega completo'); await p.context().close();
 	}
 	if (sola !== 'sola') {
 		// Dos personas que no se conocen, en la plaza.

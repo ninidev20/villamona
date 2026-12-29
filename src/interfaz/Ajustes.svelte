@@ -16,6 +16,7 @@
 		<h3>Controles</h3>
 		{#if j.tactil}<p>Arrastra a la izquierda para caminar y a la derecha para mirar. Toca a un vecino, una puerta o un mueble para usarlo. Pellizca para acercar.</p>
 		{:else}<dl><dt>W A S D</dt><dd>Caminar. También puedes hacer clic en el piso</dd><dt>E</dt><dd>Usar lo que tengas al lado</dd><dt>C</dt><dd>Decorar, dentro de la casa</dd><dt>V</dt><dd>Vestirte</dd><dt>H y B</dt><dd>Saludar y bailar</dd><dt>R, P y Supr</dt><dd>Al decorar: girar, pintar y guardar</dd></dl>{/if}
+		{#if !j.completa}<h3>El juego completo</h3><div class="fila"><span>Estás jugando la demo.</span><button class="boton chico" onclick={() => j.verCompleta()}>Qué trae el completo</button></div>{/if}
 		<h3>Tu partida</h3><p class="nota">Se guarda sola en este aparato. Para llevarla a otro, cópiala y pégala allá.</p>
 		<div class="fila"><button class="boton chico" onclick={copiar}><Icono n="copiar" t={20} />Copiar mi partida</button></div>{#if copiado}<p class="nota">{copiado}</p>{/if}{#if verCodigo}<textarea readonly rows="3" value={verCodigo} onfocus={(e) => e.currentTarget.select()}></textarea>{/if}
 		<div class="fila pegar"><input id="pegar" type="text" placeholder="Pega aquí una partida" bind:value={pega} /><button class="boton chico" disabled={pega.length < 40} onclick={() => { if (j.pegarPartida(pega)) { pega = ''; j.cerrar(); j.decir('Partida cargada'); } else copiado = 'Ese texto no es una partida.'; }}>Cargar</button></div>

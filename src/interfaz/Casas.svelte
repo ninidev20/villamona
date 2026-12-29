@@ -15,6 +15,7 @@
 		<article class:aqui><div class="foto"><Retrato pide={() => j.retratos.casa(t, { ...fachada(t) })} /></div><div class="dice"><h3>{v.nombre}</h3><p>{v.dice}</p>
 			{#if aqui}<span class="vive"><Icono n="visto" t={18} />Aquí vives</span>
 			{:else if mia}<button class="boton mar" onclick={() => j.mudarme(t)}>Mudarme</button>
+			{:else if !j.vendeCasa(t)}<button class="boton" onclick={() => j.mudarme(t)}><Icono n="candado" t={20} />En el completo</button>
 			{:else if seguro === t}<div class="fila"><button class="boton va" onclick={() => { seguro = ''; j.mudarme(t); }}>Sí, comprar</button><button class="boton chico" onclick={() => (seguro = '')}>No</button></div>
 			{:else}<button class="boton va" disabled={j.p.dinero < v.precio} onclick={() => (seguro = t)}>Comprar <Icono n="moneda" t={22} o="#fff" />{v.precio}</button>{#if j.p.dinero < v.precio}<p class="nota">Te faltan {v.precio - j.p.dinero}.</p>{/if}{/if}
 		</div></article>{/each}</div>

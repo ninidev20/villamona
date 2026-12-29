@@ -153,7 +153,6 @@ export function avance(p: Pide, a: Aspecto, c: Casa, regadas: number, montado = 
 	}
 }
 /** El siguiente encargo de un vecino: el que lleva más tiempo sin salir. */
-export function siguiente(de: string, hechos: string[]): Encargo {
-	const l = ENCARGOS.filter((q) => q.de === de);
+export function siguiente(de: string, hechos: string[], l = ENCARGOS.filter((q) => q.de === de)): Encargo {
 	return l.reduce((a, b) => (hechos.lastIndexOf(b.id) < hechos.lastIndexOf(a.id) ? b : a));
 }

@@ -28,6 +28,8 @@
 	import { lluvia } from '../nucleo/calendario';
 	import Decorar from './Decorar.svelte';
 	import Icono from './Icono.svelte';
+	import Completa from './Completa.svelte';
+	import { ES_DEMO } from '../juego/completa';
 	import Tienda from './Tienda.svelte';
 	import Vestir from './Vestir.svelte';
 	const j = new Juego();
@@ -45,7 +47,7 @@
 {#if falla}<div class="falla"><div class="cuadro"><h2>No se pudo abrir</h2><p>{falla}</p></div></div>{/if}
 {#if listo}
 	{#if j.pantalla === 'titulo'}
-		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p><button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion && (j.puedeInvitar || j.puedePlaza)}<div class="modos">{#if j.puedeInvitar}<button class="boton" onclick={() => j.jugar('amigos')}><Icono n="amigos" t={24} a="#35cfc4" />Con amigos</button>{/if}{#if j.puedePlaza}<button class="boton" onclick={() => j.jugar('plaza')}><Icono n="estrella" t={24} a="#ffbf3c" />Con gente al azar</button>{/if}</div>{/if}{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}{#if gente}<p class="hola">{gente}</p>{/if}</main>
+		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p>{#if ES_DEMO}<div class="demo">{#if j.completa}<span>Juego completo</span>{:else}<span>Demo gratis</span><button class="boton chico" onclick={() => j.verCompleta()}>Qué trae el completo</button>{/if}</div>{/if}<button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion && (j.puedeInvitar || j.puedePlaza)}<div class="modos">{#if j.puedeInvitar}<button class="boton" onclick={() => j.jugar('amigos')}><Icono n="amigos" t={24} a="#35cfc4" />Con amigos</button>{/if}{#if j.puedePlaza}<button class="boton" onclick={() => j.jugar('plaza')}><Icono n="estrella" t={24} a="#ffbf3c" />Con gente al azar</button>{/if}</div>{/if}{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}{#if gente}<p class="hola">{gente}</p>{/if}</main>
 	{:else if j.pantalla === 'crear' || j.panel === 'vestir'}<Vestir {j} />{/if}
 	{#if jugando}
 		{#each j.trabajo || j.panel === 'foto' ? [] : j.burbujas as b (b.id)}<div class="burbuja" class:llama={b.texto === '!'} style:left="clamp(64px, {b.x}px, calc(100vw - 64px))" style:top="{b.y}px">{b.texto}</div>{/each}
@@ -55,7 +57,7 @@
 			{#if j.panel === 'gestos'}<div class="gestos cuadro"><div class="fila">{#each GESTOS as [g, n] (g)}<button class="boton chico" onclick={() => { j.gestoDe(g); j.panel = ''; }}>{n}</button>{/each}</div>{#if j.sala}<div class="fila frases">{#each FRASES as f (f)}<button class="boton chico mar" onclick={() => j.frase(f)}>{f}</button>{/each}</div>{/if}</div>{/if}
 			{#if j.p.guia < 4 && !j.ajena}<div class="tarea cuadro"><Icono n="nota" t={22} /><p>{NOTAS[j.p.guia]}</p></div>
 			{:else if j.encargo && !j.ajena}{@const e = j.encargo}<div class="tarea cuadro"><Icono n="nota" t={22} /><p><b>{VECINO.get(e.de)!.nombre}:</b> {e.pide.t === 've' ? e.pide.que : e.pide.t === 'mascota' ? (e.pide.viste ? 'sal con tu mascota, con algo puesto' : 'sal a pasear con tu mascota') : e.pide.t === 'islita' ? 've en lancha hasta la islita' : e.pide.t === 'gana' ? `saca ${e.pide.n} ${e.pide.n === 1 ? 'estrella' : 'estrellas'} en ${OFICIO.get(e.pide.o)!.nombre.toLowerCase()}` : e.pide.t === 'lleva' ? `llévaselo a ${VECINO.get(e.pide.a)!.nombre}` : e.dice}{#if e.pide.t !== 'lleva'}<span class="van">{j.avance![0] >= j.avance![1] ? 'Listo: ve a contarle' : j.avance![1] > 1 ? `${j.avance![0]} de ${j.avance![1]}` : ''}</span>{/if}</p></div>
-			{:else if !j.ajena && !j.p.otras.length && j.p.dinero >= VIVIENDAS.patio.precio}<div class="tarea cuadro"><Icono n="casa" t={22} a="#ff6b57" /><p>Ya te alcanza para la casa con patio. Mira el letrero al lado de tu casa.</p></div>{/if}
+			{:else if !j.ajena && !j.p.otras.length && j.vendeCasa('patio') && j.p.dinero >= VIVIENDAS.patio.precio}<div class="tarea cuadro"><Icono n="casa" t={22} a="#ff6b57" /><p>Ya te alcanza para la casa con patio. Mira el letrero al lado de tu casa.</p></div>{/if}
 			<div class="acciones">
 				<div class="cerca">{#if j.cerca}<button class="boton va usar" onclick={() => j.usar()}>{#if !j.tactil}<kbd>E</kbd>{/if}{j.cerca.texto}</button>{/if}<button class="boton icono diab" aria-label="Abrir el diario" onclick={() => (j.panel = 'diario')}><Icono n="nota" t={26} /></button><button class="boton icono camb" aria-label="Abrir el mapa" onclick={() => j.abrirMapa()}><Icono n="mapa" t={26} a="#7fcf6a" /></button><button class="boton icono camb" aria-label="Tomar una foto" onclick={() => j.abrirFoto()}><Icono n="camara" t={26} a="#57a8f0" /></button></div>
 				<div class="fila fin">{#if j.p.mascotas.length && !j.navega}<button class="boton icono" class:puesto={j.p.conmigo >= 0} aria-label="Mis mascotas" title="Mascotas (G)" onclick={() => j.abrirMascotas()}><Icono n="huella" t={26} a="#ff86ad" /></button>{/if}{#if j.calle && !j.navega && Object.keys(j.p.garaje).some((v) => v !== 'lancha')}<button class="boton icono" class:puesto={!!j.p.monta} aria-label={j.p.monta ? 'Bajarme o cambiar de ruedas' : 'Subirme a mis ruedas'} title="Ruedas (R)" onclick={() => j.rueda()}><Icono n="rueda" t={26} a="#35cfc4" /></button>{/if}{#if !j.navega}<button class="boton" onclick={() => j.vestir()}><Icono n="percha" t={26} />Vestirme</button>{/if}{#if j.lugar === 'casa' && (!j.ajena || j.decoran)}<button class="boton mar" onclick={() => j.decorar()}><Icono n="casa" t={26} a="#ff6b57" />Decorar</button>{/if}</div>
@@ -67,11 +69,14 @@
 	{/if}
 	{#if libre || j.panel === 'persona'}<Persona {j} />{/if}
 	<Fiesta {j} />
+	{#if j.vende}<Completa {j} />{/if}
 	{#if aviso}<div class="aviso" class:alto={!!j.panel} role="status">{aviso}</div>{/if}
 {/if}
 <div class="negro" class:si={j.negro}></div>
 <style>
 	.titulo { position: absolute; left: clamp(20px, 7vw, 110px); top: 50%; transform: translateY(-54%); max-width: 560px; pointer-events: none; } .titulo > * { pointer-events: auto; }
+	.demo { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 14px; } .demo span { font: 400 26px/1 Jersey, monospace; background: var(--mango); color: var(--tinta); padding: 5px 12px 7px; box-shadow: 0 0 0 3px var(--linea); }
+	@media (max-width: 345px) { .hola { display: none; } }
 	.modos { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 	.espera { position: absolute; left: 50%; top: 44%; transform: translateX(-50%); background: var(--papel); padding: 12px 20px; margin: 0; font-weight: 800; }
 	h1 { font-size: clamp(72px, 13vw, 168px); line-height: 0.78; color: #fff7e6; white-space: nowrap; text-shadow: 0 0.035em 0 #ff6b57, 0 0.07em 0 #c93a34, 0.028em 0 0 var(--tinta), -0.028em 0 0 var(--tinta), 0 -0.028em 0 var(--tinta), 0.028em 0.07em 0 var(--tinta), -0.028em 0.07em 0 var(--tinta), 0 0.105em 0 var(--tinta); }
@@ -93,7 +98,7 @@
 	.aviso.alto { top: calc(8px + var(--a)); }
 	.negro { position: absolute; inset: 0; background: var(--tinta); opacity: 0; pointer-events: none; transition: opacity 0.2s; } .negro.si { opacity: 1; }
 	.falla { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; } .falla div { padding: 20px; }
-	@media (orientation: portrait) { .modos { justify-content: center; } .titulo { left: 0; right: 0; top: calc(6vh + var(--a)); transform: none; text-align: center; max-width: none; padding: 0 10px; } h1 { font-size: min(25vw, 150px); } .titulo p { margin: 24px 0 14px; } .jugar { margin: 0; } .tarea { top: calc(74px + var(--a)); } .aviso { top: calc(140px + var(--a)); } }
+	@media (orientation: portrait) { .modos, .demo { justify-content: center; } .titulo { left: 0; right: 0; top: calc(6vh + var(--a)); transform: none; text-align: center; max-width: none; padding: 0 10px; } h1 { font-size: min(25vw, 150px); } .titulo p { margin: 24px 0 14px; } .jugar { margin: 0; } .tarea { top: calc(74px + var(--a)); } .aviso { top: calc(140px + var(--a)); } }
 	@media (max-height: 480px) { .aviso { top: calc(132px + var(--a)); } }
 	@media (max-width: 480px) { .cam { display: none; } .camb { display: inline-flex; } }
 	@media (max-width: 440px) { .hora span { display: none; } .hora { padding: 11px; } .palanca { left: calc(66px + var(--i)); } }

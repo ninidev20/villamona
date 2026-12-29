@@ -18,7 +18,7 @@
 	{#if f.lista}
 		<div class="lista rueda"><img src={f.lista.grande} alt="Tu foto en Villamona" />
 			<div class="lado"><b>Marco para colgarla</b><div class="fila">{#each MARCOS as m (m.id)}<button class="boton chico" class:puesto={f.marco === m.id} aria-pressed={f.marco === m.id} onclick={() => (j.foto.marco = m.id)}>{m.n}</button>{/each}</div>
-				<button class="boton va" onclick={() => j.enmarcarFoto()}>Guardar para mi casa</button>
+				<button class="boton va" onclick={() => j.enmarcarFoto()}>{#if !j.completa}<Icono n="candado" t={20} o="#fff" />{/if}Guardar para mi casa</button>
 				<div class="fila"><button class="boton chico" disabled={guardando} onclick={baja}>Descargar</button><button class="boton chico" onclick={() => (j.foto.lista = null)}>Tomar otra</button></div>
 				<p class="nota" role="status">{aviso || (j.fotosQueCaben > 0 ? `Te caben ${j.fotosQueCaben} más en casa.` : 'Tu casa ya tiene doce fotos: bota una en Decorar.')}</p></div></div>
 	{:else}
