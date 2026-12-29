@@ -73,3 +73,15 @@ export function bulto(celdas: [number, number][], conCajas: boolean): Forma {
 	if (conCajas) f.tela(T.liso, 32, () => { celdas.forEach(([x, z], k) => { const X = x - W / 2 + 0.5, Z = z - D / 2 + 0.5, al = 0.44 + ((k * 7 + x * 3) % 3) * 0.05, ho = (k + x + z) % 2; f.caja(X, 0.11 + al / 2, Z, 0.83, al, 0.83, 0xdba869, 0.025); f.tela(T.liso, 32, () => { f.caja(X, 0.115 + al, Z, ho ? 0.84 : 0.17, 0.012, ho ? 0.17 : 0.84, P(1), 0.003); if (k % 2 === 0) { for (const q of [-1, 1]) f.en(X + 0.22, 0.118 + al, Z - 0.24, 0, 0, 0, () => f.caja(q * 0.04, 0, 0, 0.022, 0.006, 0.13, 0x7a4a28, 0.001)); } }); }); });
 	return f;
 }
+/** La pasarela de Fito: tarima larga, telón y focos. La punta da a +Z. */
+export function pasarela(): Forma {
+	const f = new Forma(), MO = 0x6a3fb0, CL = 0xfff6e6;
+	f.tela(T.damero, 16, () => f.tabla(0, -0.03, -0.4, 9, 0.06, 9, 0x4b3a78));
+	f.tela(T.listones, 32, () => f.caja(0, 0.17, -1.0, 1.7, 0.34, 6.4, 0xff7fa4, 0.03)); f.tela(T.tablon, 32, () => f.caja(0, 0.345, -1.0, 1.78, 0.04, 6.5, CL, 0.012));
+	f.tela(T.estrellas, 24, () => f.tabla(0, 0.362, -1.0, 1.0, 0.012, 6.3, 0xffd9ec));
+	f.luce(0.75, () => { for (const s of [-1, 1]) for (let k = 0; k < 14; k++) f.bola(s * 0.88, 0.27, -4.0 + k * 0.45, 0.05, k % 2 ? 0xffd98a : 0xfff6e6, 1, 1, 8); for (let k = 0; k < 4; k++) f.bola(-0.6 + k * 0.4, 0.27, 2.24, 0.05, k % 2 ? 0xffd98a : 0xfff6e6, 1, 1, 8); });
+	// Telón de pliegues, abierto en el medio, con su cenefa.
+	f.tela(T.tejido, 32, () => { for (const s of [-1, 1]) for (let k = 0; k < 13; k++) f.en(s * (0.78 + k * 0.29), 0, -3.75 - (k % 2) * 0.09, 0, 0, 0, () => f.torno([[0.2, 0], [0.19, 1.4], [0.17, 3.4]], k % 2 ? MO : 0x7a4bc4, 9, true, 1, 0.6)); for (let k = 0; k < 17; k++) f.en(-3.9 + k * 0.49, 2.72, -3.5, 0, 0, 0, () => f.bola(0, 0, 0, 0.29, k % 2 ? 0xef3f6b : 0xffb52e, 1.25, 0.2, 10)); f.tabla(0, 3.05, -3.6, 9, 0.5, 0.1, 0xef3f6b); });
+	f.tabla(0, 1.4, -4.35, 9, 3.2, 0.1, 0x2c1b45); f.luce(0.55, () => { for (const [x, y, r] of [[0, 1.75, 0.09], [-0.32, 2.15, 0.06], [0.35, 2.2, 0.07], [-0.24, 1.3, 0.05], [0.28, 1.35, 0.05]]) for (let k = 0; k < 5; k++) { const g = (k / 5) * Math.PI * 2 + 0.31; f.palo([x, y, -4.28], [x + Math.cos(g) * r, y + Math.sin(g) * r, -4.28], r * 0.42, 0xffd98a, 5, 0.004); } });
+	return f;
+}

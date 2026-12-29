@@ -13,6 +13,7 @@ import type { Vestidor } from './actor';
 const LUZ: Aire = { sol: [0.42, 0.72, 0.55], solColor: [0.85, 0.8, 0.7], arriba: [0.62, 0.62, 0.66], abajo: [0.5, 0.45, 0.44], cielo: [0.6, 0.85, 1], horizonte: [1, 1, 1], niebla: 0, noche: 0 };
 const NADA = new Quads(1);
 export const tintasMueble = (o: Pick<Objeto, 'id' | 'a' | 'b' | 'd'>, cielo = 0xaee4f7) => tintas([undefined, { a: o.a, b: o.b, losa: o.d !== 'liso' ? T[o.d] : -1, den: 32 }, { a: o.b, b: o.a, losa: -1, den: 32 }, { a: cielo, b: 0xffffff, losa: -1, den: 32 }]);
+const caraDeQuien = (q: Aspecto) => [q.ojos, q.mirada, q.labios, q.sombra, q.carita].join();
 export class Retratos {
 	private hechos = new Map<string, string>();
 	private cola: { k: string; f: () => string; oye: ((u: string) => void)[] }[] = [];
@@ -45,22 +46,22 @@ export class Retratos {
 		return this.pedir(`v|${t}|${f.pared}|${f.techo}|${f.puerta}`, () => { const u = (c: number) => ({ a: c, b: c, losa: -1, den: 32 }), alto = t === 'altos'; return this.foto([{ malla: this.fachada(t), huesos: uno(), tintas: tintas([undefined, u(f.pared), u(f.techo), u(f.puerta), undefined, undefined, undefined, u(0xaee4f7)]) }], [0, alto ? 2.9 : 2.0, -1.2], alto ? 17 : 14.5, 0.5, 0.16); });
 	}
 	private persona(a: Aspecto, mira: [number, number, number], dist: number, giro = 0.35, alza = 0.12, marcha = 0, fase = 0): string {
-		const h = huesosNuevos(); posar({ x: 0, y: 0, z: 0, giro: 0, marcha, fase, gesto: '', tg: 0, t: 0 }, h);
+		const h = huesosNuevos(); posar({ x: 0, y: 0, z: 0, giro: 0, marcha, fase, gesto: '', tg: 0, t: 0, lleva: !!a.puesto.mano }, h);
 		this.pintor.ponerCaras(this.capa, caras(a));
 		return this.foto([{ malla: this.ropero.malla(a), huesos: h, tintas: tintasDe(a), cara: this.capa }], mira, dist, giro, alza);
 	}
 	/** La prenda sobre alguien de color neutro, de cerca. */
 	prenda(id: string, a: number, b: number, d: Objeto['d'], quien: Aspecto) {
 		const p = PRENDA.get(id)!, cab = p.parte === 'cabeza' || p.parte === 'lentes';
-		return this.pedir(`p|${id}|${a}|${b}|${d}|${cab ? quien.pelo + quien.tinte + quien.piel : quien.piel}`, () => {
+		return this.pedir(`p|${id}|${a}|${b}|${d}|${cab ? [quien.pelo, quien.tinte, quien.tinte2, quien.modo, quien.piel, caraDeQuien(quien)] : quien.piel}`, () => {
 			const puesto: Aspecto['puesto'] = { [p.parte]: { id, a, b, d } };
-			if (p.parte !== 'abajo' && !p.entero) puesto.abajo = { id: 'largo', a: 0xe9e2f2, b: 0xe9e2f2, d: 'liso' };
+			if (p.parte !== 'abajo' && !p.entero) puesto.abajo = { id: p.parte === 'zapatos' ? 'corto' : 'largo', a: 0xe9e2f2, b: 0xe9e2f2, d: 'liso' };
 			if (p.parte !== 'arriba') puesto.arriba = { id: 'camiseta', a: 0xe9e2f2, b: 0xe9e2f2, d: 'liso' };
-			const V: Record<Parte, [[number, number, number], number, number, number]> = { arriba: [[0, p.entero ? 0.4 : 0.52, 0], p.entero ? 1.75 : 1.2, 0.35, 0.1], abajo: [[0, 0.26, 0], 1.25, 0.35, 0.12], zapatos: [[0, 0.08, 0.02], 0.72, 0.6, 0.4], cabeza: [[0, 0.98, 0], 1.75, 0.4, 0.12], lentes: [[0, 0.83, 0.1], 1.25, 0.3, 0.05], espalda: [[0, 0.5, 0], 1.6, Math.PI - 0.5, 0.15] };
-			return this.persona({ ...quien, pelo: cab ? quien.pelo : 'rapado', tinte: cab ? quien.tinte : quien.piel, puesto }, ...V[p.parte]);
+			const V: Record<Parte, [[number, number, number], number, number, number]> = { arriba: [[0, p.entero ? 0.4 : 0.52, 0], p.entero ? 1.75 : 1.2, 0.35, 0.1], abajo: [[0, 0.26, 0], 1.25, 0.35, 0.12], zapatos: [[0, 0.1, 0.02], 0.82, 0.6, 0.32], cabeza: [[0, 0.98, 0], 1.75, 0.4, 0.12], lentes: [[0, 0.83, 0.1], 1.25, 0.3, 0.05], espalda: [[0, 0.5, 0], 1.6, Math.PI - 0.5, 0.15], mano: id === 'globo' || id === 'sombrilla' ? [[0.2, 0.85, 0], 2.6, 0.2, 0.06] : [[0.2, id === 'varita' ? 0.57 : 0.47, 0.1], id === 'varita' ? 1.2 : 0.98, 0.25, 0.1] };
+			return this.persona({ ...quien, pelo: cab ? quien.pelo : 'rapado', tinte: cab ? quien.tinte : quien.piel, modo: cab ? quien.modo : 'uno', puesto }, ...V[p.parte]);
 		});
 	}
-	peinado(id: string, quien: Aspecto) { return this.pedir(`h|${id}|${quien.tinte}|${quien.piel}|${quien.ojos}|${quien.mirada}`, () => this.persona({ ...quien, pelo: id, puesto: { arriba: { id: 'camiseta', a: 0xfff6e6, b: 0xe9e2f2, d: 'liso' } } }, [0, 0.86, -0.04], 2.15, 0.5, 0.1)); }
+	peinado(id: string, quien: Aspecto) { return this.pedir(`h|${id}|${quien.tinte}|${quien.tinte2}|${quien.modo}|${quien.piel}|${caraDeQuien(quien)}`, () => this.persona({ ...quien, pelo: id, puesto: { arriba: { id: 'camiseta', a: 0xfff6e6, b: 0xe9e2f2, d: 'liso' } } }, [0, 0.86, -0.04], 2.15, 0.5, 0.1)); }
 	cara(q: Aspecto) { return this.pedir(`c|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.8, 0], 1.75, 0.25, 0.06)); }
 	entero(q: Aspecto) { return this.pedir(`e|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.58, 0], 2.75, 0.3, 0.08)); }
 }

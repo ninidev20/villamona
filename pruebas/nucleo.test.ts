@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { Forma } from '../src/motor/forma';
 import { peinado } from '../src/motor/pelo';
-import { acomodar, aplicar, cabe, CASA, casaInicial, cuartoDe, leerCasa, nuevoObjeto, techado, TIPOS, VIVIENDAS, type Casa } from '../src/nucleo/casa';
+import { acomodar, aplicar, cabe, CASA, casaInicial, cuartoDe, fotoColgada, leerCasa, nuevoObjeto, paraVisita, techado, TIPOS, TOPE_FOTOS, VIVIENDAS, type Casa } from '../src/nucleo/casa';
 import { COLECCIONES, MUEBLE, MUEBLES, VENTA } from '../src/nucleo/muebles';
 import { abierto, acercarse, apuntar, corazones, CORAZONES, hacia, piezasDe } from '../src/nucleo/amistad';
 import { interior } from '../src/motor/interior';
-import { codigoNuevo, comprarCasa, comprarMueble, comprarRopa, desempacar, empacar, leerPartida, mudarse, nombreLimpio, nuevaPartida, valeUsado, vender } from '../src/nucleo/partida';
-import { alAzar, ASPECTO, leerAspecto, PEINADOS, poner, PRENDA, PRENDAS } from '../src/nucleo/ropa';
+import { botarFoto, codigoNuevo, comprarCasa, comprarMueble, comprarRopa, desempacar, empacar, enmarcar, leerPartida, mudarse, nombreLimpio, nuevaPartida, tieneRopa, valeUsado, vender } from '../src/nucleo/partida';
+import { alAzar, ASPECTO, leerAspecto, llevaDe, PEINADOS, poner, PRENDA, PRENDAS } from '../src/nucleo/ropa';
 import { avance, ENCARGOS, siguiente, VECINO, VECINOS } from '../src/nucleo/vecinos';
+import { juzgar, TEMAS, temaDe } from '../src/nucleo/pasarela';
 import { TIENDAS } from '../src/nucleo/tiendas';
 import { camino } from '../src/juego/caminos';
 import { huellaDe, Juntador, trozos } from '../src/juego/red';
@@ -45,7 +46,7 @@ test('una partida dañada o ajena no rompe nada', () => {
 	expect(desempacar('esto no es', 'yo')).toBeNull(); expect(leerAspecto({ pelo: 'x', piel: 'rojo', puesto: { arriba: { id: 'botas' } } }).pelo).toBe(ASPECTO.pelo); expect(nombreLimpio('<b>Ana</b> ')).not.toContain('<');
 	const c = casaInicial('yo'); expect(leerCasa(copia(c), 'yo')).toEqual(copia(c));
 });
-test('sorpresa solo usa ropa que se tiene', () => { for (let k = 0; k < 200; k++) { const a = alAzar(Math.random, (id) => !!PRENDA.get(id)!.gratis); for (const q of Object.values(a.puesto)) if (q) expect(PRENDA.get(q.id)!.gratis).toBe(true); } });
+test('sorpresa solo usa ropa que se tiene', () => { for (let k = 0; k < 200; k++) { const a = alAzar(Math.random, (id) => !!PRENDA.get(id)?.gratis); for (const q of Object.values(a.puesto)) if (q) expect(PRENDA.get(q.id)!.gratis).toBe(true); } });
 test('cada encargo es de alguien que existe, se puede cumplir y rota', () => {
 	for (const e of ENCARGOS) { expect(VECINO.has(e.de)).toBe(true); if (e.pide.t === 'lleva') expect(VECINO.has(e.pide.a)).toBe(true); }
 	for (const v of VECINOS) { const n = ENCARGOS.filter((e) => e.de === v.id).length; expect(n >= 2).toBe(true); const h: string[] = []; for (let k = 0; k < n; k++) h.push(siguiente(v.id, h).id); expect(new Set(h).size).toBe(n); }
@@ -94,4 +95,44 @@ describe('peinados', () => {
 		for (let k = 0; k < f.v.length; k += 16) { const [x, y, z] = f.v.slice(k, k + 3); if (z > 0.05 && Math.abs(x) < 0.19 && y < 0.24) mal.push([x, y, z]); }
 		expect(mal).toEqual([]); expect(f.v.length / 16).toBeLessThan(6000);
 	});
+});
+
+describe('ropa a lo grande', () => {
+	test('hay 80 prendas o más y 22 peinados, y todo se puede ganar', () => { expect(PRENDAS.length).toBeGreaterThanOrEqual(80); expect(PEINADOS.length).toBe(22); expect(new Set(PRENDAS.map((q) => q.id)).size).toBe(PRENDAS.length); for (const q of PRENDAS) expect(q.gratis ? q.precio === 0 : q.precio > 0).toBe(true); });
+	test('los dos tintes reparten el pelo y no lo dejan de un solo color', () => {
+		for (const h of PEINADOS) for (const m of ['puntas', 'mechas', 'mitades'] as const) for (const cabeza of [undefined, poner('gorra')]) {
+			const v = persona({ ...ASPECTO, pelo: h.id, modo: m, puesto: { ...ASPECTO.puesto, ...(cabeza ? { cabeza } : {}) } }).v; let a = 0, b = 0; for (let i = 9; i < v.length; i += 16) { if (v[i] === 2) a++; if (v[i] === 15) b++; }
+			expect([h.id, m, a > 20, b > 20]).toEqual([h.id, m, true, true]);
+		}
+	});
+	test('debajo de un abrigo largo ninguna falda se sale', () => {
+		// En cada altura, lo más ancho de la falda queda por dentro de la tela del abrigo.
+		const mal: string[] = [];
+		for (const ar of ['abrigoL', 'kimono']) for (const ab of ['falda', 'faldaL', 'tul', 'recta']) {
+			const f = persona({ ...ASPECTO, puesto: { arriba: poner(ar), abajo: poner(ab), zapatos: poner('tenis') } }), v = f.v;
+			const r = (t: number[], y: number) => { let m = 0; for (let k = 0; k < f.i.length; k++) { const p = f.i[k] * 16, q = f.i[k % 3 === 2 ? k - 2 : k + 1] * 16; if (v[p + 10] !== 0 || !t.includes(v[p + 9]) || (v[p + 1] - y) * (v[q + 1] - y) > 0) continue; const u = v[q + 1] === v[p + 1] ? 0 : (y - v[p + 1]) / (v[q + 1] - v[p + 1]), en = (e: number) => v[p + e] + (v[q + e] - v[p + e]) * u; m = Math.max(m, Math.hypot(en(0), en(2) / 0.9)); } return m; };
+			for (const y of [0.05, 0.02, -0.02, -0.05, -0.08]) { const [d, a] = [r([5, 6], y), r([3, 4], y)]; if (d > a) mal.push(`${ar}+${ab} a ${y}: ${d.toFixed(3)} > ${a.toFixed(3)}`); }
+		}
+		expect(mal).toEqual([]);
+	});
+	test('lo de la peluquería se compra una vez', () => { const p = nuevaPartida('a'); p.dinero = 200; expect(tieneRopa(p, 'pelo:largo')).toBe(true); expect(tieneRopa(p, 'pelo:ondas')).toBe(false); expect(comprarRopa(p, 'pelo:ondas')).toBe(true); expect(p.dinero).toBe(80); expect(comprarRopa(p, 'pelo:ondas')).toBe(false); const q = leerPartida(JSON.parse(JSON.stringify(p)), 'b'); expect(tieneRopa(q, 'pelo:ondas')).toBe(true); expect(llevaDe({ ...ASPECTO, pelo: 'ondas', modo: 'mechas', labios: 1 }).filter((i) => !tieneRopa(q, i))).toEqual(['modo:mechas', 'estuche']); });
+	test('un aspecto de antes se lee sin perder nada', () => { const { tinte2, modo, labios, sombra, carita, ...viejo } = ASPECTO; void [tinte2, modo, labios, sombra, carita]; expect(leerAspecto(viejo)).toEqual(ASPECTO); expect(leerAspecto({ ...ASPECTO, modo: 'x', carita: 7, labios: -3 })).toEqual(ASPECTO); });
+});
+describe('fotos', () => {
+	const U = `data:image/jpeg;base64,${'A'.repeat(200)}`;
+	test('una foto se enmarca, se cuelga, se muda contigo y se bota', () => {
+		const p = nuevaPartida('a'); p.dinero = 9999; expect(enmarcar(p, 'fotoM', 'abc123', U)).toBe(true); expect(enmarcar(p, 'sofa', 'abc124', U)).toBe(false);
+		const o = p.casa.almacen[0]; expect(o.f).toBe('abc123'); expect(aplicar(p.casa, { t: 'pon', o: acomodar(o, -3.8, -3.5, 1.45, p.casa) })).toBeTruthy();
+		expect(paraVisita(p.casa).fotos).toEqual({}); expect(fotoColgada(p.casa, 'abc123')).toBe(U); const q = leerPartida(JSON.parse(JSON.stringify(p)), 'b'); expect(q.casa).toEqual(p.casa);
+		enmarcar(q, 'fotoP', 'def456', U); expect(fotoColgada(q.casa, 'def456')).toBeUndefined(); expect(comprarCasa(q, 'patio')).toBe(true); expect(q.casa.fotos).toEqual({ def456: U }); expect(q.otras[0].fotos).toEqual({ abc123: U });
+		expect(botarFoto(q, q.casa.almacen.find((e) => e.f)!.n)).toBe(true); expect(q.casa.fotos).toEqual({});
+	});
+	test('caben doce por casa y lo que no es foto no entra', () => { const p = nuevaPartida('a'); for (let k = 0; k < TOPE_FOTOS; k++) expect(enmarcar(p, 'fotoP', `foto${k}`, U)).toBe(true); expect(enmarcar(p, 'fotoP', 'otra', U)).toBe(false); const c = JSON.parse(JSON.stringify(p.casa)); c.fotos.foto0 = 'javascript:alert(1)'; c.fotos.foto1 = 'data:text/html;base64,AAAA'; expect(Object.keys(leerCasa(c, 'a').fotos!).length).toBe(TOPE_FOTOS - 2); });
+});
+describe('pasarela', () => {
+	test('los doce temas salen sin repetirse y cada uno se puede cumplir entero', () => {
+		expect(new Set(Array.from({ length: 12 }, (_, d) => temaDe(d).id)).size).toBe(12); let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+		for (const t of TEMAS) { let bien = 0; for (let k = 0; k < 60000 && bien < 3; k++) bien = Math.max(bien, juzgar(t, alAzar(r, () => true)).filter(Boolean).length); expect([t.id, bien]).toEqual([t.id, 3]); }
+	});
+	test('con la ropa del principio siempre se saca algo', () => { let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const t of TEMAS) { let bien = 0; for (let k = 0; k < 20000 && bien < 1; k++) bien = Math.max(bien, juzgar(t, alAzar(r, (id) => !!PRENDA.get(id)?.gratis)).filter(Boolean).length); expect([t.id, bien > 0]).toEqual([t.id, true]); } });
 });

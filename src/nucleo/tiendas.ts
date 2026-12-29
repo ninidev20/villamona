@@ -31,7 +31,7 @@ const maniqui = (pelo: string, puesto: Aspecto['puesto']): Aspecto => ({ ...ASPE
 const c = (id: string, a?: number, b?: number, d?: string) => { const p = poner(id); return { ...p, a: a ?? p.a, b: b ?? p.b, d: (d ?? p.d) as typeof p.d }; };
 /** Los maniquíes de La Percha, cada uno en su tarima. */
 export const MANIQUIES: { x: number; z: number; giro: number; aspecto: Aspecto }[] = [
-	{ x: -2.0, z: 1.1, giro: 0.35, aspecto: maniqui('largo', { arriba: c('vestido'), zapatos: c('zapatillas'), cabeza: c('paja') }) },
+	{ x: -2.0, z: 1.1, giro: 0.35, aspecto: maniqui('mono', { arriba: c('pollera'), zapatos: c('cutarras'), cabeza: c('tembleques'), mano: c('abanico') }) },
 	{ x: 2.0, z: 1.1, giro: -0.35, aspecto: maniqui('corto', { arriba: c('chaqueta'), abajo: c('doblado'), zapatos: c('botas'), lentes: c('sol') }) },
 	{ x: 3.5, z: 2.4, giro: -0.8, aspecto: maniqui('bob', { arriba: c('sueter', 0xffd98a, 0xff8a5c, 'hojas'), abajo: c('faldaL', 0x35c3b8), zapatos: c('zapatillas', 0xfff6e6), cabeza: c('boina'), espalda: c('mochila') }) }
 ];

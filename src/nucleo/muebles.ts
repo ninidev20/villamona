@@ -37,6 +37,8 @@ export interface Mueble {
 	col?: Coleccion; pide?: number;
 	/** Se gana: no se compra ni se vende. */
 	regalo?: boolean;
+	/** Marco para una foto tomada en el juego. */
+	foto?: boolean;
 }
 const m = (id: string, nombre: string, clase: Clase, precio: number, w: number, d: number, h: number, a: number, b: number, partes: [string, string], mas: Partial<Mueble> = {}): Mueble => ({ id, nombre, clase, precio, w, d, h, a, b, partes, ...mas });
 const c = (col: Coleccion, pide: number, ...q: Parameters<typeof m>): Mueble => ({ ...m(...q), col, pide });
@@ -145,6 +147,11 @@ export const MUEBLES: Mueble[] = [
 	c('noche', 2, 'terciopelo', 'Sofá de terciopelo', 'sentarse', 330, 1.85, 0.84, 0.92, 0x6a3fb0, 0xffcf5a, ['Terciopelo', 'Dorado'], { tela: true, asientos: [[-0.38, 0.08, 0.41, 0], [0.38, 0.08, 0.41, 0]] }),
 	c('noche', 3, 'bolaDisco', 'Bola de disco', 'luces', 280, 0.46, 0.46, 1.42, 0xdcc3ff, 0xffcf5a, ['Cristales', 'Metal'], { luz: [0xd8b0ff, 4.2, 1.1] }),
 	c('noche', 3, 'camaLuna', 'Cama de luna', 'dormir', 520, 1.36, 1.95, 1.44, 0xffe08a, 0x283a86, ['Luna', 'Cobija'], { tela: false, cama: 0.45 }),
+	// ── Marcos de fotos: salen de la cámara ──
+	m('fotoM', 'Foto con marco de madera', 'pared', 0, 0.66, 0.06, 0.66, 0xb97a45, 0xfff6e6, ['Marco', 'Borde'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
+	m('fotoP', 'Foto instantánea', 'pared', 0, 0.56, 0.05, 0.68, 0xfffdf8, 0xef3f6b, ['Papel', 'Cinta'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
+	m('fotoO', 'Foto con marco dorado', 'pared', 0, 0.78, 0.07, 0.78, 0xffcf5a, 0xb3224f, ['Marco', 'Borde'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
+	m('fotoC', 'Foto con conchitas', 'pared', 0, 0.72, 0.08, 0.72, 0xffc2cf, 0xfff6e6, ['Conchas', 'Marco'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
 	m('trofeo', 'Trofeo de colección', 'adornos', 0, 0.3, 0.22, 0.5, 0xffb52e, 0xffcf5a, ['Estrella', 'Copa'], { va: 'encima', regalo: true })
 ];
 export const MUEBLE = new Map(MUEBLES.map((q) => [q.id, q]));

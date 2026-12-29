@@ -4,14 +4,17 @@ import { PASO, type Forma } from './forma';
 import { LADO, losas, NOMBRES } from './losas';
 import { giroXYZ, inversa, lente, por, uno, type M4 } from './mates';
 
-export const HUESOS = 11;
-export const TINTAS = 16;
+export const HUESOS = 12;
+export const TINTAS = 18;
+/** Lado de las fotos colgadas y cuántas caben a la vez. */
+export const FOTO = 96;
+export const FOTOS = 14;
 export interface Malla { va: WebGLVertexArrayObject; v: WebGLBuffer; i: WebGLBuffer; n: number; caja: [number, number, number, number, number, number] }
 /** Un color que se puede cambiar: principal, segundo, diseño (−1 deja el de la pieza) y píxeles por metro. */
 export interface Tinta { a: number; b: number; losa: number; den: number }
 export interface Figura {
 	malla: Malla;
-	/** Un hueso o los once del personaje. */
+	/** Un hueso o los doce del personaje. */
 	huesos: Float32Array;
 	tintas: Float32Array;
 	/** Resalte: rojo, verde, azul y cuánto. */
@@ -74,7 +77,7 @@ vec3 sale(vec3 c,vec3 p){float l=length(p-uOjo);c=mix(c,uHo,1.-exp(-l*l*uNi));re
 const FS = `#version 300 es
 precision highp float;precision highp sampler2DArray;precision highp sampler2DShadow;
 in vec3 vP,vN,vO;flat in vec3 vM;in vec4 vS;in vec3 vA,vD;in vec2 vT;flat in vec4 vE;out vec4 o;
-uniform sampler2DArray uLo,uCa;uniform sampler2DShadow uSm;uniform vec4 uMa;uniform float uCara,uPx,uVer;uniform vec3 uMi;
+uniform sampler2DArray uLo,uCa,uFo;uniform sampler2DShadow uSm;uniform vec4 uMa;uniform float uCara,uPx,uVer;uniform vec3 uMi;
 ${LUZ}
 float sombra(){
 	vec3 q=vS.xyz*.5+.5;if(q.x<.002||q.x>.998||q.y<.002||q.y>.998||q.z>1.)return 1.;
@@ -84,7 +87,9 @@ float sombra(){
 void main(){
 	if(uVer>.5){vec3 e=uMi-uOjo,q=vP-uOjo;float L=length(e),t=dot(q,e)/L;if(t<L-.55){float d=length(q-e*t/L),k=smoothstep(.95,.35,d/(.35+t*.12))+smoothstep(1.7,.7,t);vec2 w=floor(mod(gl_FragCoord.xy/2.,4.));float m=fract((w.x*2.+w.y*5.+mod(w.x*w.y,3.))*.1875);if(k*.92>m+.04)discard;}}
 	vec3 a=vA;float br=vE.z;
-	if(vE.x>199.){
+	if(vE.x>253.5&&vE.x<254.5){
+		vec2 q=vT*${FOTO}.,z=floor(q+.5);q=z+clamp((q-z)/max(fwidth(q),1e-4),-.5,.5);a=texture(uFo,vec3(q/${FOTO}.,uCara)).rgb;
+	}else if(vE.x>199.){
 		vec2 q=vT*${LADO}.,z=floor(q+.5);q=z+clamp((q-z)/max(fwidth(q),1e-4),-.5,.5);
 		vec4 t=texture(uCa,vec3(q/${LADO}.,uCara));if(t.a<.5)discard;a=t.rgb;
 	}else{
@@ -149,7 +154,7 @@ const lin = (c: number[]) => c.map((v) => Math.pow(v, 2.2));
 
 export class Pintor {
 	private cosa: Prog; private som: Prog; private cielo: Prog; private quad: Prog;
-	private tLosas: WebGLTexture; private tCaras: WebGLTexture; private tSom: WebGLTexture; private fSom: WebGLFramebuffer;
+	private tLosas: WebGLTexture; private tCaras: WebGLTexture; private tFotos: WebGLTexture | null = null; private tSom: WebGLTexture; private fSom: WebGLFramebuffer;
 	private vaPan: WebGLVertexArrayObject; private vaQ: WebGLVertexArrayObject; private bQ: WebGLBuffer;
 	private lado = 0;
 	ancho = 1; alto = 1;
@@ -207,6 +212,14 @@ export class Pintor {
 	/** Pinta cuatro caras seguidas (normal, parpadeo, alegre, boca abierta) a partir de `capa`. */
 	ponerCaras(capa: number, d: Uint8Array) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tCaras); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, capa, LADO, LADO, 4, gl.RGBA, gl.UNSIGNED_BYTE, d); }
 
+	/** Cuelga una foto (FOTO × FOTO píxeles) en una capa. El espacio se aparta con la primera. */
+	ponerFoto(capa: number, d: Uint8ClampedArray) {
+		const gl = this.gl, A = gl.TEXTURE_2D_ARRAY;
+		if (!this.tFotos) { this.tFotos = gl.createTexture()!; gl.bindTexture(A, this.tFotos); gl.texImage3D(A, 0, gl.RGBA8, FOTO, FOTO, FOTOS, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(A, k, v); }
+		// V crece hacia arriba y la foto viene de arriba abajo.
+		const v = new Uint8Array(d.length), l = FOTO * 4; for (let y = 0; y < FOTO; y++) v.set(d.subarray((FOTO - 1 - y) * l, (FOTO - y) * l), y * l);
+		gl.bindTexture(A, this.tFotos); gl.texSubImage3D(A, 0, 0, 0, capa, FOTO, FOTO, 1, gl.RGBA, gl.UNSIGNED_BYTE, v);
+	}
 	malla(f: Forma): Malla {
 		const gl = this.gl, L = 32, n = f.v.length / PASO, b = new ArrayBuffer(n * L), d = new Float32Array(b), s = new Int8Array(b), u = new Uint8Array(b), v = f.v, i = f.i;
 		const caja: Malla['caja'] = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9];
@@ -246,7 +259,8 @@ export class Pintor {
 		if (e.corre) { pr[8] = -e.corre[0] * 2; pr[9] = -e.corre[1] * 2; }
 		return { m, pr };
 	}
-	cuadro(e: Escena, destino: WebGLFramebuffer | null = null) {
+	/** `solo`: nada más las figuras, sin cielo ni chispas, con el fondo transparente. */
+	cuadro(e: Escena, destino: WebGLFramebuffer | null = null, solo = !!destino) {
 		const gl = this.gl, { m, pr } = this.camara(e);
 		this.vp = por(pr, inversa(m));
 		// Sombras, vistas desde el sol. El centro se mueve por píxeles enteros para que no tiemblen.
@@ -261,16 +275,16 @@ export class Pintor {
 		for (const q of e.figuras) if (!q.sinSombra && !q.oculta) { gl.uniformMatrix4fv(p.u.uB, false, q.huesos); gl.bindVertexArray(q.malla.va); gl.drawElements(gl.TRIANGLES, q.malla.n, gl.UNSIGNED_INT, 0); }
 		gl.disable(gl.POLYGON_OFFSET_FILL);
 
-		gl.bindFramebuffer(gl.FRAMEBUFFER, destino); gl.viewport(0, 0, this.ancho, this.alto); gl.clearColor(0, 0, 0, 0); gl.clear(gl.DEPTH_BUFFER_BIT | (destino ? gl.COLOR_BUFFER_BIT : 0));
+		gl.bindFramebuffer(gl.FRAMEBUFFER, destino); gl.viewport(0, 0, this.ancho, this.alto); gl.clearColor(0, 0, 0, 0); gl.clear(gl.DEPTH_BUFFER_BIT | (solo ? gl.COLOR_BUFFER_BIT : 0));
 		p = this.cosa; gl.useProgram(p.p); this.aire(p, e);
 		gl.uniformMatrix4fv(p.u.uVP, false, this.vp); gl.uniformMatrix4fv(p.u.uSo, false, so); gl.uniform1f(p.u.uPx, 1 / this.lado); gl.uniform3fv(p.u.uMi, e.mira);
-		this.pega(p.u.uLo, gl.TEXTURE_2D_ARRAY, this.tLosas, 0); this.pega(p.u.uCa, gl.TEXTURE_2D_ARRAY, this.tCaras, 1); this.pega(p.u.uSm, gl.TEXTURE_2D, this.tSom, 2);
+		this.pega(p.u.uLo, gl.TEXTURE_2D_ARRAY, this.tLosas, 0); this.pega(p.u.uCa, gl.TEXTURE_2D_ARRAY, this.tCaras, 1); this.pega(p.u.uSm, gl.TEXTURE_2D, this.tSom, 2); this.pega(p.u.uFo, gl.TEXTURE_2D_ARRAY, this.tFotos ?? this.tCaras, 3);
 		for (const q of e.figuras) {
 			if (q.oculta) continue;
 			gl.uniformMatrix4fv(p.u.uB, false, q.huesos); gl.uniform4fv(p.u.uTi, q.tintas); gl.uniform4fv(p.u.uMa, q.marca ?? CERO); gl.uniform1f(p.u.uCara, q.cara ?? 0); gl.uniform1f(p.u.uVer, q.cede ? 1 : 0);
 			gl.bindVertexArray(q.malla.va); gl.drawElements(gl.TRIANGLES, q.malla.n, gl.UNSIGNED_INT, 0);
 		}
-		if (!destino) {
+		if (!solo) {
 			p = this.cielo; gl.useProgram(p.p); this.aire(p, e);
 			const t = Math.tan(e.fov / 2), a = (t * this.ancho) / this.alto, i = new Float32Array(16), cx = e.corre?.[0] ?? 0, cy = e.corre?.[1] ?? 0;
 			for (let k = 0; k < 3; k++) { i[k] = m[k] * a; i[4 + k] = m[4 + k] * t; i[8 + k] = m[8 + k] + m[k] * a * cx * 2 + m[4 + k] * t * cy * 2; }
@@ -290,20 +304,21 @@ export class Pintor {
 	}
 
 	// ── Retratos: cada mueble y prenda se dibuja una vez en un cuadrito ──
-	private fRet: { f: WebGLFramebuffer; l: number } | null = null;
-	retrato(e: Escena, l: number): Uint8ClampedArray<ArrayBuffer> {
+	private fRet = new Map<number, WebGLFramebuffer>();
+	retrato(e: Escena, l: number, solo = true): Uint8ClampedArray<ArrayBuffer> {
 		const gl = this.gl;
-		if (!this.fRet || this.fRet.l !== l) {
-			const f = gl.createFramebuffer()!, c = gl.createRenderbuffer()!, d = gl.createRenderbuffer()!;
+		let fb = this.fRet.get(l);
+		if (!fb) {
+			const f = (fb = gl.createFramebuffer()!), c = gl.createRenderbuffer()!, d = gl.createRenderbuffer()!;
 			gl.bindFramebuffer(gl.FRAMEBUFFER, f);
 			gl.bindRenderbuffer(gl.RENDERBUFFER, c); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, l, l); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, c);
 			gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, l, l); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d);
-			this.fRet = { f, l };
+			this.fRet.set(l, f);
 		}
 		const a = this.ancho, b = this.alto, vp = this.vp; this.ancho = this.alto = l;
-		this.cuadro(e, this.fRet.f);
+		this.cuadro(e, fb, solo);
 		const d = new Uint8Array(l * l * 4), r = new Uint8ClampedArray(l * l * 4);
-		gl.bindFramebuffer(gl.FRAMEBUFFER, this.fRet.f); gl.readPixels(0, 0, l, l, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.readPixels(0, 0, l, l, gl.RGBA, gl.UNSIGNED_BYTE, d); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 		for (let y = 0; y < l; y++) r.set(d.subarray((l - 1 - y) * l * 4, (l - y) * l * 4), y * l * 4);
 		this.ancho = a; this.alto = b; this.vp = vp;
 		return r;

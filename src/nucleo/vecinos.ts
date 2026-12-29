@@ -5,7 +5,7 @@ import { MUEBLE, type Clase } from './muebles';
 import { PRENDA, poner, type Aspecto } from './ropa';
 
 export interface Vecino { id: string; nombre: string; oficio: string; lugar: 'calle' | 'muebleria' | 'ropa'; x: number; z: number; giro: number; pasea?: [number, number][]; aspecto: Aspecto; saludos: string[] }
-const as = (piel: number, ojos: number, mirada: number, pelo: string, tinte: number, puesto: Aspecto['puesto'], mas: Partial<Aspecto> = {}): Aspecto => ({ piel, ojos, mirada, rubor: 1, pecas: false, pelo, tinte, puesto, ...mas });
+const as = (piel: number, ojos: number, mirada: number, pelo: string, tinte: number, puesto: Aspecto['puesto'], mas: Partial<Aspecto> = {}): Aspecto => ({ piel, ojos, mirada, rubor: 1, pecas: false, pelo, tinte, tinte2: tinte, modo: 'uno', labios: 0, sombra: 0, carita: 'nada', puesto, ...mas });
 const con = (id: string, a: number, b: number, d = 'liso') => ({ ...poner(id), a, b, d: d as never });
 export const VECINOS: Vecino[] = [
 	{ id: 'maruja', nombre: 'Maruja', oficio: 'La mueblería', lugar: 'muebleria', x: 1.32, z: -1.45, giro: 0, aspecto: as(0x9c5f3b, 0x3a2530, 2, 'afro', 0x2b2030, { arriba: con('overol', 0xffb52e, 0xfff6e6), zapatos: con('tenis', 0xef3f6b, 0xfff6e6), lentes: con('redondos', 0x4b4360, 0xaddcff) }), saludos: ['¡Todo lo que ves lo lijé yo misma!', 'Una casa sin alfombra es un piso con frío.', 'Toca lo que te guste y te digo cuánto cuesta.'] },

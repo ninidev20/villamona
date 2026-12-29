@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
 	import { hex, OJOS, PELOS, PIELES, TELAS } from '../nucleo/colores';
-	import { ASPECTO, OPCIONAL, PEINADOS, poner, PRENDA, PRENDAS, type Aspecto, type Parte } from '../nucleo/ropa';
+	import { ASPECTO, CARITAS, ESTUCHE, LABIOS, MODOS, OPCIONAL, PEINADOS, poner, PRENDA, PRENDAS, SOMBRAS, type Aspecto, type Parte } from '../nucleo/ropa';
 	import { tieneRopa } from '../nucleo/partida';
 	import { DISENOS } from '../motor/losas';
 	import Colores from './Colores.svelte';
@@ -9,29 +9,36 @@
 	import Icono from './Icono.svelte';
 	import Retrato from './Retrato.svelte';
 	let { j }: { j: Juego } = $props();
-	const crear = $derived(j.pantalla === 'crear'), tienda = $derived(j.vengoDe === 'tienda' && !crear);
-	type Hoja = 'cara' | 'pelo' | Parte | 'conjuntos';
-	const HOJAS: { id: Hoja; n: string }[] = [{ id: 'cara', n: 'Cara' }, { id: 'pelo', n: 'Peinado' }, { id: 'arriba', n: 'Arriba' }, { id: 'abajo', n: 'Abajo' }, { id: 'zapatos', n: 'Zapatos' }, { id: 'cabeza', n: 'Cabeza' }, { id: 'lentes', n: 'Lentes' }, { id: 'espalda', n: 'Espalda' }, { id: 'conjuntos', n: 'Conjuntos' }];
+	const crear = $derived(j.pantalla === 'crear'), tienda = $derived(j.vengoDe === 'tienda' && !crear), salon = $derived(j.vengoDe === 'salon' && !crear), paga = $derived(tienda || salon);
+	type Hoja = 'cara' | 'pelo' | 'maquillaje' | Parte | 'conjuntos';
+	const HOJAS: { id: Hoja; n: string }[] = [{ id: 'cara', n: 'Cara' }, { id: 'pelo', n: 'Peinado' }, { id: 'maquillaje', n: 'Maquillaje' }, { id: 'arriba', n: 'Arriba' }, { id: 'abajo', n: 'Abajo' }, { id: 'zapatos', n: 'Zapatos' }, { id: 'cabeza', n: 'Cabeza' }, { id: 'lentes', n: 'Lentes' }, { id: 'espalda', n: 'Espalda' }, { id: 'mano', n: 'En la mano' }, { id: 'conjuntos', n: 'Conjuntos' }];
+	const estuche = $derived(tieneRopa(j.p, 'estuche'));
+	const visible = (h: Hoja) => (crear ? !['cabeza', 'lentes', 'espalda', 'mano', 'conjuntos', 'maquillaje'].includes(h) : salon ? ['pelo', 'maquillaje', 'cara'].includes(h) : tienda ? !['conjuntos', 'cara', 'pelo', 'maquillaje'].includes(h) : h !== 'maquillaje' || estuche);
 	let hoja: Hoja = $state('pelo'), que: 'a' | 'b' | 'd' = $state('a'), nombre = $state('');
-	$effect(() => { hoja = tienda ? 'arriba' : 'pelo'; });
-	$effect(() => { j.zona = ['cara', 'pelo', 'cabeza', 'lentes'].includes(hoja) ? 'cabeza' : hoja === 'zapatos' || hoja === 'abajo' ? 'abajo' : 'todo'; return () => { j.zona = 'todo'; }; });
+	$effect(() => { hoja = salon || crear ? 'pelo' : 'arriba'; });
+	$effect(() => { j.zona = ['cara', 'pelo', 'maquillaje', 'cabeza', 'lentes'].includes(hoja) ? 'cabeza' : hoja === 'zapatos' || hoja === 'abajo' ? 'abajo' : 'todo'; return () => { j.zona = 'todo'; }; });
 	const a = $derived((j.prueba ?? j.p.aspecto) as Aspecto);
 	const pon = (q: Partial<Aspecto>, alegre = false) => { const n = { ...($state.snapshot(a) as Aspecto), ...q }; if (crear) j.p.aspecto = n; j.probar(n, alegre); };
 	const parte = $derived(hoja in OPCIONAL ? (hoja as Parte) : null), puesta = $derived(parte ? a.puesto[parte] : undefined), prenda = $derived(puesta ? PRENDA.get(puesta.id) : undefined);
 	const lista = $derived(parte ? PRENDAS.filter((q) => q.parte === parte && (tienda || (crear ? q.gratis : tieneRopa(j.p, q.id)))) : []);
 	const visten = (id: string | null) => { const p = { ...($state.snapshot(a.puesto) as Aspecto['puesto']) }; if (!parte) return; if (id === null) delete p[parte]; else { const v = p[parte], q = poner(id); p[parte] = v?.id === id ? v : q; } pon({ puesto: p }, true); };
 	const tinte = (q: object) => { if (!parte || !puesta) return; pon({ puesto: { ...($state.snapshot(a.puesto) as Aspecto['puesto']), [parte]: { ...($state.snapshot(puesta) as object), ...q } as never } }); };
-	const falta = $derived(j.porPagar), total = $derived(falta.reduce((n, id) => n + (PRENDA.get(id)?.precio ?? 0), 0));
+	const falta = $derived(j.porPagar), total = $derived(j.cuesta);
+	const cortes = $derived(PEINADOS.filter((q) => salon || tieneRopa(j.p, `pelo:${q.id}`))), modos = $derived(MODOS.filter((q) => salon || tieneRopa(j.p, `modo:${q.id}`)));
+	let tono: 1 | 2 = $state(1); $effect(() => { if (a.modo === 'uno') tono = 1; });
 	$effect(() => { if (que === 'd' && !prenda?.tela) que = 'a'; });
 	const listo = () => { if (crear) { j.crear(nombre); return; } if (falta.length && !j.comprarPuesto()) return; j.salirDeVestir(true); };
+	/** Para el segundo tinte hay tonos que nadie trae de nacimiento. */
+	const TINTES = [...PELOS.slice(5), 0xef3f6b, 0xff8a5c, 0xffb52e, 0x283a86, 0xa6ece0, 0xdcc3ff, 0x2b2030];
 	const MIRADAS = ['Redondos', 'Tranquilos', 'Dormilones', 'Vivos'];
 	void hex; void ASPECTO;
 </script>
+{#snippet paleta(l: number[], v: number, nombre: string, da: (c: number) => void)}<div class="paleta" role="group" aria-label={nombre}>{#each l as c (c)}<button class="color" class:puesto={c === v} class:sin={!c} style:--c={c ? hex(c) : 'var(--papel)'} aria-label={c ? `${nombre} ${hex(c)}` : `Sin ${nombre.toLowerCase()}`} aria-pressed={c === v} onclick={() => da(c)}>{#if !c}<Icono n="cerrar" t={18} />{/if}</button>{/each}</div>{/snippet}
 <section class="panel cuadro" class:crea={crear} aria-label={crear ? 'Crea a tu personaje' : 'Vestirse'}>
 	<header>
-		{#if crear}<h2>¿Quién va a vivir aquí?</h2>{:else}<h2>{tienda ? 'La Percha' : 'Tu ropa'}</h2>{#if tienda}<span class="plata"><Icono n="moneda" t={22} />{j.p.dinero}</span>{/if}<button class="boton icono" aria-label="Salir sin cambiar" onclick={() => j.salirDeVestir(false)}><Icono n="cerrar" t={20} /></button>{/if}
+		{#if crear}<h2>¿Quién va a vivir aquí?</h2>{:else}<h2>{tienda ? 'La Percha' : salon ? 'Peluquería' : 'Tu ropa'}</h2>{#if paga}<span class="plata"><Icono n="moneda" t={22} />{j.p.dinero}</span>{/if}<button class="boton icono" aria-label="Salir sin cambiar" onclick={() => j.salirDeVestir(false)}><Icono n="cerrar" t={20} /></button>{/if}
 	</header>
-	<nav class="tira" aria-label="Qué cambiar">{#each HOJAS.filter((h) => !(crear && ['cabeza', 'lentes', 'espalda', 'conjuntos'].includes(h.id)) && !(tienda && h.id === 'conjuntos')) as h (h.id)}<button class="boton chico" class:puesto={hoja === h.id} aria-pressed={hoja === h.id} onclick={() => (hoja = h.id)}>{h.n}</button>{/each}</nav>
+	<nav class="tira" aria-label="Qué cambiar">{#each HOJAS.filter((h) => visible(h.id)) as h (h.id)}<button class="boton chico" class:puesto={hoja === h.id} aria-pressed={hoja === h.id} onclick={() => (hoja = h.id)}>{h.n}</button>{/each}</nav>
 	<div class="cuerpo rueda">
 		{#if hoja === 'cara'}
 			<h3>Piel</h3><Colores l={PIELES} v={a.piel} nombre="Piel" pon={(c) => pon({ piel: c })} />
@@ -40,8 +47,17 @@
 			<h3>Cachetes</h3>
 			<div class="fila opciones">{#each ['Sin rubor', 'Poquito', 'Mucho'] as m, k (m)}<button class="boton chico" class:puesto={a.rubor === k} aria-pressed={a.rubor === k} onclick={() => pon({ rubor: k })}>{m}</button>{/each}<button class="boton chico" class:puesto={a.pecas} aria-pressed={a.pecas} onclick={() => pon({ pecas: !a.pecas })}>Pecas</button></div>
 		{:else if hoja === 'pelo'}
-			<Colores l={PELOS} v={a.tinte} nombre="Color de pelo" pon={(c) => pon({ tinte: c })} />
-			<div class="rejilla">{#each PEINADOS as p (p.id)}{#key `${a.tinte}|${a.piel}|${a.ojos}|${a.mirada}`}<button class="casilla" class:puesto={a.pelo === p.id} aria-pressed={a.pelo === p.id} onclick={() => pon({ pelo: p.id }, true)}><Retrato pide={() => j.retratos.peinado(p.id, $state.snapshot(a) as Aspecto)} /><span>{p.nombre}</span></button>{/key}{/each}</div>
+			{#if modos.length > 1}<div class="tira opciones">{#each modos as q (q.id)}<button class="boton chico" class:puesto={a.modo === q.id} aria-pressed={a.modo === q.id} onclick={() => { pon({ modo: q.id }); if (q.id !== 'uno') tono = 2; }}>{q.nombre}{#if salon && !tieneRopa(j.p, `modo:${q.id}`)}<span class="cuesta"><Icono n="moneda" t={15} />{q.precio}</span>{/if}</button>{/each}</div>{/if}
+			{#if a.modo !== 'uno'}<div class="fila opciones"><button class="tono" class:puesto={tono === 1} aria-pressed={tono === 1} onclick={() => (tono = 1)}><i style:background={hex(a.tinte)}></i>Primer color</button><button class="tono" class:puesto={tono === 2} aria-pressed={tono === 2} onclick={() => (tono = 2)}><i style:background={hex(a.tinte2)}></i>Segundo color</button></div>{/if}
+			<Colores l={tono === 2 ? TINTES : PELOS} v={tono === 1 ? a.tinte : a.tinte2} nombre={tono === 1 ? 'Color de pelo' : 'Segundo color'} pon={(c) => pon(tono === 1 ? { tinte: c } : { tinte2: c })} />
+			<div class="rejilla">{#each cortes as p (p.id)}{#key `${a.tinte}|${a.tinte2}|${a.modo}|${a.piel}|${a.ojos}|${a.mirada}|${a.labios}|${a.sombra}|${a.carita}`}<button class="casilla" class:puesto={a.pelo === p.id} aria-pressed={a.pelo === p.id} onclick={() => pon({ pelo: p.id }, true)}><Retrato pide={() => j.retratos.peinado(p.id, $state.snapshot(a) as Aspecto)} /><span>{p.nombre}</span>{#if salon}<em>{#if tieneRopa(j.p, `pelo:${p.id}`)}Es tuyo{:else}<Icono n="moneda" t={16} />{p.precio}{/if}</em>{/if}</button>{/key}{/each}</div>
+			{#if !salon && !crear}<p class="nota">En la peluquería de la calle hay más cortes, tinte de dos colores y maquillaje.</p>{/if}
+		{:else if hoja === 'maquillaje'}
+			{#if !estuche}<p class="nota">Pruébalo todo. El estuche cuesta {ESTUCHE} una sola vez y luego lo usas en tu casa cuando quieras.</p>{/if}
+			<h3>Labios</h3>{@render paleta(LABIOS, a.labios, 'Labios', (c) => pon({ labios: c }))}
+			<h3>Sombra</h3>{@render paleta(SOMBRAS, a.sombra, 'Sombra', (c) => pon({ sombra: c }))}
+			<h3>Dibujito</h3>
+			<div class="fila opciones">{#each CARITAS as q (q.id)}<button class="boton chico" class:puesto={a.carita === q.id} aria-pressed={a.carita === q.id} onclick={() => pon({ carita: q.id })}>{q.nombre}</button>{/each}</div>
 		{:else if hoja === 'conjuntos'}
 			<p class="nota">Guarda lo que llevas puesto y vuelve a ponértelo con un toque.</p>
 			<div class="rejilla dos">{#each j.p.conjuntos as c, k (k)}<div class="casilla quieta">{#if c}{#key JSON.stringify(c)}<button class="foto" aria-label="Ponerme el conjunto {k + 1}" onclick={() => j.probar($state.snapshot(c) as Aspecto)}><Retrato pide={() => j.retratos.entero($state.snapshot(c) as Aspecto)} /></button>{/key}{:else}<div class="vacio">Vacío</div>{/if}<button class="boton chico" onclick={() => j.guardarConjunto(k)}>{c ? 'Cambiar' : 'Guardar'}</button></div>{/each}</div>
@@ -79,7 +95,9 @@
 	.nada { width: 100%; aspect-ratio: 1; display: grid; place-items: center; color: #cdb387; }
 	.opciones { padding: 4px 2px; gap: 5px; }
 	.tinta { border-bottom: 3px dotted #e2c796; padding-bottom: 6px; }
-	.nota { padding: 4px 8px 8px; }
+	.nota { padding: 4px 8px 8px; } .cuesta { display: inline-flex; gap: 3px; align-items: center; font-size: 17px; }
+	.tono { display: flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 10px; font-weight: 800; color: var(--suave); } .tono i { width: 22px; height: 22px; box-shadow: 0 0 0 2px var(--linea); } .tono.puesto { color: var(--tinta); box-shadow: inset 0 -4px 0 var(--mar); }
+	.paleta { display: flex; flex-wrap: wrap; padding: 3px; } @media (max-width: 480px) { .paleta { flex-wrap: nowrap; overflow-x: auto; touch-action: pan-x; scrollbar-width: none; padding: 5px 4px; } } .paleta .color { width: 40px; height: 40px; } .sin { display: grid; place-items: center; }
 	footer { display: flex; align-items: flex-end; gap: 6px; padding-top: 4px; } footer .ancho { flex: 1; font-size: 28px; min-height: 54px; } footer .boton { min-height: 54px; }
 	label { flex: 1.2; font-weight: 800; font-size: 14px; display: block; margin: 3px; } input { width: 100%; display: block; min-height: 46px; padding: 4px 10px; font-size: 18px; font-weight: 800; background: #fff; border: 3px solid var(--linea); border-radius: 0; user-select: text; -webkit-user-select: text; }
 	@media (orientation: portrait) {

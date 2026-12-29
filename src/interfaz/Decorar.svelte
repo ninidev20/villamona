@@ -14,7 +14,7 @@
 	const vi = $derived(VIVIENDAS[j.hogar.tipo]), alAire = (k: number) => !!vi.sitio.fuera && k === vi.cuartos.length - 1;
 	const ADENTRO = [['papel', 'Papel'], ['color', 'Color'], ['color2', 'Dibujo'], ['piso', 'Piso'], ['tono', 'Color del piso']] as const, AFUERA = [['piso', 'Piso'], ['tono', 'Color del piso'], ['color', 'Cerca']] as const, queCambia = $derived(alAire(cual) ? AFUERA : ADENTRO);
 	const o = $derived(j.elegido), m = $derived(o ? MUEBLE.get(o.id)! : null), c = $derived(j.hogar.cuartos[cual] ?? j.hogar.cuartos[0]);
-	const grupos = $derived.by(() => { const g = new Map<string, { o: Objeto; n: number }>(); for (const q of j.hogar.almacen) { if (clase && MUEBLE.get(q.id)!.clase !== clase) continue; const k = `${q.id}|${q.a}|${q.b}|${q.d}`, v = g.get(k); if (v) v.n++; else g.set(k, { o: q, n: 1 }); } return [...g.values()]; });
+	const grupos = $derived.by(() => { const g = new Map<string, { o: Objeto; n: number }>(); for (const q of j.hogar.almacen) { if (clase && MUEBLE.get(q.id)!.clase !== clase) continue; const k = `${q.id}|${q.a}|${q.b}|${q.d}|${q.f ?? ''}`, v = g.get(k); if (v) v.n++; else g.set(k, { o: q, n: 1 }); } return [...g.values()]; });
 	const clases = $derived(CLASES.filter((q) => j.hogar.almacen.some((e) => MUEBLE.get(e.id)!.clase === q.id)));
 	$effect(() => { if (que === 'd' && !m?.tela) que = 'a'; });
 	$effect(() => { if (clase && !clases.some((q) => q.id === clase)) clase = ''; });
@@ -47,8 +47,8 @@
 			{#if hoja === 'guardado'}
 				{#if clases.length > 1}<div class="tira filtros"><button class:puesto={clase === ''} onclick={() => (clase = '')}>Todo</button>{#each clases as q (q.id)}<button class:puesto={clase === q.id} onclick={() => (clase = q.id)}>{q.nombre}</button>{/each}</div>{/if}
 				{#if grupos.length}
-					<div class="rejilla">{#each grupos as g (`${g.o.id}|${g.o.a}|${g.o.b}|${g.o.d}`)}<div class="casilla"><button class="foto" onclick={() => j.sacar(g.o.n)}><Retrato pide={() => j.retratos.mueble($state.snapshot(g.o) as Objeto)} /><span>{MUEBLE.get(g.o.id)!.nombre}</span></button>{#if g.n > 1}<i>×{g.n}</i>{/if}{#if vendo && !j.ajena && !MUEBLE.get(g.o.id)!.regalo}<button class="boton chico" onclick={() => j.vender(g.o.n)}><Icono n="moneda" t={16} />{valeUsado(g.o.id)}</button>{/if}</div>{/each}</div>
-					{#if !j.ajena}<div class="fila pie"><button class="boton chico" class:puesto={vendo} aria-pressed={vendo} onclick={() => (vendo = !vendo)}>Vender guardados</button></div>{/if}
+					<div class="rejilla">{#each grupos as g (`${g.o.id}|${g.o.a}|${g.o.b}|${g.o.d}|${g.o.f ?? ''}`)}<div class="casilla"><button class="foto" onclick={() => j.sacar(g.o.n)}>{#if g.o.f && j.hogar.fotos?.[g.o.f]}<span class="colgada"><img src={j.hogar.fotos[g.o.f]} alt="" draggable="false" /></span>{:else}<Retrato pide={() => j.retratos.mueble($state.snapshot(g.o) as Objeto)} />{/if}<span>{MUEBLE.get(g.o.id)!.nombre}</span></button>{#if g.n > 1}<i>×{g.n}</i>{/if}{#if vendo && !j.ajena && !MUEBLE.get(g.o.id)!.regalo}<button class="boton chico" onclick={() => j.vender(g.o.n)}><Icono n="moneda" t={16} />{valeUsado(g.o.id)}</button>{/if}{#if vendo && !j.ajena && g.o.f}<button class="boton chico peligro" onclick={() => j.botar(g.o.n)}>Botar</button>{/if}</div>{/each}</div>
+					{#if !j.ajena}<div class="fila pie"><button class="boton chico" class:puesto={vendo} aria-pressed={vendo} onclick={() => (vendo = !vendo)}>Vender o botar guardados</button></div>{/if}
 				{:else}<p class="nota">{j.ajena ? 'Aquí no queda nada guardado. Puedes mover, girar y pintar lo que ya está puesto.' : 'No te queda nada guardado. En la mueblería hay más, y lo que quites de la casa vuelve aquí.'}</p>{/if}
 			{:else if hoja === 'paredes'}
 				<div class="tira">{#each vi.cuartos as n, k (n)}<button class="boton chico" class:puesto={cual === k} onclick={() => { cual = k; if (alAire(k) && (deQue === 'papel' || deQue === 'color2')) deQue = 'piso'; }}>{n}</button>{/each}</div>
@@ -74,6 +74,7 @@
 	.cuerpo { flex: 1; min-height: 0; padding-right: 4px; }
 	.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; padding: 8px 6px; }
 	.casilla { position: relative; background: var(--papel2); padding: 2px 3px 7px; font-size: 14px; font-weight: 700; line-height: 1.15; text-align: center; box-shadow: 0 0 0 2px #e2c796; } .foto { width: 100%; display: block; }
+	.colgada { display: grid; place-items: center; width: 100%; aspect-ratio: 1; } .colgada img { width: 78%; image-rendering: pixelated; box-shadow: 0 0 0 5px #fff, 0 0 0 7px var(--linea); pointer-events: none; }
 	.casilla i { position: absolute; right: 5px; top: 3px; font: 400 22px/1 Jersey, monospace; }
 	.filtros { gap: 2px; } .filtros button { min-height: 40px; padding: 4px 11px; font-weight: 800; color: var(--suave); } .filtros .puesto { color: var(--tinta); box-shadow: inset 0 -4px 0 var(--mar); }
 	.pie { padding: 4px 3px; }

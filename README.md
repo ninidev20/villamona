@@ -19,13 +19,16 @@ bun run build    # deja todo en dist/index.html y revisa el peso
 - `docs/ROADMAP.md`: qué tendrá el juego terminado y en qué orden.
 
 ## Agregar un mueble o una prenda
-Un mueble es una línea en `src/nucleo/muebles.ts` y su forma en `src/motor/muebles.ts`. Una prenda es una línea en `src/nucleo/ropa.ts` y su forma en `src/motor/persona.ts`. Las pruebas avisan si la forma queda mal. Las piezas de colección van con `c(...)`, que pide su colección y sus corazones, y su forma en `src/motor/colecciones.ts`.
+Un mueble es una línea en `src/nucleo/muebles.ts` y su forma en `src/motor/muebles.ts`. Una prenda es una línea en `src/nucleo/ropa.ts` y su forma en `src/motor/prendas.ts`. Las pruebas avisan si la forma queda mal. Las piezas de colección van con `c(...)`, que pide su colección y sus corazones, y su forma en `src/motor/colecciones.ts`.
 
 Licencia: AGPL-3.0-or-later.
 
 ## Trabajos
 Las reglas de cada minijuego están en `src/nucleo/oficios/` (sin dibujo, con sus pruebas en `pruebas/oficios.test.ts`), su escena en `src/juego/oficios/` y sus botones en `src/interfaz/oficios/`. Para agregar uno: su ficha en `comun.ts`, una clase que extienda `Base`, su línea en `contratar()` y en `Turno.svelte`, y su nombre en `LISTOS`.
 Los peinados están en `src/motor/pelo.ts`; una prueba avisa si alguno tapa la cara o la barbilla.
+
+## Fotos y pasarela
+Las poses, los filtros y los marcos están en `src/juego/foto.ts`. Cada foto se guarda con la casa, en JPEG chico, y quien visita la pide aparte. Los temas de la pasarela están en `src/nucleo/pasarela.ts`: una prueba revisa que todos se puedan cumplir con la ropa que hay.
 
 ## Viviendas y amistad
 Las viviendas están en `VIVIENDAS`, en `src/nucleo/casa.ts`: medidas, cuartos, precio y si el último cuarto es al aire libre. Por dentro las arma `src/motor/interior.ts` y por fuera `miCasa()`. Los corazones, las colecciones y los trofeos están en `src/nucleo/amistad.ts`.
