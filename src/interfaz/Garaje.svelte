@@ -8,20 +8,21 @@
 	import Retrato from './Retrato.svelte';
 	let { j }: { j: Juego } = $props();
 	let pinta: Vehiculo | '' = $state(''), parte: 'a' | 'b' = $state('a');
-	const lista = $derived(VEHICULOS.filter((v) => j.enTaller || j.p.garaje[v.id])), RAPIDO = { patines: 2, bici: 3, moto: 4 } as const;
+	const RAPIDO = { patines: 2, bici: 3, moto: 4, lancha: 4, carro: 5 } as const, bote = $derived(j.enTaller && j.lugar === 'cerro');
+	const DE = $derived(VEHICULOS.filter((v) => (v.de === 'coral') === bote)), lista = $derived(DE.filter((v) => j.enTaller || j.p.garaje[v.id]));
 </script>
-<div class="telon"><section class="cuadro" aria-label={j.enTaller ? 'El taller' : 'Mis ruedas'}>
-	<header><h2>{j.enTaller ? 'El taller' : 'Mis ruedas'}</h2><span class="plata"><Icono n="moneda" t={22} />{j.p.dinero}</span><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>
+<div class="telon"><section class="cuadro" aria-label={bote ? 'Las lanchas' : j.enTaller ? 'El taller' : 'Mis ruedas'}>
+	<header><h2>{bote ? 'Las lanchas' : j.enTaller ? 'El taller' : 'Mis ruedas'}</h2><span class="plata"><Icono n="moneda" t={22} />{j.p.dinero}</span><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>
 	<div class="rueda lista">{#each lista as v (v.id)}{@const g = j.p.garaje[v.id]}{@const puesto = j.p.monta === v.id}
 		<article class:puesto>
 			<div class="foto">{#key `${g?.a}|${g?.b}`}<Retrato pide={() => j.retratos.vehiculo(v.id, g?.a ?? v.a, g?.b ?? v.b)} />{/key}</div>
-			<div class="dice"><h3>{v.nombre}</h3><p>{v.dice}</p><p class="vel" aria-label="Rapidez {RAPIDO[v.id]} de 4">Rapidez {#each [1, 2, 3, 4] as k (k)}<i class:si={k <= RAPIDO[v.id]}></i>{/each}</p>
-				{#if g}<div class="fila">{#if puesto}<button class="boton" onclick={() => j.subirse('')}>Bajarme</button>{:else}<button class="boton va" onclick={() => { j.subirse(v.id); j.cerrar(); }}>Subirme</button>{/if}<button class="boton icono" class:puesto={pinta === v.id} aria-pressed={pinta === v.id} aria-label="Pintar {v.nombre.toLowerCase()}" onclick={() => (pinta = pinta === v.id ? '' : v.id)}><Icono n="brocha" t={22} /></button></div>
+			<div class="dice"><h3>{v.nombre}</h3><p>{v.dice}</p><p class="vel" aria-label="Rapidez {RAPIDO[v.id]} de 5">Rapidez {#each [1, 2, 3, 4, 5] as k (k)}<i class:si={k <= RAPIDO[v.id]}></i>{/each}</p>
+				{#if g}<div class="fila">{#if bote}<p class="nota">Te espera en la punta del muelle.</p>{:else if puesto}<button class="boton" onclick={() => j.subirse('')}>Bajarme</button>{:else}<button class="boton va" onclick={() => { j.subirse(v.id); j.cerrar(); }}>Subirme</button>{/if}<button class="boton icono" class:puesto={pinta === v.id} aria-pressed={pinta === v.id} aria-label="Pintar {v.nombre.toLowerCase()}" onclick={() => (pinta = pinta === v.id ? '' : v.id)}><Icono n="brocha" t={22} /></button></div>
 				{:else}<button class="boton va" disabled={j.p.dinero < v.precio} onclick={() => j.comprarRueda(v.id)}>Comprar <Icono n="moneda" t={22} o="#fff" />{v.precio}</button>{#if j.p.dinero < v.precio}<p class="nota">Te faltan {v.precio - j.p.dinero}.</p>{/if}{/if}
 			</div>
 			{#if g && pinta === v.id}<div class="pinta"><div class="fila">{#each ['a', 'b'] as const as q, k (q)}<button class="boton chico" class:puesto={parte === q} aria-pressed={parte === q} onclick={() => (parte = q)}>{v.partes[k]}</button>{/each}</div><Colores l={TELAS} v={g[parte]} nombre={v.partes[parte === 'a' ? 0 : 1]} pon={(c) => j.pintarRueda(v.id, { [parte]: c })} /></div>{/if}
 		</article>{/each}</div>
-	{#if !j.enTaller && lista.length < VEHICULOS.length}<p class="nota">Gael vende más en el taller del centro.</p>{/if}
+	{#if !j.enTaller && lista.length < DE.length}<p class="nota">Gael vende más en el taller del centro.</p>{/if}
 </section></div>
 <style>
 	.telon { position: absolute; inset: 0; background: rgb(51 33 79 / 0.45); display: flex; align-items: center; justify-content: center; padding: 12px; } section { max-height: 100%; width: min(540px, 100%); display: flex; flex-direction: column; padding: 14px; gap: 6px; }

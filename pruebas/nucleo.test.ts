@@ -14,6 +14,7 @@ import { camino } from '../src/juego/caminos';
 import { huellaDe, Juntador, trozos } from '../src/juego/red';
 import { barrio, CAJAS, miCasa } from '../src/motor/barrio';
 import { mueble } from '../src/motor/muebles';
+import '../src/motor/mundo';
 import { centro, torre } from '../src/motor/centro';
 import * as piezas from '../src/motor/oficios2';
 import { entero } from '../src/motor/vehiculos';
@@ -151,7 +152,7 @@ describe('el centro y los vehículos', () => {
 		const cerca = (x: number, z: number, a: number) => { for (let k = 0; k < 24; k++) for (const d of [0, a * 0.5, a]) { const X = x + Math.cos((k / 24) * 6.283) * d, Z = z + Math.sin((k / 24) * 6.283) * d; if (libre(X, Z) && camino(x0, z0, X, Z, libre)?.length) return true; } return false; };
 		for (const q of b.puertas) expect([q.texto, cerca(q.x, q.z, 0.9)]).toEqual([q.texto, true]); for (const q of b.pasos) expect([q.texto, cerca(q.x, q.z, q.r)]).toEqual([q.texto, true]); for (const v of VECINOS) if (v.lugar === id) expect([v.nombre, cerca(v.x, v.z, 1.1)]).toEqual([v.nombre, true]);
 	});
-	test('un vehículo se compra una vez, se guarda y uno inventado no entra', () => { const q = p(); q.dinero = 800; expect(comprarVehiculo(q, 'moto')).toBe(false); expect(comprarVehiculo(q, 'bici')).toBe(true); expect(comprarVehiculo(q, 'bici')).toBe(false); expect(q.dinero).toBe(50); expect(leerPartida(copia(q), 'yo').garaje).toEqual(copia(q).garaje); expect(leerGaraje({ cohete: { a: 1, b: 2 }, moto: { a: -5, b: 'x' } })).toEqual({ moto: { a: 0, b: VEHICULOS[2].b } }); for (let k = 1; k < VEHICULOS.length; k++) expect(VEHICULOS[k].precio > VEHICULOS[k - 1].precio && VEHICULOS[k].v > VEHICULOS[k - 1].v).toBe(true); });
+	test('un vehículo se compra una vez, se guarda y uno inventado no entra', () => { const q = p(); q.dinero = 800; expect(comprarVehiculo(q, 'moto')).toBe(false); expect(comprarVehiculo(q, 'bici')).toBe(true); expect(comprarVehiculo(q, 'bici')).toBe(false); expect(q.dinero).toBe(50); expect(leerPartida(copia(q), 'yo').garaje).toEqual(copia(q).garaje); expect(leerGaraje({ cohete: { a: 1, b: 2 }, moto: { a: -5, b: 'x' } })).toEqual({ moto: { a: 0, b: VEHICULOS[2].b } }); for (let k = 1; k < VEHICULOS.length; k++) expect(VEHICULOS[k].precio > VEHICULOS[k - 1].precio).toBe(true); const t = VEHICULOS.filter((v) => !v.de); for (let k = 1; k < t.length; k++) expect(t[k].v).toBeGreaterThan(t[k - 1].v); });
 	test('una partida de la 0.4 abre igual, sin garaje', () => { const q = copia(p()) as unknown as Record<string, unknown>; delete q.garaje; delete q.monta; q.trabajos = { raspados: { veces: 3, estrellas: 7, mejor: 0.9, dia: 1 } }; const r = leerPartida(q, 'yo'); expect(r.garaje).toEqual({}); expect(r.monta).toBe(''); expect(r.trabajos.raspados.estrellas).toBe(7); expect(r.trabajos.reparto.veces).toBe(0); });
 	test('en el apartamento nada tapa el ventanal', () => { const c = casaInicial('yo', 'apto'), s = VIVIENDAS.apto.sitio; expect(s.ventanal).toBeDefined(); for (const o of c.objetos) if (MUEBLE.get(o.id)!.va === 'pared' && o.g === 0) expect(o.x < s.ventanal![0] || o.x > s.ventanal![1]).toBe(true); });
 });

@@ -15,17 +15,20 @@ export const RATOS: Record<string, Rato[]> = {
 	berta: [[15, 16.5, 'calle', 5.2, 7.9, -2.4, 'Buscando ideas en la fuente'], [20, 22.5, 'calle', 3.4, 8.25, Math.PI, 'Oyendo la fuente', 'sentado', B]],
 	gael: [[12, 13.5, 'calle', 10.0, 4.95, 0.9, 'Comiendo raspado'], [18, 21, 'centro', -11.9, 1.48, 0, 'Tomando café con hielo', 'sentado', S]],
 	ofelia: [[6, 8.5, 'calle', 6.1, 1.75, Math.PI, 'Saludando a las matas de la calle'], [17, 18.5, 'centro', -7.1, 1.48, 0, 'Tomando té en el café', 'sentado', S]],
-	tono: [[18, 21, 'centro', -2.6, 14.6, 0, 'Ensayando en la glorieta']]
+	tono: [[18, 21, 'centro', -2.6, 14.6, 0, 'Ensayando en la glorieta']],
+	iris: [[7, 9, 'cerro', 0.2, 11.55, 0, 'Desayunando con un pato', 'sentado', B], [17, 18.8, 'centro', 3.0, 9.6, 0, 'Dándole pan a los patos de la laguna']],
+	simon: [[11.5, 13, 'calle', 9.0, 4.3, 1.9, 'Bajó por un raspado'], [19, 23, 'cerro', 7.55, -5.45, -Math.PI / 2 - 0.4, 'Contando ventanas junto al fuego', 'sentado', 0.33]],
+	coral: [[14, 15.5, 'calle', -7.0, 12.4, 0, 'Grabando las olas'], [18, 20, 'centro', -5.6, 13.2, 1.2, 'Oyendo ensayar a Toño']]
 };
 /** Lo que hacen en su sitio de siempre. */
-const OFICIOSO: Record<string, string> = { maruja: 'Lijando una pata de silla', fito: 'Acomodando el perchero por colores', abril: 'Pintando lo que pasa', chelo: 'Pendiente de la marea', nube: 'Raspando hielo', berta: 'Colando café', gael: 'Debajo de algo con ruedas', ofelia: 'Conversando con las matas', tono: 'Cantando los precios' };
+const OFICIOSO: Record<string, string> = { maruja: 'Lijando una pata de silla', fito: 'Acomodando el perchero por colores', abril: 'Pintando lo que pasa', chelo: 'Pendiente de la marea', nube: 'Raspando hielo', berta: 'Colando café', gael: 'Debajo de algo con ruedas', ofelia: 'Conversando con las matas', tono: 'Cantando los precios', iris: 'Convenciendo a un conejo', simon: 'Barriendo las hojas del sendero', coral: 'Al aire, en Radio Marea' };
 const en = (h: number, a: number, b: number) => (a <= b ? h >= a && h < b : h >= a || h < b);
 export const enHora = (h: number, q?: [number, number]) => !q || en(h, q[0], q[1]);
 /** Dónde se baila en la fiesta de hoy. La primera mitad del año es en la calle, la otra en el centro. */
-export const barrioDeFiesta = (id: string): Barrio => (id === 'carnaval' || id === 'mar' ? 'calle' : 'centro');
+export const barrioDeFiesta = (id: string): 'calle' | 'centro' => (id === 'carnaval' || id === 'mar' ? 'calle' : 'centro');
 export const HORAS_FIESTA: [number, number] = [10, 23.5];
 /** Los puestos de la ronda, alrededor de donde se baila. */
-export const RONDA: Record<Barrio, [number, number][]> = { calle: [[-8.7, 3.0], [-7.7, 2.2], [-6.4, 2.0], [-3.4, 2.4], [-2.6, 3.3], [-3.7, 4.1], [-5.0, 4.15], [-6.6, 4.15], [-7.9, 4.0]], centro: [[-2.9, 5.2], [-2.1, 4.2], [-0.8, 3.7], [1.2, 3.7], [2.5, 4.2], [3.3, 5.2], [2.4, 6.3], [0.9, 6.6], [-1.6, 6.4]] };
+export const RONDA: Record<'calle' | 'centro', [number, number][]> = { calle: [[-8.7, 3.0], [-7.7, 2.2], [-6.4, 2.0], [-3.4, 2.4], [-2.6, 3.3], [-3.7, 4.1], [-5.0, 4.15], [-6.6, 4.15], [-7.9, 4.0], [-8.9, 4.9], [-5.8, 5.2], [-2.4, 5.0]], centro: [[-2.9, 5.2], [-2.1, 4.2], [-0.8, 3.7], [1.2, 3.7], [2.5, 4.2], [3.3, 5.2], [2.4, 6.3], [0.9, 6.6], [-1.6, 6.4], [-2.6, 7.2], [0.2, 7.7], [3.0, 7.3]] };
 export function puestoDe(id: string, dia: number, hora: number): Puesto {
 	const v = VECINO.get(id)!, f = fiestaDe(dia);
 	if (f && en(hora, ...HORAS_FIESTA)) { const b = barrioDeFiesta(f.id), k = VECINOS.indexOf(v), [x, z] = RONDA[b][k % RONDA[b].length], cx = b === 'calle' ? -5.6 : 0.2, cz = b === 'calle' ? 3.1 : 5.2; return { clave: `f${f.id}`, lugar: b, x, z, giro: Math.atan2(cx - x, cz - z), gesto: 'baila', hace: `Bailando en ${f.nombre}` }; }
@@ -42,5 +45,8 @@ export const GUSTO: Record<string, { clase: string; poco: string; mucho: string 
 	berta: { clase: 'cocina', poco: 'Linda la casa. ¿Y la cocina? ¿Se te perdió?', mucho: '¡Con esa cocina yo no saldría nunca!' },
 	gael: { clase: 'mesas', poco: 'Me gusta. Pero, ¿dónde pones las herramientas?', mucho: 'Mesas firmes. Se nota que nadie ha arreglado una moto encima. Todavía.' },
 	ofelia: { clase: 'plantas', poco: 'Tu casa respira bajito. Una matita más y respira hondo.', mucho: '¡Ay, qué contentas están! Me contaron todo.' },
-	tono: { clase: 'alfombras', poco: 'Aquí hay eco. Buen eco. Ponle una alfombra y canto yo.', mucho: 'Con estas alfombras la voz sale calientita.' }
+	tono: { clase: 'alfombras', poco: 'Aquí hay eco. Buen eco. Ponle una alfombra y canto yo.', mucho: 'Con estas alfombras la voz sale calientita.' },
+	iris: { clase: 'mascotas', poco: 'Aquí falta una camita. Chiquita. Para alguien con cola.', mucho: '¡Esta casa huele a siesta de perro! Es un elogio.' },
+	simon: { clase: 'plantas', poco: 'Está bien. Muchas paredes. ¿Y el monte dónde lo pones?', mucho: 'Aquí adentro también hay monte. Me quedo un rato.' },
+	coral: { clase: 'mesas', poco: 'Tiene buen sonido. Falta dónde poner la consola.', mucho: 'Tanta mesa… Desde aquí transmitimos un maratón.' }
 };

@@ -9,15 +9,17 @@ export interface Cuarto { pared: number; pared2: number; papel: Losa; piso: Losa
 export interface Casa { dueno: string; /** Qué vivienda es. */ tipo: Vivienda; cuartos: Cuarto[]; fachada: { pared: number; techo: number; puerta: number }; objetos: Objeto[]; /** Lo guardado: muebles comprados que no están puestos. */ almacen: Objeto[]; sigue: number; /** Las fotos de los marcos de esta casa, en JPEG chiquito. */ fotos?: Record<string, string> }
 
 export interface Sitio { x0: number; x1: number; z0: number; z1: number; alto: number; puerta: number; /** Medias paredes: en qué x están y hasta qué z llegan. Cada una separa un cuarto del siguiente. */ cortes?: [number, number][]; /** El último cuarto está al aire libre. */ fuera?: boolean; /** De qué x a qué x la pared de atrás es de vidrio. */ ventanal?: [number, number] }
-export type Vivienda = 'mar' | 'patio' | 'altos' | 'apto';
+export type Vivienda = 'mar' | 'patio' | 'altos' | 'apto' | 'cabana' | 'bote';
 /** Los barrios al aire libre. */
-export type Barrio = 'calle' | 'centro';
+export type Barrio = 'calle' | 'centro' | 'cerro';
 /** Las viviendas, en metros, con la puerta en +Z. */
 export const VIVIENDAS: Record<Vivienda, { nombre: string; barrio: Barrio; dice: string; precio: number; cuartos: string[]; sitio: Sitio }> = {
 	mar: { nombre: 'Casa del mar', barrio: 'calle', dice: 'Donde empezó todo. Una sala y un cuarto.', precio: 0, cuartos: ['Sala', 'Cuarto'], sitio: { x0: -5, x1: 5, z0: -3.5, z1: 3.5, alto: 2.35, puerta: -2.4, cortes: [[1.6, 0.9]] } },
 	patio: { nombre: 'Casa con patio', barrio: 'calle', dice: 'Sala, cuarto y un patio con grama para tus matas.', precio: 1800, cuartos: ['Sala', 'Cuarto', 'Patio'], sitio: { x0: -6.5, x1: 7.5, z0: -3.5, z1: 3.5, alto: 2.35, puerta: -3.6, cortes: [[-0.4, 0.9], [3.2, 0.4]], fuera: true } },
 	altos: { nombre: 'Casa de altos', barrio: 'calle', dice: 'Dos pisos por fuera. Sala, cocina, cuarto y terraza.', precio: 4500, cuartos: ['Sala', 'Cocina', 'Cuarto', 'Terraza'], sitio: { x0: -8.5, x1: 8.5, z0: -4, z1: 4, alto: 2.5, puerta: -5.6, cortes: [[-2.6, 0.6], [1, 0.9], [4.8, 0.6]], fuera: true } },
-	apto: { nombre: 'Apartamento del centro', barrio: 'centro', dice: 'Cuarto piso, con un ventanal que ve toda la ciudad. Sala, cocina, cuarto y balcón.', precio: 7500, cuartos: ['Sala', 'Cocina', 'Cuarto', 'Balcón'], sitio: { x0: -8.5, x1: 8.5, z0: -4, z1: 4, alto: 2.7, puerta: -4.6, cortes: [[-0.6, 0.2], [2.6, 0.9], [6, 0.6]], fuera: true, ventanal: [-7.9, -1.2] } }
+	apto: { nombre: 'Apartamento del centro', barrio: 'centro', dice: 'Cuarto piso, con un ventanal que ve toda la ciudad. Sala, cocina, cuarto y balcón.', precio: 7500, cuartos: ['Sala', 'Cocina', 'Cuarto', 'Balcón'], sitio: { x0: -8.5, x1: 8.5, z0: -4, z1: 4, alto: 2.7, puerta: -4.6, cortes: [[-0.6, 0.2], [2.6, 0.9], [6, 0.6]], fuera: true, ventanal: [-7.9, -1.2] } },
+	cabana: { nombre: 'Cabaña del cerro', barrio: 'cerro', dice: 'De troncos, con chimenea y olor a pino. Sala grande, cuarto y un patio con vista.', precio: 6000, cuartos: ['Sala', 'Cuarto', 'Patio'], sitio: { x0: -7, x1: 7.5, z0: -4, z1: 4, alto: 2.9, puerta: -3.6, cortes: [[0.8, 0.9], [4.2, 0.6]], fuera: true } },
+	bote: { nombre: 'Bote de vivir', barrio: 'cerro', dice: 'Se mece poquito. Camarote, cocina, cuarto y cubierta al sol.', precio: 9500, cuartos: ['Camarote', 'Cocina', 'Cuarto', 'Cubierta'], sitio: { x0: -9, x1: 9, z0: -3.1, z1: 3.1, alto: 2.3, puerta: -5.4, cortes: [[-3, 0.4], [0.8, 0.6], [4.6, 0.2]], fuera: true } }
 };
 export const TIPOS = Object.keys(VIVIENDAS) as Vivienda[];
 export const CASA = VIVIENDAS.mar.sitio;
@@ -137,7 +139,9 @@ const PINTURA: Record<Vivienda, { cuartos: Cuarto[]; fachada: Casa['fachada'] }>
 	mar: { cuartos: [cu(0xa6ece0, 0xfff6e6, 'pared', 'tablas', 0xdba869), cu(0xffc2cf, 0xfff6e6, 'rayas', 'espiga', 0xf0d3a4)], fachada: { pared: 0xffd98a, techo: 0xe8543a, puerta: 0x148a94 } },
 	apto: { cuartos: [cu(0xf6d5e8, 0xfff6e6, 'pared', 'espiga', 0xc98a5a), cu(0xaddcff, 0xfff6e6, 'cuadros', 'damero', 0xfff6e6), cu(0xdcc3ff, 0xfff6e6, 'estrellas', 'tablas', 0xe8c79a), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xf2c9a8)], fachada: { pared: 0xff9f86, techo: 0x6a3fb0, puerta: 0x35c3b8 } },
 	patio: { cuartos: [cu(0xffd98a, 0xfff6e6, 'pared', 'espiga', 0xb97a45), cu(0xaddcff, 0xfff6e6, 'estrellas', 'tablas', 0xf0d3a4), cu(0xfff6e6, 0xfff6e6, 'pared', 'grama', 0x8fd46a)], fachada: { pared: 0xaddcff, techo: 0x2c62c9, puerta: 0xffb52e } },
-	altos: { cuartos: [cu(0xffc2cf, 0xfff6e6, 'pared', 'tablas', 0xdba869), cu(0xfff6e6, 0xffb52e, 'cuadros', 'damero', 0x9edccf), cu(0xdcc3ff, 0xfff6e6, 'flores', 'espiga', 0xf0d3a4), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xffc9a8)], fachada: { pared: 0xffc2cf, techo: 0x6a3fb0, puerta: 0xfff6e6 } }
+	altos: { cuartos: [cu(0xffc2cf, 0xfff6e6, 'pared', 'tablas', 0xdba869), cu(0xfff6e6, 0xffb52e, 'cuadros', 'damero', 0x9edccf), cu(0xdcc3ff, 0xfff6e6, 'flores', 'espiga', 0xf0d3a4), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xffc9a8)], fachada: { pared: 0xffc2cf, techo: 0x6a3fb0, puerta: 0xfff6e6 } },
+	cabana: { cuartos: [cu(0xe8c79a, 0xfff6e6, 'listones', 'tablas', 0xb97a45), cu(0xd8ee9a, 0xfff6e6, 'hojas', 'espiga', 0xdba869), cu(0xfff6e6, 0xfff6e6, 'pared', 'grama', 0x86cf5b)], fachada: { pared: 0xc98a5a, techo: 0x3f9d57, puerta: 0xef3f6b } },
+	bote: { cuartos: [cu(0xfff6e6, 0x57a8f0, 'rayasH', 'tablas', 0xe8c79a), cu(0xaddcff, 0xfff6e6, 'olas', 'damero', 0xfff6e6), cu(0xffc2cf, 0xfff6e6, 'listones', 'tablas', 0xdba869), cu(0xfff6e6, 0xfff6e6, 'pared', 'tablas', 0xe0b377)], fachada: { pared: 0xfff6e6, techo: 0x35c3b8, puerta: 0xffb52e } }
 };
 /** Una casa recién entregada: pintada, con sus ventanas y lo demás por estrenar. La primera trae unas cositas. */
 export function casaInicial(dueno: string, tipo: Vivienda = 'mar'): Casa {

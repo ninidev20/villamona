@@ -1,15 +1,16 @@
 // Qué muebles hay, cuánto cuestan y cómo se comportan. Las medidas van en metros.
 import type { Losa } from '../motor/losas';
-export type Clase = 'sentarse' | 'dormir' | 'mesas' | 'guardar' | 'luces' | 'plantas' | 'alfombras' | 'pared' | 'cocina' | 'adornos' | 'patio';
+export type Clase = 'sentarse' | 'dormir' | 'mesas' | 'guardar' | 'luces' | 'plantas' | 'alfombras' | 'pared' | 'cocina' | 'adornos' | 'patio' | 'mascotas';
 export const CLASES: { id: Clase; nombre: string }[] = [
-	{ id: 'sentarse', nombre: 'Sentarse' }, { id: 'dormir', nombre: 'Dormir' }, { id: 'mesas', nombre: 'Mesas' }, { id: 'guardar', nombre: 'Guardar' }, { id: 'cocina', nombre: 'Cocina' }, { id: 'luces', nombre: 'Luces' }, { id: 'plantas', nombre: 'Plantas' }, { id: 'alfombras', nombre: 'Alfombras' }, { id: 'pared', nombre: 'Pared' }, { id: 'adornos', nombre: 'Adornos' }, { id: 'patio', nombre: 'Patio' }
+	{ id: 'sentarse', nombre: 'Sentarse' }, { id: 'dormir', nombre: 'Dormir' }, { id: 'mesas', nombre: 'Mesas' }, { id: 'guardar', nombre: 'Guardar' }, { id: 'cocina', nombre: 'Cocina' }, { id: 'luces', nombre: 'Luces' }, { id: 'plantas', nombre: 'Plantas' }, { id: 'alfombras', nombre: 'Alfombras' }, { id: 'pared', nombre: 'Pared' }, { id: 'adornos', nombre: 'Adornos' }, { id: 'patio', nombre: 'Patio' }, { id: 'mascotas', nombre: 'Mascotas' }
 ];
 /** Colecciones: ocho piezas cada una. Las abre la amistad con un vecino y completarlas da un trofeo. */
-export type Coleccion = 'mar' | 'monte' | 'dulce' | 'noche' | 'taller' | 'cafe' | 'feria' | 'ruedas' | 'vivero';
+export type Coleccion = 'mar' | 'monte' | 'dulce' | 'noche' | 'taller' | 'cafe' | 'feria' | 'ruedas' | 'vivero' | 'patitas' | 'campamento' | 'radio';
 export const COLECCIONES: { id: Coleccion; nombre: string; de: string; trofeo: number }[] = [
 	{ id: 'mar', nombre: 'Colección del mar', de: 'chelo', trofeo: 0x57a8f0 }, { id: 'dulce', nombre: 'Colección dulce', de: 'nube', trofeo: 0xff7fa4 }, { id: 'taller', nombre: 'Colección del taller', de: 'abril', trofeo: 0xffb52e },
 	{ id: 'monte', nombre: 'Colección del monte', de: 'maruja', trofeo: 0x86cf5b }, { id: 'noche', nombre: 'Colección de la noche', de: 'fito', trofeo: 0xa57be8 },
-	{ id: 'cafe', nombre: 'Colección del café', de: 'berta', trofeo: 0xb97a45 }, { id: 'feria', nombre: 'Colección de frutas', de: 'tono', trofeo: 0xef3f6b }, { id: 'ruedas', nombre: 'Colección de ruedas', de: 'gael', trofeo: 0x57a8f0 }, { id: 'vivero', nombre: 'Colección del vivero', de: 'ofelia', trofeo: 0x3f9d57 }
+	{ id: 'cafe', nombre: 'Colección del café', de: 'berta', trofeo: 0xb97a45 }, { id: 'feria', nombre: 'Colección de frutas', de: 'tono', trofeo: 0xef3f6b }, { id: 'ruedas', nombre: 'Colección de ruedas', de: 'gael', trofeo: 0x57a8f0 }, { id: 'vivero', nombre: 'Colección del vivero', de: 'ofelia', trofeo: 0x3f9d57 },
+	{ id: 'patitas', nombre: 'Colección de patitas', de: 'iris', trofeo: 0xffb9c6 }, { id: 'campamento', nombre: 'Colección del campamento', de: 'simon', trofeo: 0x3f9d57 }, { id: 'radio', nombre: 'Colección de la radio', de: 'coral', trofeo: 0x57a8f0 }
 ];
 export interface Mueble {
 	id: string; nombre: string; clase: Clase; precio: number;
@@ -23,6 +24,8 @@ export interface Mueble {
 	asientos?: [number, number, number, number][];
 	/** Dónde se acuesta. */
 	cama?: number;
+	/** Donde se echa una mascota: a qué altura. */
+	nido?: number;
 	/** Luz: color, alcance y altura. */
 	luz?: [number, number, number];
 	/** Qué hace al tocarlo. */
@@ -103,6 +106,10 @@ export const MUEBLES: Mueble[] = [
 	m('farolito', 'Farol de jardín', 'patio', 80, 0.28, 0.28, 1.06, 0x283a86, 0xffe9b0, ['Metal', 'Luz'], { luz: [0xffd08a, 3, 0.85] }),
 	m('huerto', 'Huerto', 'patio', 120, 1.22, 0.7, 0.65, 0xb97a45, 0xef3f6b, ['Madera', 'Tomates']),
 	m('piscinita', 'Piscina inflable', 'patio', 160, 1.5, 1.5, 0.34, 0xff7fa4, 0xfff6e6, ['Unos aros', 'Otros aros'], { asientos: [[0, 0.05, 0.13, 0]] }),
+	// ── Para las mascotas ──
+	m('cojinM', 'Cojín para mascota', 'mascotas', 35, 0.72, 0.56, 0.12, 0x57a8f0, 0xfff6e6, ['Tela', 'Borde'], { tela: true, disenoA: 'puntos', nido: 0.11 }),
+	m('platoM', 'Plato', 'mascotas', 15, 0.3, 0.3, 0.1, 0xffb52e, 0x9a5a34, ['Plato', 'Comida']),
+	m('bolaM', 'Bola de playa', 'mascotas', 20, 0.4, 0.4, 0.38, 0xef3f6b, 0xfff6e6, ['Unos gajos', 'Otros gajos']),
 	// ── Colección del mar ──
 	c('mar', 1, 'salvavidas', 'Salvavidas', 'pared', 90, 0.6, 0.14, 0.6, 0xef3f6b, 0xfff6e6, ['Franjas', 'Fondo'], { va: 'pared', alto: 1.5 }),
 	c('mar', 1, 'ola', 'Alfombra de orilla', 'alfombras', 110, 1.95, 1.22, 0.02, 0x35c3b8, 0xfff6e6, ['Agua', 'Espuma'], { va: 'plano', tela: true, disenoA: 'olas' }),
@@ -184,6 +191,33 @@ export const MUEBLES: Mueble[] = [
 	c('vivero', 2, 'mariposa', 'Silla de mariposa', 'sentarse', 230, 1.1, 0.7, 1.15, 0xa57be8, 0xffb52e, ['Alas', 'Manchas'], { asientos: [[0, 0.06, 0.38, 0]] }),
 	c('vivero', 3, 'invernadero', 'Invernadero chiquito', 'plantas', 320, 1.1, 0.7, 1.7, 0xfff6e6, 0xff7fa4, ['Marco', 'Flores'], { luz: [0xe8ffd0, 2.6, 1.1] }),
 	c('vivero', 3, 'camaFlor', 'Cama de flor', 'dormir', 510, 1.45, 2.0, 1.45, 0xff9db8, 0xffcf5a, ['Pétalos', 'Centro'], { tela: true, cama: 0.44 }),
+	// ── Colección de patitas ──
+	c('patitas', 1, 'nidito', 'Cama redonda', 'mascotas', 90, 0.8, 0.8, 0.26, 0xffb9c6, 0xfff6e6, ['Borde', 'Cojín'], { tela: true, nido: 0.13 }),
+	c('patitas', 1, 'platitos', 'Platos de comida', 'mascotas', 60, 0.62, 0.34, 0.16, 0xef3f6b, 0xdba869, ['Platos', 'Base']),
+	c('patitas', 1, 'juguetes', 'Canasta de juguetes', 'mascotas', 80, 0.56, 0.56, 0.44, 0xef3f6b, 0xdba869, ['Bola', 'Canasta']),
+	c('patitas', 2, 'tunel', 'Túnel de rayas', 'mascotas', 150, 1.28, 0.6, 0.56, 0x57a8f0, 0xffd98a, ['Tela', 'Aros'], { nido: 0.03 }),
+	c('patitas', 2, 'rascador', 'Torre para trepar', 'mascotas', 220, 0.9, 0.66, 1.24, 0xa57be8, 0xfff6e6, ['Peluche', 'Cojines'], { tela: true, nido: 0.66 }),
+	c('patitas', 2, 'casitaP', 'Casita de mascota', 'mascotas', 210, 1.0, 1.04, 1.0, 0xffd98a, 0xef3f6b, ['Paredes', 'Techo'], { nido: 0.12 }),
+	c('patitas', 3, 'fuenteP', 'Fuente con patito', 'mascotas', 260, 0.64, 0.64, 0.56, 0x35c3b8, 0xffd957, ['Fuente', 'Patito'], { luz: [0xbff2fa, 1.8, 0.4] }),
+	c('patitas', 3, 'camaPatita', 'Cama de patita', 'dormir', 510, 1.4, 2.1, 1.5, 0xffc2cf, 0xb97a45, ['Cobija', 'Pata'], { tela: true, cama: 0.45 }),
+	// ── Colección del campamento ──
+	c('campamento', 1, 'farolC', 'Farol de campamento', 'luces', 90, 0.28, 0.28, 0.42, 0x3f9d57, 0x4b4360, ['Metal', 'Varillas'], { va: 'encima', luz: [0xffe0a0, 3.2, 0.2] }),
+	c('campamento', 1, 'saco', 'Saco de dormir', 'dormir', 160, 0.9, 1.95, 0.24, 0xef7b45, 0x57a8f0, ['Tela', 'Forro'], { tela: true, cama: 0.14 }),
+	c('campamento', 1, 'troncoA', 'Banco de tronco', 'sentarse', 140, 1.44, 0.46, 0.46, 0xef3f6b, 0x8a5233, ['Cojines', 'Corteza'], { tela: true, asientos: [[-0.33, 0, 0.42, 0], [0.33, 0, 0.42, 0]] }),
+	c('campamento', 2, 'fogataC', 'Fogata', 'luces', 190, 0.92, 0.92, 0.62, 0xff8a3c, 0x8a5233, ['Llamas', 'Leña'], { luz: [0xff9a4a, 4, 0.4] }),
+	c('campamento', 2, 'mapa', 'Mapa del cerro', 'pared', 130, 1.16, 0.08, 0.84, 0xf2e3c4, 0xb97a45, ['Papel', 'Palos'], { va: 'pared', alto: 1.5 }),
+	c('campamento', 2, 'hamacaM', 'Silla colgante', 'sentarse', 260, 1.0, 0.95, 1.86, 0xffd98a, 0xdba869, ['Cojín', 'Mimbre'], { tela: true, asientos: [[0, 0.04, 0.5, 0]] }),
+	c('campamento', 3, 'telescopioC', 'Telescopio', 'adornos', 290, 0.8, 0.8, 1.42, 0x57a8f0, 0xb97a45, ['Tubo', 'Patas']),
+	c('campamento', 3, 'carpa', 'Cama carpa', 'dormir', 530, 1.44, 2.14, 1.56, 0x86cf5b, 0xb97a45, ['Tela', 'Madera'], { tela: true, disenoA: 'rayas', cama: 0.44 }),
+	// ── Colección de la radio ──
+	c('radio', 1, 'discos', 'Cajón de discos', 'adornos', 80, 0.44, 0.38, 0.44, 0xef3f6b, 0xdba869, ['Portada', 'Madera'], { va: 'encima' }),
+	c('radio', 1, 'notas', 'Notas en la pared', 'pared', 110, 1.4, 0.1, 0.62, 0xef3f6b, 0x57a8f0, ['Unas', 'Otras'], { va: 'pared', alto: 1.5, luz: [0xffd0dc, 2, 1.5] }),
+	c('radio', 1, 'parlante', 'Parlante', 'adornos', 150, 0.62, 0.5, 1.14, 0x283a86, 0xffb52e, ['Caja', 'Frente'], { usa: 'musica' }),
+	c('radio', 2, 'tocadiscos', 'Tocadiscos', 'adornos', 230, 1.02, 0.5, 1.0, 0xef3f6b, 0xb97a45, ['Tocadiscos', 'Mueble'], { usa: 'musica' }),
+	c('radio', 2, 'microfono', 'Micrófono antiguo', 'adornos', 160, 0.36, 0.36, 1.32, 0xc9d3dc, 0x4b4360, ['Micrófono', 'Pie']),
+	c('radio', 2, 'teclado', 'Piano de colores', 'adornos', 270, 1.44, 0.66, 1.2, 0xffd98a, 0xef3f6b, ['Piano', 'Atril'], { usa: 'musica' }),
+	c('radio', 3, 'antenaL', 'Lámpara de antena', 'luces', 280, 0.56, 0.44, 1.66, 0xef3f6b, 0xfff6e6, ['Antena', 'Cruces'], { luz: [0xffa0a0, 3.8, 1.3] }),
+	c('radio', 3, 'sofaRadio', 'Sofá de radio', 'sentarse', 360, 1.98, 0.92, 0.95, 0xffd98a, 0xb97a45, ['Cojines', 'Madera'], { tela: true, asientos: [[-0.38, 0.1, 0.42, 0], [0.38, 0.1, 0.42, 0]] }),
 	// ── Marcos de fotos: salen de la cámara ──
 	m('fotoM', 'Foto con marco de madera', 'pared', 0, 0.66, 0.06, 0.66, 0xb97a45, 0xfff6e6, ['Marco', 'Borde'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
 	m('fotoP', 'Foto instantánea', 'pared', 0, 0.56, 0.05, 0.68, 0xfffdf8, 0xef3f6b, ['Papel', 'Cinta'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
@@ -200,6 +234,9 @@ export const MUEBLES: Mueble[] = [
 	m('carritoN', 'El primer carrito', 'adornos', 0, 0.52, 0.28, 0.42, 0xff7fa4, 0x9ff0d8, ['Carrito', 'Techo'], { va: 'encima', regalo: true }),
 	m('florNoche', 'Flor de una noche', 'plantas', 0, 0.5, 0.5, 0.95, 0x8a5fd0, 0xffc9e6, ['Maceta', 'Pétalos'], { luz: [0xffb8e8, 2.8, 0.8], regalo: true }),
 	m('guitarraT', 'La primera guitarra', 'adornos', 0, 0.46, 0.34, 1.2, 0xe08a3c, 0x7d4c33, ['Caja', 'Mango'], { regalo: true }),
+	m('huellas', 'Las huellas del refugio', 'pared', 0, 0.94, 0.09, 0.74, 0xb97a45, 0xfff6e6, ['Marco', 'Papel'], { va: 'pared', alto: 1.5, regalo: true }),
+	m('estrellaS', 'La estrella con tu nombre', 'luces', 0, 0.32, 0.32, 0.46, 0xffe08a, 0xb97a45, ['Estrella', 'Tapa'], { va: 'encima', luz: [0xffe08a, 3, 0.25], regalo: true }),
+	m('cinta', 'La primera grabación', 'adornos', 0, 0.58, 0.24, 0.44, 0xffcf5a, 0x57a8f0, ['Cinta', 'Base'], { va: 'encima', regalo: true }),
 	// ── Uno por cada fiesta ──
 	m('reinado', 'Corona de carnaval', 'adornos', 0, 0.36, 0.36, 0.32, 0xffcf5a, 0xa57be8, ['Corona', 'Cojín'], { va: 'encima', tela: true, regalo: true }),
 	m('barquitoM', 'Barquito de la fiesta', 'adornos', 0, 0.48, 0.24, 0.56, 0x57a8f0, 0xfff6e6, ['Barco', 'Velas'], { va: 'encima', regalo: true }),
@@ -207,7 +244,7 @@ export const MUEBLES: Mueble[] = [
 	m('arbolito', 'Arbolito de luces', 'luces', 0, 0.84, 0.84, 1.36, 0x3f9d57, 0xfff6e6, ['Ramas', 'Bolitas'], { luz: [0xffd98a, 3.4, 0.9], regalo: true })
 ];
 /** Lo que deja cada vecino al terminar su historia. */
-export const RECUERDO: Record<string, string> = { abril: 'cuadroVilla', chelo: 'comadre', nube: 'domingo', maruja: 'mecedora214', fito: 'maniquiF', berta: 'eulalia', gael: 'carritoN', ofelia: 'florNoche', tono: 'guitarraT' };
+export const RECUERDO: Record<string, string> = { abril: 'cuadroVilla', chelo: 'comadre', nube: 'domingo', maruja: 'mecedora214', fito: 'maniquiF', berta: 'eulalia', gael: 'carritoN', ofelia: 'florNoche', tono: 'guitarraT', iris: 'huellas', simon: 'estrellaS', coral: 'cinta' };
 export const MUEBLE = new Map(MUEBLES.map((q) => [q.id, q]));
 /** Lo que se puede comprar en la mueblería. */
 export const VENTA = MUEBLES.filter((q) => !q.fijo && !q.regalo);

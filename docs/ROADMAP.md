@@ -127,7 +127,7 @@ Versión 0.5, 29 dic 2026.
 
 **Falta probar**: un teléfono real, Firefox, Safari y los sonidos con el oído.
 
-## Etapa 7. Mascotas y el cerro (sigue)
+## Etapa 7. Mascotas y el cerro (el cerro ya está; falta completar ropa, peinados y muebles)
 **Entra**
 - Seis mascotas que se adoptan, se visten, siguen al personaje y usan sus muebles.
 - Tercer barrio: el cerro, con mirador, cabaña y muelle de lanchas.
@@ -135,6 +135,18 @@ Versión 0.5, 29 dic 2026.
 - La cabaña y el bote para vivir.
 
 **Está lista cuando** está todo el contenido de la tabla de arriba.
+
+**Cómo va**: el cerro tiene dos niveles con escalera, mirador con telescopio, fogata, refugio, cascada y muelle. Están las seis mascotas con 14 adornos, los 12 vecinos con 60 capítulos, los 80 encargos, los ocho trabajos, los cinco vehículos y las seis viviendas. Quedan por hacer 31 prendas, 6 peinados y 19 muebles para llegar a la tabla.
+
+**Decisiones de esta etapa** (se pueden cambiar)
+- Las mascotas se adoptan en el refugio con un aporte. No pasan hambre, no se enferman y el cariño solo sube.
+- Una va contigo y las demás se quedan en casa. En lancha y en carrito tienen su puesto; en moto, bici y patines van corriendo al lado.
+- Con confianza te traen algo una vez al día.
+- Con amigos se ve la mascota pero no el nombre que le pusiste, porque es texto escrito.
+- La lancha cruza de la calle del mar al cerro, y ocho boyas hacen una vuelta que paga una vez al día.
+- Los moldes del centro, del cerro y de las colecciones llegan aparte, mientras se ve la primera pantalla.
+
+**Falta probar**: un teléfono real, Firefox, Safari y los sonidos con el oído.
 
 ## Etapa 8. Que se sienta terminado
 **Entra**

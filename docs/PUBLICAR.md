@@ -1,13 +1,22 @@
 # Publicar Villamona en ninidev20.dev/villamona
 
-**Nada de esto está hecho.** Publicar y encender las salas espera el visto bueno de NiniDev20.
+NiniDev20 dio el visto bueno a publicarla en pruebas, completa y gratis, con las salas encendidas. El cobro es la etapa 10.
 
-## Qué se publicaría
+## Qué se publica
 - La página del juego y tres clases de Durable Object: `Casa` (amigos), `Plaza` (gente al azar) y `Puerta` (dice a qué plaza entrar). Todo en un solo Worker, `villamona`, descrito en `cloudflare.config.ts`.
 - No lleva secretos ni base de datos. Las salas no guardan nada: viven mientras hay gente.
 
 ## Pasos
-1. En la cuenta de Cloudflare de NiniDev20, conectar este repo con Workers Builds. Comando para armar: `bun run build:cf`. Comando para desplegar: `bunx cf deploy`.
+1. En la cuenta de Cloudflare de NiniDev20, **Workers & Pages → Create → Import a repository**, y elegir `ninidev20/villamona`:
+
+   | Campo | Valor |
+   |---|---|
+   | Nombre del Worker | `villamona` |
+   | Rama de producción | `main` |
+   | Build command | `bun run build:cf` |
+   | Deploy command | `bunx cf deploy` |
+
+   Desde ahí, cada fusión a `main` se publica sola.
 2. Abrir `https://ninidev20.dev/villamona/` y revisar que carga, que «Con gente al azar» entra a una plaza y que un enlace de casa funciona entre dos aparatos.
 3. En la web de NiniDev20, cambiar la ficha del juego a «En pruebas» con su botón de jugar.
 

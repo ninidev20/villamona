@@ -4,19 +4,9 @@ import { arbusto, arco, banca, farol, letrero, palma, puerta, ventana, type Traj
 import { Forma, P, type Color } from './forma';
 import { T } from './losas';
 import { entero } from './vehiculos';
+import { CAFE, MESAS, LAGUNA, FAROLES2, BANCAS2 } from './plano2';
 
 const CR = 0xfff6e6, DO = 0xffcf5a, OS = 0x3a2c48, HO = 0x3f9d57, HO2 = 0x86cf5b, MA = 0xb97a45, ME = 0xc9d3dc;
-export const CAFE = { x: -9.5, z: 0 };
-/** Las mesas de la terraza: x, z. */
-export const MESAS: [number, number][] = [[-11.9, 2.1], [-10.3, 2.65], [-8.7, 2.65], [-7.1, 2.1]];
-export const LAGUNA = { x: 3.2, z: 12.4, r: 2.1 };
-export const FAROLES2: [number, number][] = [[-4.6, 2.95], [4.6, 2.95], [-6.3, 11.4], [6.6, 12.2]];
-export const CAJAS2: number[][] = [[-12.8, -5, -6.2, 0.62], [-3.4, -5, 3.4, 0.55], [6.4, -5, 12.6, 0.55], [-15.2, 9.2, -13.0, 10.9], [-12.4, 9.2, -10.2, 10.9], [-9.6, 9.2, -7.4, 10.9], [8.9, 8.9, 14.1, 11.75], [12.7, 0.55, 14.4, 1.7]];
-export const REDONDOS2: number[][] = [...MESAS.map(([x, z]) => [x, z, 0.42]), [LAGUNA.x, LAGUNA.z, LAGUNA.r + 0.12], [-2.6, 12.6, 1.5], ...FAROLES2.map(([x, z]) => [x, z, 0.12]), [-5.4, 9.2, 0.3], [6.2, 9.4, 0.3], [-0.2, 15.6, 0.3], [-14.4, 14.6, 0.3], [14.2, 14.6, 0.3], [4.9, 1.7, 0.42], [-4.9, 1.7, 0.42], [14.9, 3.0, 0.12], [-3.75, 1.35, 0.14], [-14.9, 1.6, 0.6]];
-export const LIMITE2 = { x0: -16.4, x1: 16, z0: 0.2, z1: 16.6 };
-export const BANCAS2: [number, number, number][] = [[-5.1, 13.4, Math.PI / 2], [0.2, 10.0, 0], [3.2, 15.4, Math.PI], [7.2, 14.4, -Math.PI / 2]];
-/** Lo alto que no deja pasar la cámara: x0, x1, z0, z1, alto. */
-export const ALTOS2: number[][] = [[-12.9, -6.1, -5, 0.5, 5.4], [-3.5, 3.5, -5, 0.5, 9.6], [6.3, 12.7, -5, 0.5, 3.9], [8.8, 14.2, 8.8, 11.8, 2.6], [-15.3, -7.3, 9.0, 11.0, 2.3]];
 
 /** Un edificio de techo plano. El frente da a +Z en z = 0. */
 function edificio(f: Forma, cx: number, w: number, pisos: number, t: Traje, o: { D?: number; b?: number; toldos?: Color; desde?: number; balcon?: boolean; tejido?: number; /** De fondo: ventanas sencillas. */ lejos?: boolean } = {}) {
@@ -144,6 +134,7 @@ export function centro(): Forma {
 		f.tela(T.teja, 24, () => { f.torno([[1.6, 2.12], [1.0, 2.52], [0.42, 2.72], [0, 2.78]], 0xef3f6b, 8, false); }); f.torno([[0.12, 2.74], [0.1, 2.95], [0, 3.0]], CR, 10); f.bola(0, 3.08, 0, 0.1, DO, 1, 1, 12);
 	});
 	for (const [x, z, h, k, fl] of [[-5.4, 9.2, 2.5, 0, 0], [6.2, 9.4, 2.4, 2, 0], [-0.2, 15.6, 2.3, 1, 0xef3f6b], [-14.4, 14.6, 2.6, 0, 0], [14.2, 14.6, 2.5, 2, 0], [-9, 18.6, 3, 0, 0], [-4, 19, 2.8, 1, 0], [4.6, 18.8, 3, 2, 0], [9.4, 18.6, 2.8, 0, 0], [-18.4, 10, 3, 1, 0], [18.4, 9.4, 3, 0, 0], [18.6, 16, 2.8, 1, 0xffb52e], [-18.6, 16.6, 2.8, 2, 0], [-14.4, -1.2, 2.4, 1, 0], [4.9, -1.6, 2.3, 0, 0], [-4.8, -1.6, 2.4, 2, 0]] as const) arbol(f, x, z, h, k, fl || undefined);
+	arco(f, 15.75, 5.0, 'CERRO', 0x3f9d57);
 	palma(f, 17.6, 4.9 + 3.3, 3.5, 1.4); palma(f, -17.8, 8.4, 3.4, 2.6);
 	for (const [x, z, r, c, fl] of [[-6.6, 8.5, 0.42, HO, 0xff7fa4], [6.9, 8.4, 0.42, HO2, 0xffd98a], [1.5, 8.5, 0.36, HO, 0xfff6e6], [-1.5, 8.5, 0.36, HO, 0xfff6e6], [15.2, 11.6, 0.5, 0x5fb457, 0xef3f6b], [7.4, 16.2, 0.45, HO, 0xa57be8], [-6.0, 16.2, 0.45, HO2, 0xffd98a]]) arbusto(f, x, z, r, c, fl);
 	for (let k = 0; k < 90; k++) { const x = -15.5 + ((k * 5.37) % 31), z = 8.1 + ((k * 2.17) % 8.3); if (Math.hypot(x - LAGUNA.x, z - LAGUNA.z) < 3.1 || Math.hypot(x + 2.6, z - 12.6) < 2.4 || Math.abs(x) < 1 || (z > 11.3 && z < 12.9) || (x < -6.8 && z < 13.6) || (x > 8.6 && z < 12.4)) continue; if (k % 3) { for (const g of [0, 2, 4]) f.en(x, 0, z, -1.05, g + k, 0, () => f.hoja(0.17, 0.06, k % 2 ? 0x6cc152 : 0x5fb457, 0.1)); } else { f.palo([x, 0, z], [x, 0.13, z], 0.008, HO, 4); f.bola(x, 0.15, z, 0.04, [CR, 0xff7fa4, 0xffd98a, 0xa57be8][(k / 3) % 4 | 0], 0.7, 1, 6); } }

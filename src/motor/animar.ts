@@ -62,10 +62,10 @@ export function posar(p: Pose, r: Float32Array) {
 			pI = [-0.075 - w * 0.09 * k, 0.115 + w * 0.05 * k, -w * 0.17 * k + q * 0.04 * k]; pD = [0.075 + q * 0.09 * k, 0.115 + q * 0.05 * k, -q * 0.17 * k + w * 0.04 * k];
 			if (libre) { mI = [-0.2, 0.04, -o * 0.14 * k]; mD = [0.2, 0.04, o * 0.14 * k]; }
 		} else {
-			const b = p.monta === 'bici'; cx = 0; cabX = -0.1; cabY = s(p.t * 0.6) * 0.06; incZ = 0; tor = 0; rod = [0, 0.4, 1]; cy = b ? 0.425 : 0.485; incX = b ? 0.17 : 0.06; const at = b ? -0.16 : -0.17;
-			if (b) { const q = p.pedal ?? 0; pI = [-0.075, 0.17 + 0.055 - c(q) * -0.065, -0.03 - s(q) * -0.065 - at]; pD = [0.075, 0.17 + 0.055 - c(q) * 0.065, -0.03 - s(q) * 0.065 - at]; } else { pI = [-0.085, 0.24, 0.01 - at]; pD = [0.085, 0.24, 0.01 - at]; }
+			const b = p.monta === 'bici', ca = p.monta === 'carro' || p.monta === 'lancha', la = p.monta === 'lancha'; cx = 0; cabX = -0.1; cabY = s(p.t * 0.6) * 0.06; incZ = 0; tor = 0; rod = [0, 0.4, 1]; cy = b ? 0.425 : ca ? (la ? 0.37 : 0.5) : 0.485; incX = b ? 0.17 : ca ? -0.03 : 0.06; const at = b ? -0.16 : ca ? -0.2 : -0.17;
+			if (b) { const q = p.pedal ?? 0; pI = [-0.075, 0.17 + 0.055 - c(q) * -0.065, -0.03 - s(q) * -0.065 - at]; pD = [0.075, 0.17 + 0.055 - c(q) * 0.065, -0.03 - s(q) * 0.065 - at]; } else if (ca) { pI = [-0.09, cy - 0.21, 0.13 - at]; pD = [0.09, cy - 0.21, 0.13 - at]; } else { pI = [-0.085, 0.24, 0.01 - at]; pD = [0.085, 0.24, 0.01 - at]; }
 			// Las manos se miden desde el pecho, que está inclinado: se deshace esa vuelta.
-			const ma = (l: number): V => { const y = (b ? 0.565 : 0.6) - (cy + 0.04), z = (b ? 0.085 : 0.1) - at, e = c(incX), n = s(incX); return [l * (b ? 0.17 : 0.165), y * e + z * n, z * e - y * n]; };
+			const ma = (l: number): V => { const y = (b ? 0.565 : la ? 0.46 : 0.6) - (cy + 0.04), z = (b ? 0.085 : ca ? 0.12 : 0.1) - at, e = c(incX), n = s(incX); return [l * (b ? 0.17 : ca ? 0.095 : 0.165), y * e + z * n, z * e - y * n]; };
 			if (libre) { mI = ma(-1); mD = ma(1); cI = [-0.7, -0.6, -0.2]; cD = [0.7, -0.6, -0.2]; } else if (g !== 'corazon' && g !== 'risa' && g !== 'brazos') { mI = ma(-1); cI = [-0.7, -0.6, -0.2]; }
 			atras = at;
 		}

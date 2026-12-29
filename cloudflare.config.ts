@@ -1,5 +1,5 @@
-// Villamona vivirá en ninidev20.dev/villamona, con el mismo esquema que Pumzaka, Noctara, Aevora y Myria: la página
-// y las salas en línea (`servidor/sala.ts`). NADA DE ESTO ESTÁ PUBLICADO: publicarlo espera el visto bueno de NiniDev20.
+// Villamona vive en ninidev20.dev/villamona, con el mismo esquema que Pumzaka, Noctara, Aevora y Myria: la página
+// y las salas en línea (`servidor/sala.ts`). Pasos en docs/PUBLICAR.md.
 // Workers Builds: build `bun run build:cf`, deploy `bunx cf deploy`.
 import { bindings, defineConfig, exports } from 'cf/config';
 import * as entrypoint from './servidor/sala.ts' with { type: 'cf-worker' };

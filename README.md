@@ -35,7 +35,7 @@ Las poses, los filtros y los marcos están en `src/juego/foto.ts`. Cada foto se 
 Las viviendas están en `VIVIENDAS`, en `src/nucleo/casa.ts`: medidas, cuartos, precio y si el último cuarto es al aire libre. Por dentro las arma `src/motor/interior.ts` y por fuera `miCasa()`. Los corazones, las colecciones y los trofeos están en `src/nucleo/amistad.ts`.
 
 ## Barrios y vehículos
-Cada barrio tiene su forma en `src/motor/` (`barrio.ts` y `centro.ts`) y su ficha en `src/juego/barrios.ts`: qué estorba, puertas, bancas, faroles y por dónde se pasa al otro. Una prueba camina hasta cada puerta y cada vecino. Los vehículos están en `src/nucleo/vehiculos.ts` y su forma en `src/motor/vehiculos.ts`.
+Cada barrio tiene su forma en `src/motor/` (`barrio.ts`, `centro.ts` y `cerro.ts`; el plano de los dos últimos va en `plano2.ts` y `plano3.ts`) y su ficha en `src/juego/barrios.ts`: qué estorba, puertas, bancas, faroles y por dónde se pasa al otro. Una prueba camina hasta cada puerta y cada vecino. Los vehículos están en `src/nucleo/vehiculos.ts` y su forma en `src/motor/vehiculos.ts`.
 
 ## Historias, horarios y calendario
 Las historias están en `src/nucleo/historias.ts`, cinco capítulos por vecino. Dónde está cada vecino a cada hora va en `src/nucleo/horarios.ts`, y el clima, el mercado y las fiestas en `src/nucleo/calendario.ts`: todo sale del número del día, así que dos amigos ven lo mismo. Los adornos de cada fiesta están en `src/motor/fiestas.ts`.

@@ -4,6 +4,7 @@ import { BARRIOS } from '../src/juego/barrios';
 import type { Forma } from '../src/motor/forma';
 import { BAILE, decorado } from '../src/motor/fiestas';
 import { mueble } from '../src/motor/muebles';
+import '../src/motor/mundo';
 import { ANO, climaDe, fiestaDe, FIESTAS, hayEstrellas, hayMercado, horasDeLluvia, lluvia, proximos } from '../src/nucleo/calendario';
 import type { Barrio } from '../src/nucleo/casa';
 import { capituloDe, capitulosDe, HISTORIAS, PIDE_CAP } from '../src/nucleo/historias';
@@ -53,7 +54,7 @@ describe('el día de los vecinos', () => {
 		const vistos = new Set<string>(), mal: string[] = [];
 		for (const dia of [1, 6, 13, 20, 27]) for (let h = 0; h < 24; h += 0.5) for (const v of VECINOS) {
 			const q = puestoDe(v.id, dia, h), k = `${v.id} ${q.clave}`; if (vistos.has(k)) continue; vistos.add(k); expect(q.hace.length > 4).toBe(true); if (q.lugar !== 'calle' && q.lugar !== 'centro') continue;
-			const f = fiestaDe(dia), g = f && barrioDeFiesta(f.id) === q.lugar ? BAILE[q.lugar].grande : undefined; if (!llega(q.lugar, q.x, q.z, 1.2, g)) mal.push(k);
+			const f = fiestaDe(dia), g = f && barrioDeFiesta(f.id) === q.lugar ? BAILE[q.lugar]!.grande : undefined; if (!llega(q.lugar, q.x, q.z, 1.2, g)) mal.push(k);
 			// Nube atiende desde adentro de su puesto.
 			if (!q.gesto && k !== 'nube base' && !barrio(q.lugar).libre(q.x, q.z)) mal.push(`${k} estorba`);
 		}

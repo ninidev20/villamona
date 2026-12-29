@@ -9,6 +9,8 @@ import { MUEBLE } from '../nucleo/muebles';
 import type { Casa, Objeto, Vivienda } from '../nucleo/casa';
 import { PRENDA, type Aspecto, type Parte } from '../nucleo/ropa';
 import { huesosNuevos, posar } from '../motor/animar';
+import { mascota, MOLDES, posarMascota, tintasDeMascota, type GestoMascota } from '../motor/mascotas';
+import { cuentaMascota, type Mascota } from '../nucleo/mascotas';
 import { caras, tintasDe } from '../motor/persona';
 import type { Vestidor } from './actor';
 
@@ -22,7 +24,7 @@ export class Retratos {
 	private lienzo = document.createElement('canvas');
 	private capa: number;
 	readonly lado = 128;
-	constructor(private pintor: Pintor, private ropero: Vestidor, private malla: (id: string) => Malla, private fachada: (t: Vivienda) => Malla) { this.capa = ropero.capa(); this.lienzo.width = this.lienzo.height = this.lado; }
+	constructor(private pintor: Pintor, private ropero: Vestidor, private malla: (id: string) => Malla, private fachada: (t: Vivienda) => Malla, /** Si el molde aún viene en camino, la promesa de que llegue. */ private falta: (id: string) => Promise<unknown> | null) { this.capa = ropero.capa(); this.lienzo.width = this.lienzo.height = this.lado; }
 	get pendientes() { return this.cola.length; }
 	private pedir(k: string, f: () => string): Promise<string> {
 		const ya = this.hechos.get(k); if (ya) return Promise.resolve(ya);
@@ -40,14 +42,16 @@ export class Retratos {
 		c.putImageData(new ImageData(d, this.lado, this.lado), 0, 0);
 		return this.lienzo.toDataURL();
 	}
-	mueble(o: Pick<Objeto, 'id' | 'a' | 'b' | 'd'>) {
+	mueble(o: Pick<Objeto, 'id' | 'a' | 'b' | 'd'>): Promise<string> {
+		const q = this.falta(o.id); if (q) return q.then((si) => (si ? this.mueble(o) : ''));
 		return this.pedir(`m|${o.id}|${o.a}|${o.b}|${o.d}`, () => {
 			const m = this.malla(o.id), [a, b, c, x, y, z] = m.caja, r = Math.hypot(x - a, y - b, z - c) / 2, plano = MUEBLE.get(o.id)?.va === 'plano';
 			return this.foto([{ malla: m, huesos: uno(), tintas: tintasMueble(o) }], [(a + x) / 2, (b + y) / 2, (c + z) / 2], r / Math.sin(0.25) * 0.93, MUEBLE.get(o.id)?.va === 'pared' ? 0.35 : 0.55, plano ? 0.95 : 0.42);
 		});
 	}
 	/** Una vivienda por fuera, con sus colores. */
-	casa(t: Vivienda, f: Casa['fachada']) {
+	casa(t: Vivienda, f: Casa['fachada']): Promise<string> {
+		const q = this.falta(''); if (q) return q.then((si) => (si ? this.casa(t, f) : ''));
 		return this.pedir(`v|${t}|${f.pared}|${f.techo}|${f.puerta}`, () => { const u = (c: number) => ({ a: c, b: c, losa: -1, den: 32 }), alto = t === 'altos'; return this.foto([{ malla: this.fachada(t), huesos: uno(), tintas: tintas([undefined, u(f.pared), u(f.techo), u(f.puerta), undefined, undefined, undefined, u(0xaee4f7)]) }], [0, t === 'apto' ? 4.7 : alto ? 2.9 : 2.0, -1.2], t === 'apto' ? 25 : alto ? 17 : 14.5, 0.5, 0.16); });
 	}
 	private persona(a: Aspecto, mira: [number, number, number], dist: number, giro = 0.35, alza = 0.12, marcha = 0, fase = 0): string {
@@ -67,6 +71,8 @@ export class Retratos {
 		});
 	}
 	peinado(id: string, quien: Aspecto) { return this.pedir(`h|${id}|${quien.tinte}|${quien.tinte2}|${quien.modo}|${quien.piel}|${caraDeQuien(quien)}`, () => this.persona({ ...quien, pelo: id, puesto: { arriba: { id: 'camiseta', a: 0xfff6e6, b: 0xe9e2f2, d: 'liso' } } }, [0, 0.86, -0.04], 2.15, 0.5, 0.1)); }
+	/** Una mascota con lo que lleva puesto. */
+	mascota(m: Mascota, gesto: GestoMascota = '', giro = 0.55) { return this.pedir(`a|${cuentaMascota(m)}|${gesto}|${giro}`, () => { const h = huesosNuevos(), q = MOLDES[m.especie], malla = this.pintor.malla(mascota(m)); posarMascota(m.especie, { x: 0, y: 0, z: 0, giro: 0, marcha: 0, fase: 0, gesto, tg: 0, t: 0 }, h); const u = this.foto([{ malla, huesos: h, tintas: tintasDeMascota(m) }], [0, (q.alto + q.cab[0] + q.corona[0]) * 0.52 + 0.02, 0.05], 1.55, giro, 0.2); this.pintor.soltar(malla); return u; }); }
 	cara(q: Aspecto) { return this.pedir(`c|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.8, 0], 1.75, 0.25, 0.06)); }
 	entero(q: Aspecto) { return this.pedir(`e|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.58, 0], 2.75, 0.3, 0.08)); }
 }
