@@ -4,6 +4,8 @@ import { COLECCIONES, MUEBLE, type Coleccion } from './muebles';
 import { abierto } from './amistad';
 import { ASPECTO, leerAspecto, precioDe, PRENDA, SERVICIOS, type Aspecto } from './ropa';
 import { ENCARGO, VECINOS } from './vecinos';
+import { HISTORIAS } from './historias';
+import { FIESTAS } from './calendario';
 import { PEZ } from './oficios/pesca';
 import { leerGaraje, VEHICULO, type Garaje, type Vehiculo } from './vehiculos';
 import { marcaVacia, OFICIOS, type Marca, type Oficio } from './oficios/comun';
@@ -31,6 +33,14 @@ export interface Partida {
 	tuvo: string[]; trofeos: Coleccion[];
 	encargo: { id: string; regadas: number[] } | null;
 	hechos: string[];
+	/** Capítulos de las historias ya terminados. */
+	historias: string[];
+	/** Fiestas en las que ya bailó: cuántas veces y el último día. */
+	fiestas: Record<string, { veces: number; dia: number }>;
+	/** Deseos pedidos, y la última noche en que pidió uno. */
+	deseos: { n: number; noche: number };
+	/** Último día en que cada vecino fue a su casa, y el último en que compró la ganga del mercado. */
+	visitas: Record<string, number>; ganga: number;
 	/** Pasos del principio ya vistos. */
 	guia: number;
 	/** Hora del barrio, de 0 a 24. */
@@ -48,7 +58,7 @@ export interface Partida {
 }
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), garaje: {}, monta: '', peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), garaje: {}, monta: '', peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
@@ -62,11 +72,16 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.conjuntos = [0, 1, 2, 3].map((k) => (o.conjuntos?.[k] ? leerAspecto(o.conjuntos[k]) : null));
 	p.casa = leerCasa(o.casa, p.yo);
 	if (o.encargo && ENCARGO.has(o.encargo.id)) p.encargo = { id: o.encargo.id, regadas: Array.isArray(o.encargo.regadas) ? o.encargo.regadas.filter((n) => Number.isInteger(n)) : [] };
-	p.hechos = Array.isArray(o.hechos) ? o.hechos.filter((e) => ENCARGO.has(e)).slice(-200) : [];
+	p.hechos = Array.isArray(o.hechos) ? o.hechos.filter((e) => ENCARGO.has(e) && !e.startsWith('h-')).slice(-200) : [];
+	p.historias = Array.isArray(o.historias) ? HISTORIAS.map((c) => c.id).filter((c) => o.historias.includes(c)) : [];
 	p.guia = Math.max(0, Math.floor(Number(o.guia) || 0));
 	p.hora = ((Number(o.hora) || 9) % 24 + 24) % 24;
 	const ent = (v: unknown, tope: number) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(tope, Math.floor(v))) : 0);
 	p.dia = ent(o.dia, 1e6);
+	const dia = (v: unknown) => (Number.isInteger(v) && (v as number) >= -1 && (v as number) <= 1e6 ? (v as number) : -1);
+	if (o.fiestas && typeof o.fiestas === 'object') for (const f of FIESTAS) { const q = o.fiestas[f.id]; if (q && typeof q === 'object' && ent(q.veces, 1e6)) p.fiestas[f.id] = { veces: ent(q.veces, 1e6), dia: dia(q.dia) }; }
+	if (o.deseos && typeof o.deseos === 'object') p.deseos = { n: ent(o.deseos.n, 1e6), noche: dia(o.deseos.noche) }; p.ganga = dia(o.ganga);
+	if (o.visitas && typeof o.visitas === 'object') for (const v of VECINOS) if (dia(o.visitas[v.id]) >= 0) p.visitas[v.id] = o.visitas[v.id];
 	if (o.pasarela && typeof o.pasarela === 'object') p.pasarela = { dia: Number.isInteger(o.pasarela.dia) ? o.pasarela.dia : -1, mejor: ent(o.pasarela.mejor, 3), veces: ent(o.pasarela.veces, 1e6) };
 	for (const q of OFICIOS) { const m = o.trabajos?.[q.id]; if (m && typeof m === 'object') p.trabajos[q.id] = { veces: ent(m.veces, 1e6), estrellas: ent(m.estrellas, 1e6), mejor: typeof m.mejor === 'number' && m.mejor >= 0 && m.mejor <= 1 ? m.mejor : 0, dia: typeof m.dia === 'number' && isFinite(m.dia) ? Math.floor(m.dia) : -1 }; }
 	p.garaje = leerGaraje(o.garaje); if (typeof o.monta === 'string' && o.monta in p.garaje) p.monta = o.monta;

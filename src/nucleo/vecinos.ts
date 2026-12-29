@@ -1,6 +1,8 @@
 // Los vecinos y lo que piden. Un encargo se cumple vistiéndose, decorando, regando o llevando algo.
 import { familia, type Familia } from './colores';
 import type { Barrio, Casa } from './casa';
+import { HISTORIAS } from './historias';
+import type { Oficio } from './oficios/comun';
 import { MUEBLE, type Clase } from './muebles';
 import { PRENDA, poner, type Aspecto } from './ropa';
 
@@ -30,9 +32,13 @@ export type Pide =
 	| { t: 'pared' }
 	| { t: 'monta' }
 	| { t: 'fotos'; n: number }
+	/** Llegar a un sitio, a veces a cierta hora. */
+	| { t: 've'; l: Barrio; x: number; z: number; r: number; de?: [number, number]; que: string }
+	/** Sacar tantas estrellas en un turno. */
+	| { t: 'gana'; o: Oficio; n: number }
 	| { t: 'riega' }
 	| { t: 'lleva'; a: string };
-export interface Encargo { id: string; de: string; pide: Pide; paga: number; dice: string; gracias: string; tipo: 'ropa' | 'casa' | 'mandado' }
+export interface Encargo { id: string; de: string; pide: Pide; paga: number; dice: string; gracias: string; tipo: 'ropa' | 'casa' | 'mandado' | 'historia' }
 const e = (id: string, de: string, tipo: Encargo['tipo'], pide: Pide, paga: number, dice: string, gracias: string): Encargo => ({ id, de, tipo, pide, paga, dice, gracias });
 export const ENCARGOS: Encargo[] = [
 	e('azul', 'abril', 'ropa', { t: 'color', f: 'azul', n: 2 }, 70, 'Quiero pintar a alguien vestido de mar. ¿Vienes con dos cosas azules puestas?', '¡No te muevas! Bueno, ya. Quedó el mejor cuadro de la semana.'),
@@ -68,9 +74,27 @@ export const ENCARGOS: Encargo[] = [
 	e('canasta', 'tono', 'mandado', { t: 'lleva', a: 'berta' }, 60, 'La fruta de Berta, antes de que se me la coman los pájaros. O yo.', '¡Mango fresco! Hoy hay torta y tú tienes la primera tajada.'),
 	e('sandias', 'tono', 'mandado', { t: 'lleva', a: 'fito' }, 80, 'Fito quiere una sandía del color exacto de una falda. No pregunté.', '¡ESE es el rojo! Se queda. No me la voy a comer. Creo.'),
 	e('amarillo', 'tono', 'ropa', { t: 'color', f: 'amarillo', n: 2 }, 80, 'Hoy vendo guineo y necesito ambiente. ¿Dos cosas amarillas?', '¡Se vendió todo! Casi te vendo a ti también.'),
-	e('luzFeria', 'tono', 'casa', { t: 'clase', c: 'luces', n: 5 }, 120, 'Una feria sin luces es un parqueo. ¿Pones cinco luces en tu casa?', '¡Eso se ve desde mi puesto! Bueno, si me subo.')
+	e('luzFeria', 'tono', 'casa', { t: 'clase', c: 'luces', n: 5 }, 120, 'Una feria sin luces es un parqueo. ¿Pones cinco luces en tu casa?', '¡Eso se ve desde mi puesto! Bueno, si me subo.'),
+	e('siesta', 'maruja', 'casa', { t: 'clase', c: 'dormir', n: 2 }, 110, 'Si llega visita, ¿dónde duerme? Ten dos camas listas.', '¡Dos camas! Eso ya es un hotel. Resérvame los martes.'),
+	e('manosFirmes', 'maruja', 'mandado', { t: 'gana', o: 'mudanza', n: 2 }, 80, 'Tengo un camión con hambre. ¿Me sacas dos estrellas en una mudanza?', 'Ni un rayón. ¿Seguro que no naciste cargando algo?'),
+	e('puntitos', 'fito', 'ropa', { t: 'diseno', d: 'puntos' }, 70, 'Hoy me levanté pensando en lunares. ¿Te pones algo con puntos?', 'Un punto es una mancha con educación. Bellísimo.'),
+	e('capas', 'fito', 'ropa', { t: 'parte', p: 'espalda' }, 80, 'Nadie se viste para cuando se va. Ponte algo en la espalda y date la vuelta.', 'La mejor salida que he visto. Vuelve a salir.'),
+	e('amanecer', 'abril', 'mandado', { t: 've', l: 'calle', x: -9.1, z: 16.6, r: 2.6, de: [5, 9], que: 'Ve al muelle entre las 5 y las 9 de la mañana' }, 80, '¿De qué color amanece en el muelle? Yo a esa hora duermo. Ve y me cuentas.', '¿Rosado con miedo? Me encanta. Ya lo mezclo.'),
+	e('pincelada', 'abril', 'mandado', { t: 'gana', o: 'pintura', n: 2 }, 80, 'Necesito vacaciones de mí. ¿Pintas tú un rato y sacas dos estrellas?', 'Está mejor que el mío. No lo repitas.'),
+	e('carnada', 'chelo', 'mandado', { t: 'gana', o: 'pesca', n: 2 }, 80, 'Hoy me duele el codo de lanzar. Saca tú dos estrellas y yo te miro.', 'Así mismito lo hacía yo, pero con más pelo.'),
+	e('lluviaBotas', 'chelo', 'ropa', { t: 'color', f: 'amarillo', n: 2 }, 70, 'Viene agua. Ponte dos cosas amarillas, para verte desde el bote.', 'Te vería desde el otro país. Bien.'),
+	e('filaLarga', 'nube', 'mandado', { t: 'gana', o: 'raspados', n: 2 }, 80, 'Hay fila y tengo dos manos nada más. ¿Me sacas dos estrellas?', '¡Se fueron todos con la lengua de colores!'),
+	e('nubeClara', 'nube', 'ropa', { t: 'color', f: 'claro', n: 3 }, 80, 'Quiero ver a alguien vestido de nube. De la nube del cielo, no de mí. Tres cosas claritas.', 'Casi floto. ¡Pareces una siesta!'),
+	e('tazas', 'berta', 'mandado', { t: 'gana', o: 'cafe', n: 2 }, 90, 'Me cayó una excursión. ¿Me ayudas a sacar dos estrellas?', 'Se fueron contentos y dejaron las tazas. Con eso me conformo.'),
+	e('cocinita', 'berta', 'casa', { t: 'clase', c: 'cocina', n: 3 }, 120, 'No confío en una casa sin cocina. Pon tres cosas de cocinar.', 'Ahora sí huele a casa. Aunque sea a pan quemado.'),
+	e('entrega', 'gael', 'mandado', { t: 'gana', o: 'reparto', n: 2 }, 90, 'La moto se aburre. Sácala a repartir y tráeme dos estrellas.', 'Volvió contenta. Se le nota en el ruido.'),
+	e('oscurito', 'gael', 'ropa', { t: 'color', f: 'oscuro', n: 2 }, 80, 'En el taller lo claro no dura. Ponte dos cosas oscuras y ven a ayudar.', 'Ni una mancha. Bueno, ni una que se vea.'),
+	e('laguna', 'ofelia', 'mandado', { t: 've', l: 'centro', x: 3.2, z: 12.4, r: 3.8, de: [18, 23], que: 'Ve a la laguna del parque entre las 6 y las 11 de la noche' }, 80, 'Los nenúfares cierran de noche, pero uno se hace el dormido. Ve y me dices cuál.', '¿El del medio? ¡Lo sabía! Siempre el del medio.'),
+	e('verdear', 'ofelia', 'casa', { t: 'casaColor', f: 'verde', n: 5 }, 120, 'Pon cinco cosas verdes en tu casa, para que las matas no se sientan de visita.', 'Preguntaron si pueden traer a la familia.'),
+	e('alfombrita', 'tono', 'casa', { t: 'clase', c: 'alfombras', n: 2 }, 90, 'Con tanto piso pelado hay mucho eco. Pon dos alfombras y canto sin asustarme.', 'Ahora sí. Sueno a radio de las buenas.'),
+	e('guineoMaduro', 'tono', 'mandado', { t: 'lleva', a: 'gael' }, 80, 'Estos guineos ya están pidiendo cama. Llévaselos a Gael, que se los come de dos en dos.', '¿Maduros? ¡Mejor! Uno para mí y otro para la moto. Es broma. Los dos para mí.')
 ];
-export const ENCARGO = new Map(ENCARGOS.map((q) => [q.id, q]));
+export const ENCARGO = new Map<string, Encargo>([...ENCARGOS, ...HISTORIAS].map((q) => [q.id, q]));
 
 export const MATAS: [number, number][] = [[-6.1, 1], [-2.35, 1], [2.35, 1], [6.1, 1], [5.4, 9]];
 /** Qué tanto falta: cuánto lleva y cuánto pide. */
@@ -84,7 +108,8 @@ export function avance(p: Pide, a: Aspecto, c: Casa, regadas: number, montado = 
 		case 'clase': return [c.objetos.reduce((n, o) => { const m = MUEBLE.get(o.id)!; return n + (m.clase === p.c ? (p.c === 'sentarse' ? (m.asientos?.length ?? 1) : 1) : 0); }, 0), p.n];
 		case 'casaColor': return [c.objetos.filter((o) => familia(o.a) === p.f || familia(o.b) === p.f).length, p.n];
 		case 'pared': return [c.cuartos.some((q) => q.papel !== 'pared' && q.papel !== 'listones' && q.papel !== 'ladrillo') ? 1 : 0, 1];
-		case 'monta': return [montado ? 1 : 0, 1];
+		case 'monta': return [montado || regadas ? 1 : 0, 1];
+		case 've': case 'gana': return [regadas ? 1 : 0, 1];
 		case 'fotos': return [c.objetos.filter((o) => o.f).length, p.n];
 		case 'riega': return [regadas, MATAS.length];
 		case 'lleva': return [0, 1];

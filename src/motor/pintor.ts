@@ -27,7 +27,7 @@ export interface Figura {
 	cede?: boolean;
 }
 export interface Luz { x: number; y: number; z: number; r: number; g: number; b: number; radio: number }
-export interface Aire { sol: number[]; solColor: number[]; arriba: number[]; abajo: number[]; cielo: number[]; horizonte: number[]; niebla: number; noche: number }
+export interface Aire { sol: number[]; solColor: number[]; arriba: number[]; abajo: number[]; cielo: number[]; horizonte: number[]; niebla: number; noche: number; /** Cielo limpio y lleno de estrellas, de 0 a 1. */ limpio?: number }
 export interface Escena {
 	ojo: [number, number, number]; mira: [number, number, number]; fov: number;
 	/** Corre el centro de la imagen, en fracción de pantalla: deja sitio a los paneles. */
@@ -118,7 +118,7 @@ precision mediump float;void main(){}`;
 const VS_C = `#version 300 es
 precision highp float;layout(location=0) in vec2 aP;uniform mat4 uI;out vec3 vD;void main(){vD=(uI*vec4(aP,-1.,0.)).xyz;gl_Position=vec4(aP,.99999,1.);}`;
 const FS_C = `#version 300 es
-precision highp float;in vec3 vD;out vec4 o;uniform vec3 uCi,uFo;uniform float uT,uMar,uNo,uDe;${LUZ}
+precision highp float;in vec3 vD;out vec4 o;uniform vec3 uCi,uFo;uniform float uT,uMar,uNo,uDe,uLi;${LUZ}
 float h2(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5);}
 float ru(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 void main(){
@@ -127,8 +127,8 @@ void main(){
 	if(d.y>0.||uMar<.5){
 		c=mix(uHo,uCi,smoothstep(0.,.42,d.y));
 		vec2 q=floor(d.xz/(d.y+.14)*22.)/22.;float n=ru(q*1.7+uT*.012)*.6+ru(q*4.1+uT*.02)*.4;
-		c=mix(c,mix(uHo,vec3(1.),.75)*(1.-uNo*.72),step(.6,n)*smoothstep(.02,.2,d.y)*.85);
-		vec2 g=floor(d.xz/(d.y+.3)*90.);c+=uNo*step(.9965,h2(g))*smoothstep(.1,.3,d.y);
+		c=mix(c,mix(mix(uHo,vec3(1.),.75),uHo*1.25+.01,uNo),step(.6+uLi*.2,n)*smoothstep(.02,.2,d.y)*(.85-uNo*.35));
+		vec2 g=floor(d.xz/(d.y+.3)*90.);float s=h2(g);c+=uNo*step(.9965-uLi*.012,s)*smoothstep(.04,.24,d.y)*mix(vec3(1.),mix(vec3(.55,.7,1.),vec3(1.,.8,.5),step(.5,fract(s*991.)))*(.35+.65*fract(s*3777.)),uLi*step(s,.9965));
 		float k=dot(d,uSol);c+=step(.9975,k)*mix(vec3(.9,.8,.45),vec3(.75,.8,.9),uNo);
 	}else{
 		vec2 w=d.xz/-d.y*(uOjo.y+.75)+uOjo.xz;float l=length(w-uOjo.xz);vec2 e=floor(w*5.)/5.;
@@ -288,7 +288,7 @@ export class Pintor {
 			p = this.cielo; gl.useProgram(p.p); this.aire(p, e);
 			const t = Math.tan(e.fov / 2), a = (t * this.ancho) / this.alto, i = new Float32Array(16), cx = e.corre?.[0] ?? 0, cy = e.corre?.[1] ?? 0;
 			for (let k = 0; k < 3; k++) { i[k] = m[k] * a; i[4 + k] = m[4 + k] * t; i[8 + k] = m[8 + k] + m[k] * a * cx * 2 + m[4 + k] * t * cy * 2; }
-			gl.uniformMatrix4fv(p.u.uI, false, i); gl.uniform3fv(p.u.uCi, lin(e.aire.cielo)); gl.uniform1f(p.u.uT, e.t % 900); gl.uniform1f(p.u.uMar, e.mar ? 1 : 0); gl.uniform1f(p.u.uNo, e.aire.noche); gl.uniform1f(p.u.uDe, e.fondo ? 1 : 0); gl.uniform3fv(p.u.uFo, lin(e.fondo ?? [0, 0, 0]));
+			gl.uniformMatrix4fv(p.u.uI, false, i); gl.uniform3fv(p.u.uCi, lin(e.aire.cielo)); gl.uniform1f(p.u.uT, e.t % 900); gl.uniform1f(p.u.uMar, e.mar ? 1 : 0); gl.uniform1f(p.u.uNo, e.aire.noche); gl.uniform1f(p.u.uLi, e.aire.limpio ?? 0); gl.uniform1f(p.u.uDe, e.fondo ? 1 : 0); gl.uniform3fv(p.u.uFo, lin(e.fondo ?? [0, 0, 0]));
 			gl.depthFunc(gl.LEQUAL); gl.bindVertexArray(this.vaPan); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS);
 			gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
 			gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -2); this.quads(e.manchas); gl.disable(gl.POLYGON_OFFSET_FILL);

@@ -189,8 +189,25 @@ export const MUEBLES: Mueble[] = [
 	m('fotoP', 'Foto instantánea', 'pared', 0, 0.56, 0.05, 0.68, 0xfffdf8, 0xef3f6b, ['Papel', 'Cinta'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
 	m('fotoO', 'Foto con marco dorado', 'pared', 0, 0.78, 0.07, 0.78, 0xffcf5a, 0xb3224f, ['Marco', 'Borde'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
 	m('fotoC', 'Foto con conchitas', 'pared', 0, 0.72, 0.08, 0.72, 0xffc2cf, 0xfff6e6, ['Conchas', 'Marco'], { va: 'pared', alto: 1.45, regalo: true, foto: true }),
-	m('trofeo', 'Trofeo de colección', 'adornos', 0, 0.3, 0.22, 0.5, 0xffb52e, 0xffcf5a, ['Estrella', 'Copa'], { va: 'encima', regalo: true })
+	m('trofeo', 'Trofeo de colección', 'adornos', 0, 0.3, 0.22, 0.5, 0xffb52e, 0xffcf5a, ['Estrella', 'Copa'], { va: 'encima', regalo: true }),
+	// ── Recuerdos: uno por cada historia terminada ──
+	m('cuadroVilla', 'Villamona entera', 'pared', 0, 1.32, 0.1, 0.88, 0xb97a45, 0xfff6e6, ['Marco', 'Borde'], { va: 'pared', alto: 1.5, regalo: true }),
+	m('comadre', 'La Comadre', 'pared', 0, 1.12, 0.16, 0.56, 0x4a98e0, 0xb97a45, ['Pez', 'Tabla'], { va: 'pared', alto: 1.5, regalo: true }),
+	m('domingo', 'Raspado domingo', 'luces', 0, 0.3, 0.3, 0.55, 0xef3f6b, 0xffd98a, ['Vaso', 'Crema'], { va: 'encima', luz: [0xffcf7a, 3, 0.4], regalo: true }),
+	m('mecedora214', 'La silla 214', 'sentarse', 0, 0.62, 1.0, 1.05, 0xb97a45, 0xef3f6b, ['Madera', 'Cojín'], { tela: true, asientos: [[0, 0.04, 0.4, 0]], regalo: true }),
+	m('maniquiF', 'Maniquí de la suerte', 'adornos', 0, 0.46, 0.46, 1.25, 0xffa7bd, 0xffcf5a, ['Cuerpo', 'Base'], { regalo: true }),
+	m('eulalia', 'La torta de Eulalia', 'cocina', 0, 0.48, 0.48, 0.52, 0xfff0d6, 0xef3f6b, ['Bizcocho', 'Crema'], { va: 'encima', regalo: true }),
+	m('carritoN', 'El primer carrito', 'adornos', 0, 0.52, 0.28, 0.42, 0xff7fa4, 0x9ff0d8, ['Carrito', 'Techo'], { va: 'encima', regalo: true }),
+	m('florNoche', 'Flor de una noche', 'plantas', 0, 0.5, 0.5, 0.95, 0x8a5fd0, 0xffc9e6, ['Maceta', 'Pétalos'], { luz: [0xffb8e8, 2.8, 0.8], regalo: true }),
+	m('guitarraT', 'La primera guitarra', 'adornos', 0, 0.46, 0.34, 1.2, 0xe08a3c, 0x7d4c33, ['Caja', 'Mango'], { regalo: true }),
+	// ── Uno por cada fiesta ──
+	m('reinado', 'Corona de carnaval', 'adornos', 0, 0.36, 0.36, 0.32, 0xffcf5a, 0xa57be8, ['Corona', 'Cojín'], { va: 'encima', tela: true, regalo: true }),
+	m('barquitoM', 'Barquito de la fiesta', 'adornos', 0, 0.48, 0.24, 0.56, 0x57a8f0, 0xfff6e6, ['Barco', 'Velas'], { va: 'encima', regalo: true }),
+	m('guirnalda', 'Guirnalda de faroles', 'pared', 0, 1.5, 0.2, 0.55, 0xef3f6b, 0xfff6e6, ['Redondos', 'Largos'], { va: 'pared', alto: 1.75, luz: [0xffb87a, 3, 0], regalo: true }),
+	m('arbolito', 'Arbolito de luces', 'luces', 0, 0.84, 0.84, 1.36, 0x3f9d57, 0xfff6e6, ['Ramas', 'Bolitas'], { luz: [0xffd98a, 3.4, 0.9], regalo: true })
 ];
+/** Lo que deja cada vecino al terminar su historia. */
+export const RECUERDO: Record<string, string> = { abril: 'cuadroVilla', chelo: 'comadre', nube: 'domingo', maruja: 'mecedora214', fito: 'maniquiF', berta: 'eulalia', gael: 'carritoN', ofelia: 'florNoche', tono: 'guitarraT' };
 export const MUEBLE = new Map(MUEBLES.map((q) => [q.id, q]));
 /** Lo que se puede comprar en la mueblería. */
 export const VENTA = MUEBLES.filter((q) => !q.fijo && !q.regalo);

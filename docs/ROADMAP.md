@@ -103,7 +103,7 @@ Versión 0.5, 29 dic 2026.
 
 **Falta probar**: un teléfono real, Firefox, Safari y los sonidos con el oído.
 
-## Etapa 6. Historias y días especiales (sigue)
+## Etapa 6. Historias y días especiales ✓
 **Entra**
 - Una historia corta por vecino, en cinco capítulos que se abren con la amistad.
 - Vecinos con horario: se mueven, comen, se visitan y van a tu casa si los invitas.
@@ -112,7 +112,18 @@ Versión 0.5, 29 dic 2026.
 
 **Está lista cuando** las historias se pueden terminar sin trabarse, en cualquier orden.
 
-## Etapa 7. Mascotas y el cerro
+**Cómo quedó**: 45 capítulos, 52 encargos, 9 recuerdos que deja cada historia y 4 regalos de fiesta. Una prueba revisa que cada encargo se pueda cumplir y que a toda hora se pueda llegar caminando a cada vecino.
+
+**Decisiones de esta etapa** (se pueden cambiar)
+- El año dura 28 días. Las fiestas caen los sábados y vuelven cada año; el mercado es los miércoles.
+- Nadie se va a dormir ni desaparece: a cualquier hora se puede hablar con todos.
+- En las fiestas nunca llueve, y el primer día tampoco.
+- Un trabajo te lleva a su sitio aunque estés en otro barrio.
+- Quien visita ve el día, la hora y el clima de la casa que visita.
+
+**Falta probar**: un teléfono real, Firefox, Safari y los sonidos con el oído.
+
+## Etapa 7. Mascotas y el cerro (sigue)
 **Entra**
 - Seis mascotas que se adoptan, se visten, siguen al personaje y usan sus muebles.
 - Tercer barrio: el cerro, con mirador, cabaña y muelle de lanchas.
