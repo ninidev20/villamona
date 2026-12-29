@@ -1,0 +1,25 @@
+# Juega en ninidev20.dev/villamona, como una persona: a solas, en la plaza y de visita. Se corre a mano o al tocar este archivo.
+name: En vivo
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/en-vivo.yml', 'herramientas/navegadores.mjs']
+permissions:
+  contents: read
+jobs:
+  en-vivo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.66.1 && npx playwright install --with-deps chromium
+      - run: PLAYWRIGHT_EN=/tmp/pw/x.js xvfb-run -a node herramientas/navegadores.mjs chromium https://ninidev20.dev/villamona/ fotos
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: fotos-en-vivo
+          path: fotos
+          retention-days: 7

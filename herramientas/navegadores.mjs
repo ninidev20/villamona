@@ -1,0 +1,36 @@
+// Juega Villamona como lo haría una persona, en un navegador de verdad: entra, se muda, pasea y se encuentra con otra.
+// Corre en GitHub: `node herramientas/navegadores.mjs chromium|firefox|webkit DIRECCIÓN carpeta`. Con «sola» no prueba las salas.
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+const [, , cual = 'chromium', url = 'http://localhost:4173/', sal = 'fotos', sola = ''] = process.argv, pw = createRequire(process.env.PLAYWRIGHT_EN ?? import.meta.url)('playwright'); mkdirSync(sal, { recursive: true });
+const b = await pw[cual].launch(cual === 'chromium' ? { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : cual === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } : {});
+const mal = [], cuenta = (t) => console.log(`::notice title=${cual}::${t}`); let ultima;
+const abre = async (o = {}, nombre = '', donde = url) => {
+	const c = await b.newContext({ viewport: { width: 900, height: 560 }, locale: 'es-PA', ...o }), p = (ultima = await c.newPage());
+	p.on('pageerror', (e) => mal.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon|GL Driver|GPU stall/.test(m.text())) mal.push(`consola: ${m.text().slice(0, 200)}`); });
+	if (nombre) await p.addInitScript((n) => { if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: n, guia: 4 })); }, nombre);
+	const t = Date.now(); await p.goto(donde); await p.locator('.jugar').waitFor({ timeout: 45000 }); return Object.assign(p, { tardo: Date.now() - t });
+};
+const foto = (p, n) => p.screenshot({ path: `${sal}/${cual}-${n}.png` }), boton = (p, n) => p.getByRole('button', { name: n, exact: true }).first();
+/** Nada puede salirse de la pantalla. */
+const cabe = async (p, d) => { const l = await p.evaluate(() => [...document.querySelectorAll('button, h2, input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.closest('.rueda, .tira') && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1); }).map((e) => e.textContent.trim().slice(0, 24))); if (l.length) mal.push(`${d}: se sale ${l.join(', ')}`); };
+/** La foto tiene que traer un barrio dibujado, no una pantalla lisa. */
+const pintado = async (p, d) => { const f = (await p.screenshot()).toString('base64'), n = await p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 64, 64); const q = x.getImageData(0, 0, 64, 64).data, s = new Set(); for (let k = 0; k < q.length; k += 4) s.add((q[k] >> 4) * 256 + (q[k + 1] >> 4) * 16 + (q[k + 2] >> 4)); return s.size; }, f); if (n < 60) mal.push(`${d}: casi no hay dibujo, ${n} colores`); return n; };
+try {
+	// Alguien que llega por primera vez, en computadora y en teléfono.
+	for (const [n, o] of [['compu', {}], ['tele', { viewport: { width: 390, height: 780 }, hasTouch: true, ...(cual === 'firefox' ? {} : { isMobile: true }) }], ['chico', { viewport: { width: 320, height: 568 }, hasTouch: true }]]) {
+		const p = await abre(o); await foto(p, `${n}-titulo`); await cabe(p, `${n} título`); await p.locator('.jugar').click(); await p.locator('#nombre').fill('Rosa'); await p.waitForTimeout(700); await foto(p, `${n}-crear`); await cabe(p, `${n} crear`);
+		await boton(p, 'Mudarme').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await p.waitForTimeout(900); const colores = await pintado(p, `${n} casa`); await foto(p, `${n}-casa`); await cabe(p, `${n} casa`); await boton(p, 'Decorar').click(); await p.waitForTimeout(1200); await foto(p, `${n}-decorar`); await cabe(p, `${n} decorar`);
+		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${colores} colores en pantalla`); await p.context().close();
+	}
+	if (sola !== 'sola') {
+		// Dos personas que no se conocen, en la plaza.
+		const a = await abre({}, 'Lola'), c = await abre({}, 'Beto'); for (const p of [a, c]) await p.getByRole('button', { name: 'Con gente al azar' }).click();
+		const gente = async (p) => { await p.getByRole('button', { name: /amigos|gente/i }).last().click(); await p.getByText(/Hay \d+ de/).waitFor({ timeout: 40000 }); return (await p.getByText(/Hay \d+ de/).textContent()).trim(); };
+		await a.waitForTimeout(6000); cuenta(`plaza: ${await gente(a)}`); await gente(c); await foto(a, 'plaza-lista'); await boton(a, 'Cerrar').click(); await a.waitForTimeout(1500); await pintado(a, 'plaza'); await foto(a, 'plaza'); for (const p of [a, c]) await p.context().close();
+		// Un amigo que entra con el enlace de la casa.
+		const d = await abre({}, 'Lola'); await d.getByRole('button', { name: 'Con amigos' }).click(); if (await boton(d, 'Abrir mi casa').isVisible().catch(() => false) || !(await d.locator('.codigo').isVisible().catch(() => false))) { await boton(d, 'Abrir mi casa').waitFor({ timeout: 15000 }); await boton(d, 'Abrir mi casa').click(); }
+		const codigo = (await d.locator('.codigo').textContent({ timeout: 20000 })).trim(), v = await abre({}, 'Beto', `${url}#casa-${codigo}`); await v.locator('.jugar').click(); await d.locator('li', { hasText: 'Beto' }).waitFor({ timeout: 45000 }); await v.waitForTimeout(2500); await foto(v, 'visita'); await foto(d, 'casa-abierta'); cuenta('casa: Beto entró con el enlace y Lola lo ve en su lista');
+	}
+} catch (e) { mal.push(e.message.split('\n').slice(0, 3).join(' ')); await foto(ultima, 'fallo').catch(() => {}); const t = await ultima.evaluate(() => document.body.innerText.slice(0, 400)).catch(() => ''); mal.push(`se veía: ${t.replace(/\s+/g, ' ')}`); }
+await b.close(); for (const m of [...new Set(mal)].slice(0, 8)) console.log(`::error title=${cual}::${m}`); if (mal.length) process.exit(1); cuenta('todo bien');
