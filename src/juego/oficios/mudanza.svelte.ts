@@ -66,6 +66,8 @@ export class Mudanza extends Base {
 	mueve(x: number, y: number) { const a = this.agarre; if (!a) return; this.dedo = [x, y]; if (!a.movio && Math.hypot(x - a.x0, y - a.y0) > 9) { a.movio = true; const p = this.piezas[a.n]; p.en = null; this.cuenta1(); } }
 	sube() {
 		const a = this.agarre; if (!a) return; this.agarre = null; const p = this.piezas[a.n], v = this.ver[a.n]; if (!a.movio) { this.girar(a.n); return; }
+		// Cuenta dónde se soltó, no el último dibujo: en un equipo lento se queda atrás.
+		const q = this.enPiso(this.dedo[0], this.dedo[1]); if (q) { v.x = q[0] + a.dx; v.z = q[1] + a.dz - a.sube; }
 		const en = this.celdaDe(v.x, v.z, p); if (en) { p.en = en; this.golpe(a.n); } else { const cerca = Math.abs(v.x) < this.w / 2 + 0.4 && Math.abs(v.z) < this.h / 2 + 0.4; if (cerca) { this.j.sonido.son('no'); v.tiembla = 1; if (a.antes.en && cabeAhi(this.piezas, p, a.antes.en, this.w, this.h)) p.en = a.antes.en; } else this.j.sonido.son('quita'); }
 		this.cuenta1();
 	}
