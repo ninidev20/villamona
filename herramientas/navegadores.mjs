@@ -59,7 +59,7 @@ try {
 				// La partida de la cuenta: sube desde un aparato, abre en otro vacío, y donde ya había otra distinta se escoge.
 				const n = { datos: null, version: 0 }, k = ['villamona'], a1 = await abre({}, 'Lola', url, k, n); for (let i = 0; !n.version && i < 40; i++) await a1.waitForTimeout(250); if (n.datos?.nombre !== 'Lola') mal.push('la partida no subió a la cuenta'); await a1.context().close();
 				const a2 = await abre({}, '', url, k, n); await a2.getByText('Hola, Lola').waitFor({ timeout: 15000 }); await a2.context().close(); const a3 = await abre({ viewport: { width: 320, height: 568 }, hasTouch: true }, 'Rosa', url, k, n); await a3.getByText('Hay dos partidas').waitFor({ timeout: 15000 }); await cabe(a3, 'dos partidas'); await a3.waitForTimeout(900); await foto(a3, 'dos-partidas');
-				await a3.getByRole('button', { name: 'Seguir con esta' }).last().click(); await a3.getByText('Hola, Lola').waitFor({ timeout: 15000 }); if (await a3.getByText('Hay dos partidas').isVisible()) mal.push('no se cerró la pregunta'); await a3.context().close(); cuenta('cuenta: la partida sube, abre en otro aparato, y si hay dos se escoge');
+				await a3.getByRole('button', { name: 'Seguir con esta' }).last().click(); await a3.waitForFunction(() => villa.p.nombre === 'Lola' && !villa.dos, null, { timeout: 15000 }); if (await a3.getByText('Hay dos partidas').isVisible()) mal.push('no se cerró la pregunta'); await a3.context().close(); cuenta('cuenta: la partida sube, abre en otro aparato, y si hay dos se escoge');
 			}
 		} else cuenta('demo: aquí todavía se juega completo'); await p.context().close();
 	}
