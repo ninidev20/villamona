@@ -1,8 +1,8 @@
 // La partida guardada: quién eres, qué tienes y tu casa. Se guarda en este aparato, sin cuenta.
-import { casaInicial, leerCasa, llevarCajas, nuevoObjeto, VIVIENDAS, type Casa, type Vivienda } from './casa';
+import { casaInicial, leerCasa, limpiarFotos, llevarCajas, nuevoObjeto, TOPE_FOTOS, VIVIENDAS, type Casa, type Vivienda } from './casa';
 import { COLECCIONES, MUEBLE, type Coleccion } from './muebles';
 import { abierto } from './amistad';
-import { ASPECTO, leerAspecto, PRENDA, type Aspecto } from './ropa';
+import { ASPECTO, leerAspecto, precioDe, PRENDA, SERVICIOS, type Aspecto } from './ropa';
 import { ENCARGO, VECINOS } from './vecinos';
 import { PEZ } from './oficios/pesca';
 import { marcaVacia, OFICIOS, type Marca, type Oficio } from './oficios/comun';
@@ -36,6 +36,8 @@ export interface Partida {
 	hora: number;
 	/** Días que han pasado en el barrio. */
 	dia: number;
+	/** La pasarela de Fito: el último día que desfiló, su mejor marca de ese día y cuántas veces ha ido. */
+	pasarela: { dia: number; mejor: number; veces: number };
 	trabajos: Record<Oficio, Marca>;
 	/** Peces sacados: el más grande de cada clase, en centímetros. */
 	peces: Record<string, number>;
@@ -43,7 +45,7 @@ export interface Partida {
 }
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], guia: 0, hora: 9, dia: 0, trabajos: trabajosVacios(), peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
@@ -53,7 +55,7 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.nombre = nombreLimpio(o.nombre);
 	p.dinero = typeof o.dinero === 'number' && isFinite(o.dinero) ? Math.max(0, Math.min(9_999_999, Math.floor(o.dinero))) : p.dinero;
 	p.aspecto = leerAspecto(o.aspecto);
-	p.ropa = Array.isArray(o.ropa) ? [...new Set(o.ropa.filter((e) => PRENDA.has(e)))] : [];
+	p.ropa = Array.isArray(o.ropa) ? [...new Set(o.ropa.filter((e) => PRENDA.has(e) || SERVICIOS.has(e)))] : [];
 	p.conjuntos = [0, 1, 2, 3].map((k) => (o.conjuntos?.[k] ? leerAspecto(o.conjuntos[k]) : null));
 	p.casa = leerCasa(o.casa, p.yo);
 	if (o.encargo && ENCARGO.has(o.encargo.id)) p.encargo = { id: o.encargo.id, regadas: Array.isArray(o.encargo.regadas) ? o.encargo.regadas.filter((n) => Number.isInteger(n)) : [] };
@@ -62,6 +64,7 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	p.hora = ((Number(o.hora) || 9) % 24 + 24) % 24;
 	const ent = (v: unknown, tope: number) => (typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(tope, Math.floor(v))) : 0);
 	p.dia = ent(o.dia, 1e6);
+	if (o.pasarela && typeof o.pasarela === 'object') p.pasarela = { dia: Number.isInteger(o.pasarela.dia) ? o.pasarela.dia : -1, mejor: ent(o.pasarela.mejor, 3), veces: ent(o.pasarela.veces, 1e6) };
 	for (const q of OFICIOS) { const m = o.trabajos?.[q.id]; if (m && typeof m === 'object') p.trabajos[q.id] = { veces: ent(m.veces, 1e6), estrellas: ent(m.estrellas, 1e6), mejor: typeof m.mejor === 'number' && m.mejor >= 0 && m.mejor <= 1 ? m.mejor : 0, dia: typeof m.dia === 'number' && isFinite(m.dia) ? Math.floor(m.dia) : -1 }; }
 	if (o.peces && typeof o.peces === 'object') for (const [k, v] of Object.entries(o.peces)) if (PEZ.has(k) && typeof v === 'number' && v > 0 && v < 1000) p.peces[k] = Math.round(v);
 	if (Array.isArray(o.otras)) for (const c of o.otras.slice(0, 8)) { if (!c || typeof c !== 'object' || !(c.tipo in VIVIENDAS)) continue; const q = leerCasa(c, p.yo); if (q.tipo === p.casa.tipo || p.otras.some((e) => e.tipo === q.tipo)) continue; llevarCajas(q, p.casa); p.otras.push(q); }
@@ -76,12 +79,13 @@ export function leerPartida(q: unknown, yo: string): Partida {
 }
 export const nombreLimpio = (n: unknown) => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 14) : '');
 
-export const tieneRopa = (p: Partida, id: string) => !!PRENDA.get(id)?.gratis || p.ropa.includes(id);
-/** Compra una prenda. Devuelve si alcanzó. */
+/** Si ya es suyo: una prenda, un peinado, un tinte o el estuche. */
+export const tieneRopa = (p: Partida, id: string) => !precioDe(id) || p.ropa.includes(id);
+/** Compra una prenda o algo de la peluquería. Devuelve si alcanzó. */
 export function comprarRopa(p: Partida, id: string): boolean {
-	const q = PRENDA.get(id);
-	if (!q || tieneRopa(p, id) || p.dinero < q.precio) return false;
-	p.dinero -= q.precio; p.ropa.push(id);
+	const n = precioDe(id);
+	if (!n || tieneRopa(p, id) || p.dinero < n) return false;
+	p.dinero -= n; p.ropa.push(id);
 	return true;
 }
 /** Compra un mueble: queda guardado en la casa, listo para ponerlo. */
@@ -91,6 +95,14 @@ export function comprarMueble(p: Partida, id: string): boolean {
 	p.dinero -= q.precio; p.casa.almacen.unshift(nuevoObjeto(p.casa, id));
 	return true;
 }
+/** Guarda una foto en su marco, lista para colgar. Devuelve si cupo. */
+export function enmarcar(p: Partida, marco: string, f: string, u: string): boolean {
+	if (!MUEBLE.get(marco)?.foto || Object.keys(p.casa.fotos ?? {}).length >= TOPE_FOTOS) return false;
+	(p.casa.fotos ??= {})[f] = u; p.casa.almacen.unshift({ ...nuevoObjeto(p.casa, marco), f });
+	return true;
+}
+/** Bota una foto guardada. */
+export function botarFoto(p: Partida, n: number): boolean { const i = p.casa.almacen.findIndex((o) => o.n === n && o.f); if (i < 0) return false; p.casa.almacen.splice(i, 1); limpiarFotos(p.casa); return true; }
 /** Lo que devuelven por un mueble guardado: la mitad. */
 export const valeUsado = (id: string) => Math.floor((MUEBLE.get(id)?.precio ?? 0) / 2);
 export function vender(p: Partida, n: number): boolean {

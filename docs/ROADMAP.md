@@ -65,16 +65,25 @@ Versión 0.3, 28 dic 2026.
 
 **Está lista cuando** se puede comprar cada casa, decorarla, volver a la anterior y encontrarla igual, y las cinco colecciones se pueden completar.
 
-## Etapa 4. Ropa a lo grande (sigue)
+## Etapa 4. Ropa a lo grande ✓
+Versión 0.4, 28 dic 2026.
+
 **Entra**
-- De 35 a 80 prendas, y de 12 a 22 peinados.
-- Peluquería en la calle, con tinte de dos colores, maquillaje y accesorios de mano.
-- Cámara: poses, marcos y filtros. Las fotos se cuelgan en la casa como cuadros.
-- Pasarela de Fito: cada día un tema, y vestirse para él da monedas.
+- De 35 a 89 prendas, con pollera, tembleques, guayabera y cutarras, y una parte nueva: lo que se lleva en la mano.
+- De 12 a 22 peinados. Los diez nuevos se compran en la peluquería.
+- Peluquería en la calle, con puntas, mechas y mitades de dos colores, y un estuche de maquillaje.
+- Cámara: nueve poses, caras, filtros y cuatro marcos. Las fotos se cuelgan en la casa como cuadros, y quien visita las ve.
+- Pasarela de Fito: cada día un tema con tres gustos, y vestirse para él da monedas.
 
 **Está lista cuando** todas las prendas se ven bien juntas (ninguna atraviesa a otra) y una foto tomada aparece colgada en la pared.
 
-## Etapa 5. El centro
+**Decisiones de esta etapa**
+- Los cortes, los tintes y el estuche se compran una sola vez y después se usan en casa cuando uno quiera.
+- Caben doce fotos por casa, para que la partida siga siendo liviana.
+- La pasarela paga lo mejor del día: repetirla solo paga la diferencia.
+- Las fotos viajan de a una a quien visita, y solo las que están colgadas.
+
+## Etapa 5. El centro (sigue)
 **Entra**
 - Segundo barrio, al que se va caminando o en vehículo: mercado, vivero, café y parque.
 - Cuatro vecinos nuevos con encargos, casa y colección propias.

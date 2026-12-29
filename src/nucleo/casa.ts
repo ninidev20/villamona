@@ -4,9 +4,9 @@
 import { DISENOS, type Losa } from '../motor/losas';
 import { MUEBLE, type Mueble } from './muebles';
 
-export interface Objeto { n: number; id: string; x: number; z: number; /** Giro en octavos de vuelta. */ g: number; a: number; b: number; d: Losa; /** Encima de quién está. */ en?: number; /** Altura, para lo de pared. */ y?: number; /** Prendido. */ on?: boolean }
+export interface Objeto { n: number; id: string; x: number; z: number; /** Giro en octavos de vuelta. */ g: number; a: number; b: number; d: Losa; /** Encima de quién está. */ en?: number; /** Altura, para lo de pared. */ y?: number; /** Prendido. */ on?: boolean; /** Qué foto lleva, si es un marco. */ f?: string }
 export interface Cuarto { pared: number; pared2: number; papel: Losa; piso: Losa; tono: number }
-export interface Casa { dueno: string; /** Qué vivienda es. */ tipo: Vivienda; cuartos: Cuarto[]; fachada: { pared: number; techo: number; puerta: number }; objetos: Objeto[]; /** Lo guardado: muebles comprados que no están puestos. */ almacen: Objeto[]; sigue: number }
+export interface Casa { dueno: string; /** Qué vivienda es. */ tipo: Vivienda; cuartos: Cuarto[]; fachada: { pared: number; techo: number; puerta: number }; objetos: Objeto[]; /** Lo guardado: muebles comprados que no están puestos. */ almacen: Objeto[]; sigue: number; /** Las fotos de los marcos de esta casa, en JPEG chiquito. */ fotos?: Record<string, string> }
 
 export interface Sitio { x0: number; x1: number; z0: number; z1: number; alto: number; puerta: number; /** Medias paredes: en qué x están y hasta qué z llegan. Cada una separa un cuarto del siguiente. */ cortes?: [number, number][]; /** El último cuarto está al aire libre. */ fuera?: boolean }
 export type Vivienda = 'mar' | 'patio' | 'altos';
@@ -135,7 +135,7 @@ const PINTURA: Record<Vivienda, { cuartos: Cuarto[]; fachada: Casa['fachada'] }>
 };
 /** Una casa recién entregada: pintada, con sus ventanas y lo demás por estrenar. La primera trae unas cositas. */
 export function casaInicial(dueno: string, tipo: Vivienda = 'mar'): Casa {
-	const s = VIVIENDAS[tipo].sitio, c: Casa = { dueno, tipo, sigue: 1, ...structuredClone(PINTURA[tipo]), objetos: [], almacen: [] };
+	const s = VIVIENDAS[tipo].sitio, c: Casa = { fotos: {}, dueno, tipo, sigue: 1, ...structuredClone(PINTURA[tipo]), objetos: [], almacen: [] };
 	const pon = (id: string, x: number, z: number, g = 0, y?: number, mas: Partial<Objeto> = {}) => { c.objetos.push({ ...nuevoObjeto(c, id), x, z, g, ...(y === undefined ? {} : { y }), ...mas }); };
 	if (tipo !== 'mar') { const bordes = [s.x0, ...s.cortes!.map((q) => q[0])]; for (let k = 0; k + 1 < bordes.length; k++) pon('ventana', (bordes[k] + bordes[k + 1]) / 2, s.z0, 0, 1.3); pon('ventana', s.x0, 0.5, 2, 1.3); return c; }
 	pon('ventana', -2.4, -3.5, 0, 1.3); pon('ventana', 3.4, -3.5, 0, 1.3); pon('ventana', -5, 0.5, 2, 1.3);
@@ -144,7 +144,16 @@ export function casaInicial(dueno: string, tipo: Vivienda = 'mar'): Casa {
 	return c;
 }
 /** Pasa lo guardado de una casa a otra: al mudarse, las cajas se van contigo. */
-export function llevarCajas(de: Casa, a: Casa) { for (const o of de.almacen.splice(0).reverse()) { const q = { ...o, n: a.sigue++ }; delete q.en; a.almacen.unshift(q); } }
+export function llevarCajas(de: Casa, a: Casa) { for (const o of de.almacen.splice(0).reverse()) { if (o.f && de.fotos?.[o.f]) (a.fotos ??= {})[o.f] = de.fotos[o.f]; const q = { ...o, n: a.sigue++ }; delete q.en; a.almacen.unshift(q); } limpiarFotos(de); }
+/** Cuántas fotos caben en una casa. */
+export const TOPE_FOTOS = 12;
+/** Bota las fotos que ya no tienen marco. */
+export function limpiarFotos(c: Casa) { if (!c.fotos) return; const usan = new Set([...c.objetos, ...c.almacen].map((o) => o.f)); for (const k of Object.keys(c.fotos)) if (!usan.has(k)) delete c.fotos[k]; }
+/** Lo que se le manda a una visita: la casa sin fotos. Pesan mucho, así que las pide de a una cuando las ve. */
+export const paraVisita = (c: Casa): Casa => ({ ...c, fotos: {} });
+/** Una foto para una visita: solo si está colgada. */
+export const fotoColgada = (c: Casa, f: unknown): string | undefined => (typeof f === 'string' && c.objetos.some((o) => o.f === f) ? c.fotos?.[f] : undefined);
+export const ES_FOTO = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{40,16000}$/;
 const num = (v: unknown, a: number, b: number, si: number) => (typeof v === 'number' && isFinite(v) ? Math.min(b, Math.max(a, v)) : si);
 const LOS = new Set<string>([...DISENOS.map((d) => d.id), ...PAPELES.map((d) => d.id), ...PISOS.map((d) => d.id)]);
 export function leerObjeto(q: unknown): Objeto | null {
@@ -154,6 +163,7 @@ export function leerObjeto(q: unknown): Objeto | null {
 	if (Number.isInteger(o.en)) r.en = o.en;
 	if (typeof o.y === 'number') r.y = num(o.y, 0, 3, 1.4);
 	if (typeof o.on === 'boolean') r.on = o.on;
+	if (m.foto && typeof o.f === 'string' && /^[a-z0-9]{4,12}$/.test(o.f)) r.f = o.f;
 	return r;
 }
 export function leerCasa(q: unknown, dueno: string): Casa {
@@ -163,8 +173,10 @@ export function leerCasa(q: unknown, dueno: string): Casa {
 	const co = (v: unknown, si: number) => Math.floor(num(v, 0, 0xffffff, si)), lo = (v: Losa, si: Losa): Losa => (LOS.has(v) ? v : si);
 	const objetos = lista(o.objetos), almacen = lista(o.almacen);
 	for (const e of objetos) if (e.en !== undefined && !objetos.some((k) => k.n === e.en)) delete e.en;
+	const fotos: Record<string, string> = {}, usan = new Set([...objetos, ...almacen].map((e) => e.f));
+	if (o.fotos && typeof o.fotos === 'object') for (const [k, u] of Object.entries(o.fotos).slice(0, 40)) if (usan.has(k) && typeof u === 'string' && ES_FOTO.test(u)) fotos[k] = u;
 	return {
-		dueno: typeof o.dueno === 'string' ? o.dueno.slice(0, 40) : dueno, tipo: base.tipo, objetos, almacen,
+		fotos, dueno: typeof o.dueno === 'string' ? o.dueno.slice(0, 40) : dueno, tipo: base.tipo, objetos, almacen,
 		cuartos: base.cuartos.map((b, k) => { const c = o.cuartos?.[k]; return c ? { pared: co(c.pared, b.pared), pared2: co(c.pared2, b.pared2), papel: lo(c.papel, b.papel), piso: lo(c.piso, b.piso), tono: co(c.tono, b.tono) } : b; }),
 		fachada: { pared: co(o.fachada?.pared, base.fachada.pared), techo: co(o.fachada?.techo, base.fachada.techo), puerta: co(o.fachada?.puerta, base.fachada.puerta) },
 		sigue: Math.max(num(o.sigue, 1, 1e9, 1), ...[...vistos].map((v) => v + 1))

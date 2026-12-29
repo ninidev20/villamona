@@ -2,77 +2,155 @@
 import { OJOS, PELOS, PIELES, TELAS } from './colores';
 import { DISENOS, type Losa } from '../motor/losas';
 
-export const PARTES = ['arriba', 'abajo', 'zapatos', 'cabeza', 'lentes', 'espalda'] as const;
+export const PARTES = ['arriba', 'abajo', 'zapatos', 'cabeza', 'lentes', 'espalda', 'mano'] as const;
 export type Parte = (typeof PARTES)[number];
 /** Una prenda puesta: cuál es, sus dos colores y su diseño. */
 export interface Puesta { id: string; a: number; b: number; d: Losa }
+/** Cómo se reparten los dos colores del pelo. */
+export type Modo = 'uno' | 'puntas' | 'mechas' | 'mitades';
+export type Carita = 'nada' | 'lunar' | 'estrellitas' | 'corazones' | 'curita' | 'bigotes' | 'flor';
+/** Para qué ocasión sirve una prenda: con esto juzga Fito en la pasarela. */
+export type Ocasion = 'playa' | 'gala' | 'frio' | 'deporte' | 'campo' | 'dulce' | 'sueno' | 'fantasia' | 'panama';
 export interface Aspecto {
 	piel: number; ojos: number; mirada: number; rubor: number; pecas: boolean;
 	pelo: string; tinte: number;
+	/** El segundo tinte y cómo va puesto. */
+	tinte2: number; modo: Modo;
+	/** Maquillaje: labios y sombra llevan color (0 es nada). */
+	labios: number; sombra: number; carita: Carita;
 	puesto: Partial<Record<Parte, Puesta>>;
 }
-export interface Prenda { id: string; nombre: string; parte: Parte; precio: number; a: number; b: number; d?: Losa; /** Si admite diseños. */ tela?: boolean; /** Cubre también las piernas. */ entero?: boolean; tipo: string; gratis?: boolean }
+export interface Prenda { id: string; nombre: string; parte: Parte; precio: number; a: number; b: number; d?: Losa; /** Si admite diseños. */ tela?: boolean; /** Cubre también las piernas. */ entero?: boolean; tipo: string; gratis?: boolean; para?: Ocasion[] }
 
 const p = (parte: Parte, id: string, nombre: string, precio: number, a: number, b: number, tipo: string, mas: Partial<Prenda> = {}): Prenda => ({ id, nombre, parte, precio, a, b, tipo, tela: parte === 'arriba' || parte === 'abajo', ...mas });
 export const PRENDAS: Prenda[] = [
 	p('arriba', 'camiseta', 'Camiseta', 0, 0xffb52e, 0xfff6e6, 'camiseta', { gratis: true }),
-	p('arriba', 'marinera', 'Camiseta marinera', 0, 0xfff6e6, 0x2c62c9, 'camiseta', { d: 'rayasH', gratis: true }),
-	p('arriba', 'blusa', 'Blusa de vuelos', 90, 0xffc2cf, 0xfff6e6, 'blusa'),
-	p('arriba', 'sueter', 'Suéter tejido', 110, 0x35c3b8, 0xfff6e6, 'sueter', { d: 'zigzag' }),
-	p('arriba', 'capucha', 'Abrigo con capucha', 140, 0xa57be8, 0xffd98a, 'abrigo'),
+	p('arriba', 'marinera', 'Camiseta marinera', 0, 0xfff6e6, 0x2c62c9, 'camiseta', { d: 'rayasH', gratis: true, para: ['playa'] }),
+	p('arriba', 'playera', 'Camiseta sin mangas', 40, 0xff7fa4, 0xfff6e6, 'camiseta', { para: ['playa', 'deporte'] }),
+	p('arriba', 'beisbol', 'Camiseta de béisbol', 70, 0xfff6e6, 0xef3f6b, 'camiseta', { para: ['deporte'] }),
+	p('arriba', 'polo', 'Camiseta polo', 80, 0x86cf5b, 0xfff6e6, 'camiseta', { para: ['deporte'] }),
+	p('arriba', 'blusa', 'Blusa de vuelos', 90, 0xffc2cf, 0xfff6e6, 'blusa', { para: ['dulce'] }),
+	p('arriba', 'sueter', 'Suéter tejido', 110, 0x35c3b8, 0xfff6e6, 'sueter', { d: 'zigzag', para: ['frio'] }),
+	p('arriba', 'chaleco', 'Chaleco tejido', 110, 0xe08a1e, 0xfff6e6, 'sueter', { d: 'rombos', para: ['frio'] }),
+	p('arriba', 'capucha', 'Abrigo con capucha', 140, 0xa57be8, 0xffd98a, 'abrigo', { para: ['frio'] }),
+	p('arriba', 'rompeviento', 'Cortavientos', 150, 0x35c3b8, 0xffb52e, 'abrigo', { para: ['deporte', 'frio'] }),
+	p('arriba', 'abrigoL', 'Abrigo largo', 220, 0xb8794a, 0x54302a, 'abrigo', { para: ['frio', 'gala'] }),
 	p('arriba', 'camisa', 'Camisa de botones', 100, 0xaddcff, 0xfff6e6, 'camisa'),
+	p('arriba', 'guayabera', 'Guayabera', 140, 0xfff6e6, 0xcfc4d6, 'camisa', { para: ['panama'] }),
 	p('arriba', 'chaqueta', 'Chaqueta corta', 160, 0x2c62c9, 0xffb52e, 'abrigo'),
-	p('arriba', 'overol', 'Overol', 150, 0x57a8f0, 0xfff6e6, 'overol', { entero: true }),
-	p('arriba', 'vestido', 'Vestido de vuelo', 170, 0xef3f6b, 0xfff6e6, 'vestido', { d: 'puntos', entero: true }),
-	p('arriba', 'vestidoL', 'Vestido largo', 210, 0x35c3b8, 0xfff6e6, 'vestido', { d: 'flores', entero: true }),
-	p('arriba', 'bata', 'Vestido de tirantes', 130, 0xffd98a, 0xff7fa4, 'vestido', { d: 'frutas', entero: true }),
-	p('abajo', 'corto', 'Pantalón corto', 0, 0x2c62c9, 0xfff6e6, 'pantalon', { gratis: true }),
+	p('arriba', 'pescadora', 'Chaleco de pescador', 130, 0xb8794a, 0xfff6e6, 'camisa', { para: ['campo'] }),
+	p('arriba', 'saco', 'Saco elegante', 230, 0x283a86, 0xef3f6b, 'saco', { para: ['gala'] }),
+	p('arriba', 'kimono', 'Kimono corto', 190, 0xb3224f, 0xffd98a, 'kimono', { d: 'flores' }),
+	p('arriba', 'overol', 'Overol', 150, 0x57a8f0, 0xfff6e6, 'overol', { entero: true, para: ['campo'] }),
+	p('arriba', 'vestido', 'Vestido de vuelo', 170, 0xef3f6b, 0xfff6e6, 'vestido', { d: 'puntos', entero: true, para: ['dulce'] }),
+	p('arriba', 'vestidoL', 'Vestido largo', 210, 0x35c3b8, 0xfff6e6, 'vestido', { d: 'flores', entero: true, para: ['gala'] }),
+	p('arriba', 'bata', 'Vestido de tirantes', 130, 0xffd98a, 0xff7fa4, 'vestido', { d: 'frutas', entero: true, para: ['playa'] }),
+	p('arriba', 'jardinera', 'Vestido jardinera', 160, 0xe8543a, 0xfff6e6, 'vestido', { entero: true, para: ['campo', 'dulce'] }),
+	p('arriba', 'princesa', 'Vestido de gala', 340, 0xaddcff, 0xfff6e6, 'vestido', { entero: true, para: ['gala', 'fantasia'] }),
+	p('arriba', 'pollera', 'Pollera', 420, 0xfff6e6, 0xef3f6b, 'vestido', { d: 'flores', entero: true, para: ['panama', 'gala'] }),
+	p('arriba', 'pijama', 'Pijama', 120, 0xaddcff, 0xfff6e6, 'pijama', { d: 'estrellas', entero: true, para: ['sueno'] }),
+	p('arriba', 'osito', 'Pijama de osito', 240, 0xb8794a, 0xf2e3c4, 'pijama', { entero: true, para: ['sueno', 'fantasia'] }),
+	p('abajo', 'corto', 'Pantalón corto', 0, 0x2c62c9, 0xfff6e6, 'pantalon', { gratis: true, para: ['playa'] }),
 	p('abajo', 'largo', 'Pantalón', 0, 0x4b4360, 0xfff6e6, 'pantalon', { gratis: true }),
-	p('abajo', 'doblado', 'Pantalón doblado', 90, 0x57a8f0, 0xfff6e6, 'pantalon'),
+	p('abajo', 'bermuda', 'Bermudas', 60, 0xf2e3c4, 0xb8794a, 'pantalon', { para: ['playa', 'panama'] }),
+	p('abajo', 'doblado', 'Pantalón doblado', 90, 0x57a8f0, 0xfff6e6, 'pantalon', { para: ['campo'] }),
 	p('abajo', 'ancho', 'Pantalón ancho', 110, 0xf2e3c4, 0xb8794a, 'pantalon'),
+	p('abajo', 'deportivo', 'Pantalón deportivo', 90, 0x4b4360, 0xffb52e, 'pantalon', { para: ['deporte'] }),
+	p('abajo', 'cargo', 'Pantalón con bolsillos', 120, 0x1f6b52, 0xf2e3c4, 'pantalon', { para: ['campo'] }),
+	p('abajo', 'campana', 'Pantalón acampanado', 130, 0x283a86, 0xffd98a, 'pantalon'),
+	p('abajo', 'bombacho', 'Bombachos', 110, 0xdcc3ff, 0x6a3fb0, 'pantalon', { para: ['sueno', 'fantasia'] }),
+	p('abajo', 'mallas', 'Mallas', 50, 0x2a2440, 0xfff6e6, 'pantalon', { para: ['deporte'] }),
 	p('abajo', 'falda', 'Falda plisada', 100, 0xb3224f, 0xffd98a, 'falda', { d: 'cuadros' }),
-	p('abajo', 'faldaL', 'Falda larga', 120, 0xa57be8, 0xfff6e6, 'falda', { d: 'flores' }),
-	p('zapatos', 'tenis', 'Tenis', 0, 0xfff6e6, 0xef3f6b, 'tenis', { gratis: true }),
-	p('zapatos', 'chancletas', 'Chancletas', 30, 0x35c3b8, 0xffd98a, 'chancletas'),
-	p('zapatos', 'zapatillas', 'Zapatillas con lazo', 80, 0xff7fa4, 0xfff6e6, 'zapatillas'),
-	p('zapatos', 'botas', 'Botas', 120, 0x7d4c33, 0xf2e3c4, 'botas'),
-	p('zapatos', 'lluvia', 'Botas de lluvia', 90, 0xffb52e, 0xfff6e6, 'botas'),
-	p('cabeza', 'gorra', 'Gorra', 60, 0xef3f6b, 0xfff6e6, 'gorra'),
-	p('cabeza', 'paja', 'Sombrero de paja', 90, 0xf2e3c4, 0xef3f6b, 'sombrero'),
-	p('cabeza', 'boina', 'Boina', 70, 0x283a86, 0xffb52e, 'boina'),
-	p('cabeza', 'lazo', 'Lazo grande', 50, 0xff7fa4, 0xfff6e6, 'lazo'),
-	p('cabeza', 'flores', 'Corona de flores', 110, 0xff8a5c, 0xffd98a, 'corona'),
-	p('cabeza', 'orejas', 'Orejitas de gato', 80, 0x4b4360, 0xffc2cf, 'orejas'),
-	p('cabeza', 'audifonos', 'Audífonos', 130, 0xfff6e6, 0x35c3b8, 'audifonos'),
+	p('abajo', 'faldaL', 'Falda larga', 120, 0xa57be8, 0xfff6e6, 'falda', { d: 'flores', para: ['panama'] }),
+	p('abajo', 'tul', 'Falda de tul', 180, 0xffc2cf, 0xff7fa4, 'falda', { para: ['dulce', 'fantasia', 'gala'] }),
+	p('abajo', 'recta', 'Falda recta', 90, 0x4b4360, 0xffb52e, 'falda', { para: ['gala'] }),
+	p('zapatos', 'tenis', 'Tenis', 0, 0xfff6e6, 0xef3f6b, 'tenis', { gratis: true, para: ['deporte'] }),
+	p('zapatos', 'chancletas', 'Chancletas', 30, 0x35c3b8, 0xffd98a, 'chancletas', { para: ['playa'] }),
+	p('zapatos', 'cutarras', 'Cutarras', 70, 0xb8794a, 0x54302a, 'chancletas', { para: ['panama', 'campo'] }),
+	p('zapatos', 'zapatillas', 'Zapatillas con lazo', 80, 0xff7fa4, 0xfff6e6, 'zapatillas', { para: ['dulce'] }),
+	p('zapatos', 'pantuflas', 'Pantuflas de conejo', 80, 0xffc2cf, 0xfff6e6, 'zapatillas', { para: ['sueno'] }),
+	p('zapatos', 'mocasines', 'Mocasines', 100, 0x7d4c33, 0xffd98a, 'zapatillas', { para: ['gala'] }),
+	p('zapatos', 'altos', 'Tenis de bota', 110, 0xef3f6b, 0xfff6e6, 'tenis', { para: ['deporte'] }),
+	p('zapatos', 'medias', 'Zapatos con medias', 110, 0x2a2440, 0xfff6e6, 'zapatillas', { para: ['dulce', 'gala'] }),
+	p('zapatos', 'plataforma', 'Zapatos de plataforma', 150, 0xa57be8, 0xfff6e6, 'tenis', { para: ['fantasia'] }),
+	p('zapatos', 'botas', 'Botas', 120, 0x7d4c33, 0xf2e3c4, 'botas', { para: ['frio'] }),
+	p('zapatos', 'lluvia', 'Botas de lluvia', 90, 0xffb52e, 0xfff6e6, 'botas', { para: ['campo'] }),
+	p('zapatos', 'vaqueras', 'Botas vaqueras', 170, 0xe08a1e, 0x54302a, 'botas', { para: ['campo'] }),
+	p('cabeza', 'gorra', 'Gorra', 60, 0xef3f6b, 0xfff6e6, 'gorra', { para: ['deporte'] }),
+	p('cabeza', 'panuelo', 'Pañuelo', 40, 0xef3f6b, 0xfff6e6, 'panuelo', { d: 'puntos', tela: true, para: ['campo'] }),
+	p('cabeza', 'pescador', 'Gorro de pescador', 80, 0x86cf5b, 0xfff6e6, 'sombrero', { para: ['playa', 'campo'] }),
+	p('cabeza', 'paja', 'Sombrero de paja', 90, 0xf2e3c4, 0xef3f6b, 'sombrero', { para: ['playa', 'campo'] }),
+	p('cabeza', 'pintao', 'Sombrero pintao', 200, 0xf2e3c4, 0x2a2440, 'sombrero', { para: ['panama'] }),
+	p('cabeza', 'boina', 'Boina', 70, 0x283a86, 0xffb52e, 'boina', { para: ['frio'] }),
+	p('cabeza', 'lana', 'Gorro de lana', 80, 0xef3f6b, 0xfff6e6, 'gorro', { para: ['frio'] }),
+	p('cabeza', 'dormir', 'Gorro de dormir', 70, 0x57a8f0, 0xfff6e6, 'gorro', { d: 'estrellas', tela: true, para: ['sueno'] }),
+	p('cabeza', 'lazo', 'Lazo grande', 50, 0xff7fa4, 0xfff6e6, 'lazo', { para: ['dulce'] }),
+	p('cabeza', 'flores', 'Corona de flores', 110, 0xff8a5c, 0xffd98a, 'corona', { para: ['campo', 'playa'] }),
+	p('cabeza', 'tembleques', 'Tembleques', 220, 0xfff6e6, 0xffd98a, 'corona', { para: ['panama', 'gala'] }),
+	p('cabeza', 'reina', 'Corona de reina', 300, 0xffcf5a, 0xef3f6b, 'reina', { para: ['gala', 'fantasia'] }),
+	p('cabeza', 'orejas', 'Orejitas de gato', 80, 0x4b4360, 0xffc2cf, 'orejas', { para: ['fantasia'] }),
+	p('cabeza', 'conejo', 'Orejas de conejo', 90, 0xfff6e6, 0xffc2cf, 'orejas', { para: ['fantasia', 'dulce'] }),
+	p('cabeza', 'antenas', 'Antenitas', 60, 0x4b4360, 0xffd98a, 'orejas', { para: ['fantasia'] }),
+	p('cabeza', 'audifonos', 'Audífonos', 130, 0xfff6e6, 0x35c3b8, 'audifonos', { para: ['deporte'] }),
 	p('lentes', 'redondos', 'Lentes redondos', 60, 0x4b4360, 0xaddcff, 'lentes'),
-	p('lentes', 'corazon', 'Lentes de corazón', 90, 0xef3f6b, 0xffc2cf, 'lentes'),
-	p('lentes', 'sol', 'Lentes de sol', 80, 0x2a2440, 0x4b4360, 'lentes'),
-	p('espalda', 'mochila', 'Mochila', 100, 0xff8a5c, 0xfff6e6, 'mochila'),
-	p('espalda', 'alas', 'Alitas', 260, 0xaddcff, 0xfff6e6, 'alas'),
-	p('espalda', 'capa', 'Capa corta', 180, 0x6a3fb0, 0xffd98a, 'capa')
+	p('lentes', 'corazon', 'Lentes de corazón', 90, 0xef3f6b, 0xffc2cf, 'lentes', { para: ['dulce'] }),
+	p('lentes', 'estrella', 'Lentes de estrella', 100, 0xffb52e, 0xfff6e6, 'lentes', { para: ['fantasia'] }),
+	p('lentes', 'gato', 'Lentes de gato', 90, 0xb3224f, 0xffc2cf, 'lentes', { para: ['gala'] }),
+	p('lentes', 'sol', 'Lentes de sol', 80, 0x2a2440, 0x4b4360, 'lentes', { para: ['playa'] }),
+	p('lentes', 'buceo', 'Careta de buceo', 70, 0xffb52e, 0xaddcff, 'lentes', { para: ['playa', 'deporte'] }),
+	p('espalda', 'mochila', 'Mochila', 100, 0xff8a5c, 0xfff6e6, 'mochila', { para: ['deporte', 'campo'] }),
+	p('espalda', 'guitarraE', 'Guitarra al hombro', 210, 0xe08a1e, 0x54302a, 'guitarra', { para: ['campo'] }),
+	p('espalda', 'concha', 'Caparazón', 190, 0x3f9d57, 0xf2e3c4, 'concha', { para: ['playa', 'fantasia'] }),
+	p('espalda', 'alas', 'Alitas', 260, 0xaddcff, 0xfff6e6, 'alas', { para: ['fantasia'] }),
+	p('espalda', 'mariposa', 'Alas de mariposa', 320, 0xff8a5c, 0x2a2440, 'alas', { para: ['fantasia', 'dulce'] }),
+	p('espalda', 'capa', 'Capa corta', 180, 0x6a3fb0, 0xffd98a, 'capa', { para: ['gala', 'frio'] }),
+	p('espalda', 'capaL', 'Capa larga', 260, 0xb3224f, 0xfff6e6, 'capa', { para: ['gala', 'fantasia'] }),
+	p('mano', 'globo', 'Globo', 30, 0xef3f6b, 0xfff6e6, 'juguete', { para: ['dulce'] }),
+	p('mano', 'paleta', 'Raspado', 25, 0xff7fa4, 0xfff6e6, 'comida', { para: ['playa', 'dulce'] }),
+	p('mano', 'abanico', 'Abanico', 60, 0xef3f6b, 0xffd98a, 'abanico', { para: ['panama', 'gala'] }),
+	p('mano', 'ramo', 'Ramo de flores', 70, 0xff7fa4, 0xffd98a, 'flores', { para: ['campo', 'gala'] }),
+	p('mano', 'sombrilla', 'Sombrilla', 110, 0x35c3b8, 0xfff6e6, 'sombrilla', { para: ['playa'] }),
+	p('mano', 'bolsito', 'Bolsito', 90, 0xe8543a, 0xffcf5a, 'bolso', { para: ['gala'] }),
+	p('mano', 'varita', 'Varita mágica', 80, 0xffcf5a, 0xff7fa4, 'juguete', { para: ['fantasia'] }),
+	p('mano', 'osoM', 'Osito de peluche', 80, 0xb8794a, 0xfff6e6, 'juguete', { para: ['sueno', 'dulce'] })
 ];
 export const PRENDA = new Map(PRENDAS.map((q) => [q.id, q]));
-export const PEINADOS: { id: string; nombre: string }[] = [
-	{ id: 'corto', nombre: 'Corto' }, { id: 'bob', nombre: 'Melena' }, { id: 'largo', nombre: 'Largo' }, { id: 'coletas', nombre: 'Coletas' }, { id: 'cola', nombre: 'Cola alta' }, { id: 'mono', nombre: 'Moño' },
-	{ id: 'dosmonos', nombre: 'Dos moños' }, { id: 'afro', nombre: 'Afro' }, { id: 'rizos', nombre: 'Rizos' }, { id: 'trenzas', nombre: 'Trenzas' }, { id: 'puntas', nombre: 'Puntas' }, { id: 'rapado', nombre: 'Rapado' }
+/** Los peinados. Los que tienen precio se estrenan en la peluquería y desde ahí son tuyos. */
+export const PEINADOS: { id: string; nombre: string; precio: number }[] = [
+	{ id: 'corto', nombre: 'Corto', precio: 0 }, { id: 'bob', nombre: 'Melena', precio: 0 }, { id: 'largo', nombre: 'Largo', precio: 0 }, { id: 'coletas', nombre: 'Coletas', precio: 0 }, { id: 'cola', nombre: 'Cola alta', precio: 0 }, { id: 'mono', nombre: 'Moño', precio: 0 },
+	{ id: 'dosmonos', nombre: 'Dos moños', precio: 0 }, { id: 'afro', nombre: 'Afro', precio: 0 }, { id: 'rizos', nombre: 'Rizos', precio: 0 }, { id: 'trenzas', nombre: 'Trenzas', precio: 0 }, { id: 'puntas', nombre: 'Puntas', precio: 0 }, { id: 'rapado', nombre: 'Rapado', precio: 0 },
+	{ id: 'paje', nombre: 'Paje', precio: 60 }, { id: 'pixie', nombre: 'Cortito', precio: 60 }, { id: 'lado', nombre: 'Cola de lado', precio: 80 }, { id: 'copete', nombre: 'Copete', precio: 80 }, { id: 'trenza', nombre: 'Una trenza', precio: 90 },
+	{ id: 'semi', nombre: 'Medio moño', precio: 90 }, { id: 'pompones', nombre: 'Pompones', precio: 100 }, { id: 'cresta', nombre: 'Cresta', precio: 110 }, { id: 'ondas', nombre: 'Ondas largas', precio: 120 }, { id: 'rastas', nombre: 'Rastas', precio: 130 }
 ];
-export const OPCIONAL: Record<Parte, boolean> = { arriba: false, abajo: false, zapatos: false, cabeza: true, lentes: true, espalda: true };
+export const MODOS: { id: Modo; nombre: string; precio: number }[] = [{ id: 'uno', nombre: 'Un color', precio: 0 }, { id: 'puntas', nombre: 'Puntas', precio: 80 }, { id: 'mechas', nombre: 'Mechas', precio: 100 }, { id: 'mitades', nombre: 'Mitades', precio: 120 }];
+export const CARITAS: { id: Carita; nombre: string }[] = [{ id: 'nada', nombre: 'Nada' }, { id: 'lunar', nombre: 'Lunar' }, { id: 'estrellitas', nombre: 'Estrellas' }, { id: 'corazones', nombre: 'Corazones' }, { id: 'curita', nombre: 'Curita' }, { id: 'bigotes', nombre: 'Gato' }, { id: 'flor', nombre: 'Flor' }];
+export const LABIOS = [0, 0xe0566f, 0xc4283f, 0xff7fa4, 0xb05a4a, 0x8e3f7a, 0xff8a5c, 0x4b2b45];
+export const SOMBRAS = [0, 0xff9ec4, 0xa57be8, 0x57a8f0, 0x35c3b8, 0xffb52e, 0xb8794a, 0x4b4360];
+/** El estuche de maquillaje se compra una vez y sirve para siempre. */
+export const ESTUCHE = 90;
+/** Lo que se compra y no es una prenda: `pelo:`, `modo:` y el estuche. */
+export const SERVICIOS = new Map<string, { nombre: string; precio: number }>([...PEINADOS.filter((q) => q.precio).map((q) => [`pelo:${q.id}`, q] as const), ...MODOS.filter((q) => q.precio).map((q) => [`modo:${q.id}`, { nombre: `Tinte: ${q.nombre.toLowerCase()}`, precio: q.precio }] as const), ['estuche', { nombre: 'Estuche de maquillaje', precio: ESTUCHE }]]);
+/** Todo lo que lleva un aspecto, con el nombre con que se compra. */
+export const llevaDe = (a: Aspecto): string[] => [...Object.values(a.puesto).flatMap((q) => (q ? [q.id] : [])), `pelo:${a.pelo}`, `modo:${a.modo}`, ...(a.labios || a.sombra || a.carita !== 'nada' ? ['estuche'] : [])];
+/** Cuánto cuesta algo que se pone; 0 es que ya viene con todos. */
+export const precioDe = (id: string): number => PRENDA.get(id)?.precio ?? SERVICIOS.get(id)?.precio ?? 0;
+export const OPCIONAL: Record<Parte, boolean> = { arriba: false, abajo: false, zapatos: false, cabeza: true, lentes: true, espalda: true, mano: true };
 export const poner = (id: string): Puesta => { const q = PRENDA.get(id)!; return { id, a: q.a, b: q.b, d: q.d ?? 'liso' }; };
 
-export const ASPECTO: Aspecto = { piel: PIELES[2], ojos: OJOS[1], mirada: 0, rubor: 1, pecas: false, pelo: 'coletas', tinte: PELOS[1], puesto: { arriba: poner('camiseta'), abajo: poner('corto'), zapatos: poner('tenis') } };
+export const ASPECTO: Aspecto = { piel: PIELES[2], ojos: OJOS[1], mirada: 0, rubor: 1, pecas: false, pelo: 'coletas', tinte: PELOS[1], tinte2: PELOS[9], modo: 'uno', labios: 0, sombra: 0, carita: 'nada', puesto: { arriba: poner('camiseta'), abajo: poner('corto'), zapatos: poner('tenis') } };
 
 /** Un aspecto al azar con lo que se tenga. */
 export function alAzar(r: () => number, tiene: (id: string) => boolean): Aspecto {
 	const de = <V>(l: readonly V[]) => l[Math.floor(r() * l.length)];
 	const puesto: Aspecto['puesto'] = {};
 	for (const q of PARTES) {
-		if (OPCIONAL[q] && r() < 0.55) continue;
+		if (OPCIONAL[q] && r() < (q === 'mano' ? 0.75 : 0.55)) continue;
 		const l = PRENDAS.filter((e) => e.parte === q && (e.gratis || tiene(e.id)));
 		if (!l.length) continue;
 		const e = de(l);
 		puesto[q] = { id: e.id, a: de(TELAS), b: de(TELAS), d: e.tela && r() < 0.6 ? de(DISENOS).id : 'liso' };
 	}
-	return { piel: de(PIELES), ojos: de(OJOS), mirada: Math.floor(r() * 4), rubor: Math.floor(r() * 3), pecas: r() < 0.25, pelo: de(PEINADOS).id, tinte: r() < 0.7 ? de(PELOS.slice(0, 8)) : de(PELOS), puesto };
+	return { piel: de(PIELES), ojos: de(OJOS), mirada: Math.floor(r() * 4), rubor: Math.floor(r() * 3), pecas: r() < 0.25, pelo: de(PEINADOS.filter((e) => !e.precio || tiene(`pelo:${e.id}`))).id, tinte: r() < 0.7 ? de(PELOS.slice(0, 8)) : de(PELOS), tinte2: de(PELOS), modo: r() < 0.7 ? 'uno' : de(MODOS.filter((e) => !e.precio || tiene(`modo:${e.id}`))).id, labios: tiene('estuche') && r() < 0.4 ? de(LABIOS) : 0, sombra: tiene('estuche') && r() < 0.3 ? de(SOMBRAS) : 0, carita: tiene('estuche') && r() < 0.25 ? de(CARITAS).id : 'nada', puesto };
 }
 
 const color = (v: unknown, si: number) => (typeof v === 'number' && v >= 0 && v <= 0xffffff ? Math.floor(v) : si);
@@ -83,6 +161,9 @@ export function leerAspecto(q: unknown): Aspecto {
 	r.piel = color(o.piel, r.piel); r.ojos = color(o.ojos, r.ojos); r.tinte = color(o.tinte, r.tinte);
 	r.mirada = Math.min(3, Math.max(0, Math.floor(Number(o.mirada) || 0))); r.rubor = Math.min(2, Math.max(0, Math.floor(Number(o.rubor) || 0))); r.pecas = o.pecas === true;
 	if (PEINADOS.some((e) => e.id === o.pelo)) r.pelo = o.pelo as string;
+	r.tinte2 = color(o.tinte2, r.tinte2); r.labios = color(o.labios, 0); r.sombra = color(o.sombra, 0);
+	if (MODOS.some((e) => e.id === o.modo)) r.modo = o.modo as Modo;
+	if (CARITAS.some((e) => e.id === o.carita)) r.carita = o.carita as Carita;
 	const l = o.puesto as Record<string, Puesta> | undefined;
 	if (l && typeof l === 'object') for (const k of PARTES) {
 		const e = l[k], z = e && PRENDA.get(String(e.id));
