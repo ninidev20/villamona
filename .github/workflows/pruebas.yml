@@ -1,0 +1,52 @@
+# Revisa cada cambio antes de fusionarlo. No publica nada.
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bunx tsc --noEmit
+      - run: bun run check
+      - run: bun run build
+      - run: bun test pruebas
+      - run: bun run nube
+  # El juego compilado con sus salas, en los tres motores que usa la gente.
+  navegadores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: VITE_SALAS=http://localhost:4181 bunx vite build --outDir dist-sala
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.58 && npx playwright install --with-deps ${{ matrix.navegador }}
+      - run: |
+          PORT=4181 DIST=dist-sala bun servidor/local.ts &
+          sleep 2
+          PLAYWRIGHT_EN=/tmp/pw/x.js xvfb-run -a node herramientas/navegadores.mjs ${{ matrix.navegador }} http://localhost:4181/ fotos
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: fotos-${{ matrix.navegador }}
+          path: fotos
+          retention-days: 7
