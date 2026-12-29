@@ -67,3 +67,10 @@ export const hacia = (a: number, b: number, ritmo: number, dt: number) => b + (a
 export const topar = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 /** Diferencia más corta entre dos ángulos. */
 export const giroCorto = (a: number) => { a = (a + Math.PI) % (Math.PI * 2); return (a < 0 ? a + Math.PI * 2 : a) - Math.PI; };
+type P3 = readonly number[];
+/** Qué tan cerca pasan dos tramos rectos. */
+export function entre(a: P3, b: P3, c: P3, d: P3): number {
+	const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - c[0], d[1] - c[1], d[2] - c[2]], w = [a[0] - c[0], a[1] - c[1], a[2] - c[2]], p = (x: P3, y: P3) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2], A = p(u, u), B = p(u, v), C = p(v, v), D = p(u, w), E = p(v, w), n = A * C - B * B;
+	let s = n > 1e-9 ? topar((B * E - C * D) / n, 0, 1) : 0, t = C > 1e-9 ? (B * s + E) / C : 0; if (t < 0 || t > 1) { t = topar(t, 0, 1); s = A > 1e-9 ? topar((B * t - D) / A, 0, 1) : 0; }
+	return Math.hypot(w[0] + u[0] * s - v[0] * t, w[1] + u[1] * s - v[1] * t, w[2] + u[2] * s - v[2] * t);
+}

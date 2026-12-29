@@ -133,6 +133,17 @@ export const SERVICIOS = new Map<string, { nombre: string; precio: number }>([..
 /** Todo lo que lleva un aspecto, con el nombre con que se compra. */
 export const llevaDe = (a: Aspecto): string[] => [...Object.values(a.puesto).flatMap((q) => (q ? [q.id] : [])), `pelo:${a.pelo}`, `modo:${a.modo}`, ...(a.labios || a.sombra || a.carita !== 'nada' ? ['estuche'] : [])];
 /** Cuánto cuesta algo que se pone; 0 es que ya viene con todos. */
+/** Lo que llevaba antes, más una cosa de lo que se está probando. */
+export function conLoSuyo(antes: Aspecto, prueba: Aspecto, id: string): Aspecto {
+	const n = structuredClone(antes), q = PRENDA.get(id);
+	if (q) n.puesto[q.parte] = prueba.puesto[q.parte]; else if (id.startsWith('pelo:')) n.pelo = prueba.pelo; else if (id.startsWith('modo:')) { n.modo = prueba.modo; n.tinte = prueba.tinte; n.tinte2 = prueba.tinte2; } else if (id === 'estuche') { n.labios = prueba.labios; n.sombra = prueba.sombra; n.carita = prueba.carita; }
+	return n;
+}
+/** Se quita una cosa de las que se está probando, y vuelve lo que llevaba antes en ese lugar. */
+export function sinEso(prueba: Aspecto, antes: Aspecto, id: string): Aspecto {
+	const q = PRENDA.get(id), n = conLoSuyo(prueba, antes, id); if (q && !antes.puesto[q.parte]) delete n.puesto[q.parte]; if (id.startsWith('pelo:')) n.pelo = antes.pelo; return n;
+}
+export const nombreDe = (id: string) => PRENDA.get(id)?.nombre ?? SERVICIOS.get(id)?.nombre ?? '';
 export const precioDe = (id: string): number => PRENDA.get(id)?.precio ?? SERVICIOS.get(id)?.precio ?? 0;
 export const OPCIONAL: Record<Parte, boolean> = { arriba: false, abajo: false, zapatos: false, cabeza: true, lentes: true, espalda: true, mano: true };
 export const poner = (id: string): Puesta => { const q = PRENDA.get(id)!; return { id, a: q.a, b: q.b, d: q.d ?? 'liso' }; };

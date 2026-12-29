@@ -27,7 +27,7 @@ export class Mudanza extends Base {
 	constructor(j: Juego, nivel: number, r?: () => number) { super(j, nivel, r); this.total = TIEMPO[nivel - 1]; this.queda = this.total; this.otro(); }
 	private subidos() { const t = this.piezas.reduce((s, p) => s + p.celdas.length, 0); return t ? this.piezas.reduce((s, p) => s + (p.en ? p.celdas.length : 0), 0) / t : 0; }
 	get puntaje() { void this.faltan; return valeMudanza(this.listos, this.fase === 'juega' ? this.subidos() : 0, this.queda / this.total); }
-	get cuenta() { return [`${this.listos} de ${CAMIONES} ${this.listos === 1 ? 'camión salió lleno' : 'camiones salieron llenos'}`, this.listos === CAMIONES ? `Te sobraron ${Math.ceil(this.queda)} segundos` : 'Se acabó el tiempo antes del último']; }
+	get cuenta() { return [`${this.listos} de ${CAMIONES} camiones salieron llenos`, this.listos === CAMIONES ? `Te sobraron ${Math.ceil(this.queda)} segundos` : this.queda > 0 ? 'Quedó un camión a medio llenar' : 'Se acabó el tiempo antes del último']; }
 	private limpia() { const p = this.j.pintor; for (const v of this.ver) if (v.propia) p.soltar(v.base); if (this.mCamion) p.soltar(this.mCamion); this.ver = []; this.mCamion = null; }
 	private otro() {
 		this.limpia(); const c = cargar(this.nivel, this.r, (id) => MUEBLE.has(id)), p = this.j.pintor; this.w = c.w; this.h = c.h; this.piezas = c.piezas; this.mCamion = p.malla(camion(c.w, c.h)); this.agarre = null; this.sel = -1; this.saltado = false;

@@ -9,7 +9,7 @@ import { FIESTAS } from './calendario';
 import { ADORNO, ESPECIE, leerMascotas, nombreDeMascota, nuevaMascota, TOPE_MASCOTAS, type Especie, type Mascota } from './mascotas';
 import { PEZ } from './oficios/pesca';
 import { leerGaraje, VEHICULO, type Garaje, type Vehiculo } from './vehiculos';
-import { marcaVacia, OFICIOS, type Marca, type Oficio } from './oficios/comun';
+import { estrellasDe, marcaVacia, nivelDe, OFICIOS, pagaAlSalir, pagaDe, type Marca, type Oficio } from './oficios/comun';
 
 export interface Partida {
 	v: 1;
@@ -51,6 +51,8 @@ export interface Partida {
 	/** La pasarela de Fito: el último día que desfiló, su mejor marca de ese día y cuántas veces ha ido. */
 	pasarela: { dia: number; mejor: number; veces: number };
 	trabajos: Record<Oficio, Marca>;
+	/** Un turno a medio hacer: si la página se cierra, al volver se paga lo que ya estaba hecho. */
+	turno: { o: Oficio; q: number; nivel: number; estreno: boolean } | null;
 	/** Los vehículos comprados, con sus colores, y en cuál anda. */
 	garaje: Garaje; monta: Vehiculo | '';
 	/** Las mascotas adoptadas, cuál va contigo (−1 si ninguna) y los adornos comprados para ellas. */
@@ -63,7 +65,7 @@ export interface Partida {
 }
 export const DINERO_INICIAL = 500;
 const trabajosVacios = () => Object.fromEntries(OFICIOS.map((o) => [o.id, marcaVacia()])) as Record<Oficio, Marca>;
-export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
+export const nuevaPartida = (yo: string): Partida => ({ v: 1, yo, nombre: '', dinero: DINERO_INICIAL, aspecto: structuredClone(ASPECTO), ropa: [], conjuntos: [null, null, null, null], casa: casaInicial(yo), otras: [], amistad: Object.fromEntries(VECINOS.map((v) => [v.id, 0])), saludo: {}, tuvo: [], trofeos: [], encargo: null, hechos: [], historias: [], fiestas: {}, deseos: { n: 0, noche: -1 }, visitas: {}, ganga: -1, guia: 0, hora: 9, dia: 0, pasarela: { dia: -1, mejor: 0, veces: 0 }, trabajos: trabajosVacios(), turno: null, garaje: {}, monta: '', mascotas: [], conmigo: -1, adornos: [], vuelta: -1, peces: {}, ajustes: { sonido: 0.7, musica: 0.5, calidad: 'auto', decoran: true } });
 
 /** Lee lo guardado. Lo que falte o esté dañado se cambia por lo de siempre: nunca se pierde todo por un dato malo. */
 export function leerPartida(q: unknown, yo: string): Partida {
@@ -89,6 +91,7 @@ export function leerPartida(q: unknown, yo: string): Partida {
 	if (o.visitas && typeof o.visitas === 'object') for (const v of VECINOS) if (dia(o.visitas[v.id]) >= 0) p.visitas[v.id] = o.visitas[v.id];
 	if (o.pasarela && typeof o.pasarela === 'object') p.pasarela = { dia: Number.isInteger(o.pasarela.dia) ? o.pasarela.dia : -1, mejor: ent(o.pasarela.mejor, 3), veces: ent(o.pasarela.veces, 1e6) };
 	for (const q of OFICIOS) { const m = o.trabajos?.[q.id]; if (m && typeof m === 'object') p.trabajos[q.id] = { veces: ent(m.veces, 1e6), estrellas: ent(m.estrellas, 1e6), mejor: typeof m.mejor === 'number' && m.mejor >= 0 && m.mejor <= 1 ? m.mejor : 0, dia: typeof m.dia === 'number' && isFinite(m.dia) ? Math.floor(m.dia) : -1 }; }
+	const w = o.turno; if (w && typeof w === 'object' && w.o in p.trabajos && typeof w.q === 'number' && w.q > 0 && w.q <= 1) p.turno = { o: w.o, q: w.q, nivel: Math.max(1, Math.min(nivelDe(p.trabajos[w.o].estrellas), ent(w.nivel, 5))), estreno: w.estreno === true && p.trabajos[w.o].dia !== p.dia };
 	p.garaje = leerGaraje(o.garaje); if (typeof o.monta === 'string' && o.monta in p.garaje) p.monta = o.monta;
 	p.mascotas = leerMascotas(o.mascotas); if (p.mascotas.some((m) => m.n === o.conmigo)) p.conmigo = o.conmigo; p.adornos = Array.isArray(o.adornos) ? [...new Set(o.adornos.filter((e) => ADORNO.has(e)))] : []; p.vuelta = dia(o.vuelta);
 	if (o.peces && typeof o.peces === 'object') for (const [k, v] of Object.entries(o.peces)) if (PEZ.has(k) && typeof v === 'number' && v > 0 && v < 1000) p.peces[k] = Math.round(v);
@@ -104,6 +107,12 @@ export function leerPartida(q: unknown, yo: string): Partida {
 }
 export const nombreLimpio = (n: unknown) => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 14) : '');
 
+/** Cobra un turno, entero o a medias: plata, estrellas y marcas. */
+export function cobrarTurno(p: Partida, o: Oficio, puntaje: number, nivel: number, estreno: boolean, entero: boolean) {
+	const m = p.trabajos[o], q = Math.max(0, Math.min(1, puntaje)), antes = nivelDe(m.estrellas), paga = (entero ? pagaDe : pagaAlSalir)(q, nivel, estreno), estrellas = estrellasDe(q), record = m.veces > 0 && q > m.mejor + 0.001;
+	p.turno = null; if (entero || q > 0) m.veces++; m.estrellas += estrellas; m.mejor = Math.max(m.mejor, q); if (estrellas) m.dia = p.dia; p.dinero += paga;
+	return { paga, estrellas, record, subio: nivelDe(m.estrellas) > antes };
+}
 /** Si ya es suyo: una prenda, un peinado, un tinte o el estuche. */
 export const tieneRopa = (p: Partida, id: string) => !precioDe(id) || p.ropa.includes(id);
 /** Compra una prenda o algo de la peluquería. Devuelve si alcanzó. */
