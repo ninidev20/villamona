@@ -1,5 +1,5 @@
 // El Worker de las salas. Las casas juntan a quienes traen el mismo código; las plazas, a gente al azar. No guarda
-// nada: ni nombres, ni casas, ni quién estuvo. SIN ENCENDER: encenderlo se decide aparte.
+// nada: ni nombres, ni casas, ni quién estuvo.
 import { DurableObject } from 'cloudflare:workers';
 import { type Enchufe, type Ficha, Portero, Reparto } from './reglas';
 interface Entorno { CASAS: EspacioNube<object>; PLAZAS: EspacioNube<object>; PUERTA: EspacioNube<Puerta>; ASSETS: { fetch(r: Request): Promise<Response> } }

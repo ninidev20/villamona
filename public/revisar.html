@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Villamona: revisar la conexión</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#7fdad2;color:#33214f;font:700 17px/1.4 system-ui,sans-serif}main{background:#fff6e6;padding:22px 26px;margin:14px;max-width:440px;box-shadow:0 0 0 4px #33214f}h1{font-size:25px;margin:0 0 6px}ul{padding:0;list-style:none;display:grid;gap:7px}li::before{content:"… "}li.si::before{content:"✓ ";color:#0f7f78}li.no::before{content:"✗ ";color:#c7263f}a{color:inherit}</style></head>
+<body><main><h1>Revisar la conexión</h1><p>Esta página prueba lo que hace falta para jugar con otras personas.</p><ul id="l"></ul><p id="f" role="status">Probando…</p><p><a href="./">Volver a Villamona</a></p></main>
+<script>
+// Prueba las salas con dos visitantes de mentira, en un código al azar para no molestar a nadie. No guarda nada.
+const base = location.pathname.replace(/\/[^/]*$/, ''), ws = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}`, letras = (l) => [...l].map((v) => 'abcdefghjkmnpqrstuvwxyz23456789'[v % 31]).join(''), azar = (n) => letras(crypto.getRandomValues(new Uint8Array(n)));
+const entra = (r) => new Promise((s, f) => { const w = new WebSocket(ws + r), o = []; w.onmessage = (e) => { try { o.push(JSON.parse(e.data)); } catch {} }; w.onopen = () => s({ w, o }); w.onclose = (e) => f(new Error(`cerró ${e.code}`)); setTimeout(() => f(new Error('no contestó')), 8000); });
+const hasta = async (f) => { for (let k = 0; k < 80; k++) { if (f()) return; await new Promise((r) => setTimeout(r, 100)); } throw new Error('no llegó'); };
+const lista = document.getElementById('l'); let malas = 0;
+const paso = async (t, f) => { const li = document.createElement('li'); li.textContent = t; lista.append(li); try { await f(); li.className = 'si'; } catch (e) { malas++; li.className = 'no'; li.textContent = `${t}: ${e.message}`; } };
+(async () => {
+	await paso('El dibujo en 3D', async () => { if (!document.createElement('canvas').getContext('webgl2')) throw new Error('este navegador no tiene WebGL 2'); });
+	await paso('La puerta de las plazas', async () => { const q = await (await fetch(`${base}/plaza`, { cache: 'no-store' })).json(); if (!/^[a-z0-9]{8}$/.test(q.codigo)) throw new Error('contestó otra cosa'); });
+	await paso('Dos personas se ven en una plaza', async () => { const c = azar(8), a = await entra(`/plaza/${c}`), b = await entra(`/plaza/${c}`); a.w.send(JSON.stringify({ e: { nn: [1, 1], l: 'centro', x: 1, z: 6 } })); b.w.send(JSON.stringify({ e: { nn: [2, 2], l: 'centro', x: 2, z: 6 } })); await hasta(() => a.o.some((q) => q.e) && b.o.some((q) => q.e)); a.w.close(); b.w.close(); });
+	await paso('Un amigo entra a una casa por su enlace', async () => { const clave = azar(24), h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`villamona:${clave}`))), c = letras(h.slice(0, 8)), d = await entra(`/sala/${c}?d=${clave}`), v = await entra(`/sala/${c}`); d.w.send(JSON.stringify({ e: { d: 1, n: 'Casa', l: 'casa', x: 0, z: 0 } })); v.w.send(JSON.stringify({ e: { n: 'Visita', l: 'casa', x: 1, z: 0 } })); await hasta(() => v.o.some((q) => q.e) && d.o.some((q) => q.e)); d.w.close(); v.w.close(); });
+	document.getElementById('f').textContent = malas ? 'Algo no anda. Recarga en un rato o prueba con otra red.' : 'Todo anda bien.';
+})();
+</script></body></html>
