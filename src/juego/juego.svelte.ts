@@ -584,7 +584,7 @@ export class Juego {
 			if (this.p.guia === 3) this.guia(4);
 			return;
 		}
-		const dichos = v.saludos.filter((s) => !/\bsol\b/.test(s) || (!this.moja && enHora(this.hora, [7, 18]))), saludo = dichos[Math.floor(Math.random() * dichos.length)];
+		const dichos = v.saludos.filter((s) => !/\b(sol|sun)\b/.test(s) || (!this.moja && enHora(this.hora, [7, 18]))), saludo = dichos[Math.floor(Math.random() * dichos.length)];
 		if (e) { di(`${saludo} Veo que ya tienes un encargo de ${VECINO.get(e.de)!.nombre}.`, [...(tienda ? [tienda] : []), ...curro.map((c) => ({ ...c, principal: !tienda })), cerrar]); return; }
 		const cap = this.cuento(id); if (cap && !sinCuento) { this.contar(cap, 0, di); return; }
 		const s = siguiente(id, this.p.hechos, this.completa ? undefined : encargosEnDemo(id));
