@@ -11,7 +11,7 @@ test('no dice un precio: lo pregunta, y mientras no se venda dice «Muy pronto»
 	expect(es).toContain('Muy pronto'); expect(en).toContain('Coming soon');
 });
 test('cada foto y cada enlace a otra página existe', () => {
-	for (const h of [es, en]) for (const [, id] of h.matchAll(/\/(\w+)\.webp/g)) expect(existsSync(`src/venta/fotos/${id}.webp`)).toBe(true);
+	for (const h of [es, en]) for (const [, id] of h.matchAll(/\/(\w+)\.webp/g)) expect(existsSync(`src/venta/tomas/${id}.webp`)).toBe(true);
 	const ruta = (l: 'es' | 'en') => new URL(RUTAS[l].replace('index.html', ''), 'https://x/v/'); const va = (h: string, l: 'es' | 'en') => new URL(h.match(/<a href="([^"]*)" hreflang/)![1], ruta(l)).href;
 	expect(va(es, 'es')).toBe(ruta('en').href); expect(va(en, 'en')).toBe(ruta('es').href);
 });

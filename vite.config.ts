@@ -45,7 +45,7 @@ function enUnaPagina(partida: boolean, idiomas: boolean): Plugin {
 	};
 }
 /** La página de venta, en los dos idiomas, con sus fotos y sus letras. */
-const paginaDeVenta = (): Plugin => ({ name: 'casas:venta', apply: 'build', applyToEnvironment: (e) => e.name === 'client', generateBundle() { for (const l of Object.keys(RUTAS) as Lengua[]) this.emitFile({ type: 'asset', fileName: RUTAS[l], source: pagina(l) }); for (const f of readdirSync('src/venta/fotos')) this.emitFile({ type: 'asset', fileName: `completo/${f}`, source: readFileSync(`src/venta/fotos/${f}`) }); for (const f of ['jersey', 'nunito']) this.emitFile({ type: 'asset', fileName: `completo/${f}.woff2`, source: readFileSync(`src/arte/${f}.woff2`) }); } });
+const paginaDeVenta = (): Plugin => ({ name: 'casas:venta', apply: 'build', applyToEnvironment: (e) => e.name === 'client', generateBundle() { for (const l of Object.keys(RUTAS) as Lengua[]) this.emitFile({ type: 'asset', fileName: RUTAS[l], source: pagina(l) }); for (const f of readdirSync('src/venta/tomas')) this.emitFile({ type: 'asset', fileName: `completo/${f}`, source: readFileSync(`src/venta/tomas/${f}`) }); for (const f of ['jersey', 'nunito']) this.emitFile({ type: 'asset', fileName: `completo/${f}.woff2`, source: readFileSync(`src/arte/${f}.woff2`) }); } });
 const RUTA = 'villamona', VERSION = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
 /** Cloudflare recibe /villamona/… y busca el archivo en esa misma ruta: se mueven a su subcarpeta (de Pumzaka). */
 function bajoLaRuta(): Plugin {
