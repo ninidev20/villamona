@@ -2,8 +2,8 @@
 // y llama a estos métodos.
 import { untrack } from 'svelte';
 import { barrio, espuma, mata, miCasa } from '../motor/barrio';
-import { centro, torre } from '../motor/centro';
-import { boteCasa, boya, boyaGrande, cabana, cerro, FOGATA, TELESCOPIO, TRONCOS, ALTO3 } from '../motor/cerro';
+import { ALTO3, FOGATA, TELESCOPIO, TRONCOS } from '../motor/plano3';
+import { Forma } from '../motor/forma';
 import { entero, PUESTO } from '../motor/vehiculos';
 import { AGUAS, BOYAS, FONDO_BAHIA, navegable, NIVEL } from './bahia';
 import { Manada } from './manada';
@@ -15,7 +15,7 @@ import { MONTADO, type Gesto } from '../motor/animar';
 import { interior, type Pieza } from '../motor/interior';
 import { T } from '../motor/losas';
 import { giroXYZ, hacia, topar, uno } from '../motor/mates';
-import { mueble } from '../motor/muebles';
+import { hayMolde, mueble } from '../motor/muebles';
 import { FOTOS, LISA, Pintor, Quads, rgb, tintas, type Escena, type Figura, type Luz, type Malla } from '../motor/pintor';
 import { leerFoto, LADO_FOTO, revelar, type Filtro } from './foto';
 import { Desfile } from './desfile.svelte';
@@ -142,13 +142,13 @@ export class Juego {
 	get sitio(): Sitio { return this.lugar === 'muebleria' || this.lugar === 'ropa' ? SITIOS[this.lugar] : sitioDe(this.hogar); }
 	/** La vivienda por dentro, aunque uno esté en la calle. */
 	get dentro(): Sitio { return sitioDe(this.hogar); }
-	mallaCasa(t: Vivienda): Malla { let m = this.fachadas.get(t); if (!m) { m = this.pintor.malla(t === 'apto' ? torre() : t === 'cabana' ? cabana() : t === 'bote' ? boteCasa() : miCasa(t)); this.fachadas.set(t, m); } return m; }
+	mallaCasa(t: Vivienda): Malla { let m = this.fachadas.get(t); if (!m) { m = t === 'apto' ? this.moldear((q) => q.torre()) : t === 'cabana' ? this.moldear((q) => q.cabana()) : t === 'bote' ? this.moldear((q) => q.boteCasa()) : this.pintor.malla(miCasa(t)); this.fachadas.set(t, m); } return m; }
 	/** El barrio donde estoy, o al que da la puerta de donde estoy. */
 	get afuera(): Fuera { return esFuera(this.lugar) ? this.lugar : this.lugar === 'casa' ? VIVIENDAS[this.hogar.tipo].barrio : 'calle'; }
 	/** Lo que hay al aire libre donde estoy; nada si estoy adentro. */
 	get calle(): FichaBarrio | null { return esFuera(this.lugar) ? BARRIOS[this.lugar] : null; }
 	private suelo(x: number, z: number) { return this.calle?.suelo(x, z) ?? 0; }
-	private mallaBarrio(b: Fuera): Figura { let q = this.suelos.get(b); if (!q) { q = { malla: this.pintor.malla(b === 'centro' ? centro() : b === 'cerro' ? cerro() : barrio()), huesos: uno(), tintas: tintas([]) }; this.suelos.set(b, q); } return q; }
+	private mallaBarrio(b: Fuera): Figura { let q = this.suelos.get(b); if (!q) { q = { malla: b === 'centro' ? this.moldear((m) => m.centro()) : b === 'cerro' ? this.moldear((m) => m.cerro()) : this.pintor.malla(barrio()), huesos: uno(), tintas: tintas([]) }; this.suelos.set(b, q); } return q; }
 	/** En qué voy montado, si voy. */
 	get montado(): Vehiculo | '' { if (this.navega) return 'lancha'; return this.calle && this.p.monta && !this.sentado && !this.trabajo && MONTADO.has(this.yo.gesto) ? this.p.monta : ''; }
 	get casaAqui(): Casa { return this.lugar === 'muebleria' || this.lugar === 'ropa' ? TIENDAS[this.lugar] : this.hogar; }
@@ -157,7 +157,13 @@ export class Juego {
 	get puedoDecorar() { return !this.ajena || this.decoran; }
 	get encargo(): Encargo | null { return this.p.encargo ? (ENCARGO.get(this.p.encargo.id) ?? null) : null; }
 	get avance(): [number, number] | null { const e = this.encargo; return e ? avance(e.pide, this.p.aspecto, this.p.casa, this.p.encargo!.regadas.length, !!this.montado) : null; }
-	get mallaDe() { return (id: string) => { let m = this.mallas.get(id); if (!m) { m = this.pintor.malla(mueble(id)); this.mallas.set(id, m); } return m; }; }
+	/** Los moldes que llegan después. Quien pide uno antes de tiempo recibe una malla vacía, que se llena sola al llegar. */
+	private mundo: typeof import('../motor/mundo') | null = null;
+	private porMoldear: [Malla, (m: typeof import('../motor/mundo')) => Forma][] = [];
+	private traeM: Promise<boolean> | null = null;
+	traerMundo(): Promise<boolean> { return (this.traeM ??= import('../motor/mundo').then((m) => { this.mundo = m; for (const [q, f] of this.porMoldear) Object.assign(q, this.pintor.malla(f(m))); this.porMoldear = []; return true; }, () => { this.traeM = null; return false; })); }
+	private moldear(f: (m: typeof import('../motor/mundo')) => Forma): Malla { if (this.mundo) return this.pintor.malla(f(this.mundo)); const n = new Forma(), q = (n.caja(0, 0, 0, 0, 0, 0, 0), this.pintor.malla(n)); this.porMoldear.push([q, f]); void this.traerMundo(); return q; }
+	get mallaDe() { return (id: string) => { let m = this.mallas.get(id); if (!m) { m = hayMolde(id) ? this.pintor.malla(mueble(id)) : this.moldear(() => mueble(id)); this.mallas.set(id, m); } return m; }; }
 
 	montar(c: HTMLCanvasElement) {
 		const yo = this;
@@ -177,11 +183,11 @@ export class Juego {
 		this.mMata = [this.pintor.malla(mata(false)), this.pintor.malla(mata(true))];
 		this.fMatas = MATAS.map(([x, z]) => ({ malla: this.mMata[1], huesos: giroXYZ(x, 0, z, 0, x, 0), tintas: tintas([]) }));
 		for (const v of VECINOS) { const a = new Actor(this.ropero, v.aspecto, v.nombre), p = puestoDe(v.id, this.hoy, this.hora), q: Vive = { a, ruta: 0, espera: 3 + Math.random() * 5, lugar: p.lugar, p, camino: [], sale: false, seco: true }; this.vecinos.set(v.id, q); this.asentar(q); }
-		this.retratos = new Retratos(this.pintor, this.ropero, this.mallaDe, (t) => this.mallaCasa(t));
+		this.retratos = new Retratos(this.pintor, this.ropero, this.mallaDe, (t) => this.mallaCasa(t), (id) => (this.mundo || (id && hayMolde(id)) ? null : this.traerMundo()));
 		this.yo.x = 0.6; this.yo.z = 2.5; this.yo.giro = this.yo.meta = 0.75;
 		this.medir();
 		const lazo = (ms: number) => { if (!this.vivo) return; requestAnimationFrame(lazo); const dt = Math.min(0.05, (ms - this.antes) / 1000 || 0.016); this.antes = ms; this.paso(dt, ms); };
-		requestAnimationFrame(lazo);
+		requestAnimationFrame(lazo); void this.traerMundo();
 		// El otro barrio se moldea cuando ya se está jugando: así cruzar no espera.
 		setTimeout(() => { if (this.vivo) this.mallaBarrio('centro'); }, 2500);
 		setTimeout(() => { if (this.vivo) this.mallaBarrio('cerro'); }, 5000);
@@ -218,6 +224,7 @@ export class Juego {
 	// ── Ir de un lugar a otro ──
 	ir(l: Lugar, yaMismo = false) { if (this.turno) this.dejarTurno();
 		if (this.cambioLugar > 0) return;
+		if (!this.mundo && !yaMismo && (l === 'centro' || l === 'cerro')) { void this.traerMundo().then((si) => (si ? this.ir(l) : this.decir('No llegó el barrio. Revisa tu conexión'))); return; }
 		const hace = () => {
 			const de = this.lugar; this.lugar = l; this.ruta = []; this.alLlegar = null; this.pararse(); this.cerca = null; this.panel = ''; this.sel = null; this.charla = null;
 			this.vel = [0, 0]; const naveg = this.navega && AGUAS[l as Fuera]; this.navega = !!naveg;
@@ -273,7 +280,7 @@ export class Juego {
 		const y = ALTO3.y; c('telescopio', 'Mirar por el telescopio', TELESCOPIO.x, y + 0.9, TELESCOPIO.z, 1.0, () => this.telescopio());
 		TRONCOS.forEach(([x, z, g], i) => { if (![...this.vecinos.values()].some((q) => q.lugar === 'cerro' && Math.hypot(q.a.x - x, q.a.z - z) < 0.5)) c(`k:${i}`, 'Sentarme en el tronco', x, y + 0.4, z, 0.95, () => this.sentarse(x, y + 0.34, z, g)); });
 		c('fogata', 'Asar un masmelo', FOGATA.x, y + 0.4, FOGATA.z, 1.15, () => { this.yo.meta = Math.atan2(FOGATA.x - this.yo.x, FOGATA.z - this.yo.z); this.yo.hacer('riega'); this.lluvia(FOGATA.x, y + 0.6, FOGATA.z, T.pBrillo, [0xffc23c, 0xff8a3c], 12); this.sonido.son('logro'); this.decir('Quedó doradito por fuera y nube por dentro'); });
-		c('corral', 'Conocer a las mascotas', -5.1, 0.5, 1.7, 1.5, () => this.abrirMascotas(true)); if (!this.p.garaje.lancha) c('verlancha', 'Ver la lancha', AGUAS.cerro!.sube[0], 0.5, AGUAS.cerro!.sube[1], 1.1, () => this.abrirGaraje(true));
+		c('corral', 'Ver mascotas', -5.1, 0.5, 1.7, 1.5, () => this.abrirMascotas(true)); if (!this.p.garaje.lancha) c('verlancha', 'Ver la lancha', AGUAS.cerro!.sube[0], 0.5, AGUAS.cerro!.sube[1], 1.1, () => this.abrirGaraje(true));
 	}
 	/** Mira al cielo si es de noche, y si no, a la bahía. */
 	private telescopio() { this.yo.meta = 0; this.sonido.son('foto'); if (this.hora > 18.6 || this.hora < 5.5) { this.alCielo = 5; this.decir(hayEstrellas(this.hoy, this.hora) ? 'Hoy el cielo está botando estrellas' : ['Esa de allá parece un pez', 'Tres en fila, como en la parada del bus', 'La luna tiene cara de que sabe algo'][this.hoy % 3]); } else { this.anteojo = 5.5; this.decir(['Un pelícano. Te vio primero', 'Allá va un barco, sin apuro', 'La islita tiene una sola palma y no presta'][this.hoy % 3]); } }
@@ -291,7 +298,7 @@ export class Juego {
 	private flota(l: Figura[], b: Fuera) {
 		const A = AGUAS[b]; if (!A) return; const t = this.t, n = tintas([]);
 		if (this.p.garaje.lancha && !this.navega) { const g = this.p.garaje.lancha, [x, z, r] = A.amarra; this.mLancha ??= this.pintor.malla(entero('lancha')); l.push({ malla: this.mLancha, huesos: giroXYZ(x, NIVEL + 0.02 + Math.sin(t * 1.3) * 0.025, z, Math.sin(t * 0.9) * 0.02, r, Math.sin(t * 1.1) * 0.035), tintas: tintas([undefined, { a: g.a, b: g.a, losa: -1, den: 32 }, { a: g.b, b: g.b, losa: -1, den: 32 }]) }); }
-		if (!this.navega) return; this.mPase ??= this.pintor.malla(boyaGrande()); this.mBoya ??= this.pintor.malla(boya());
+		if (!this.navega) return; this.mPase ??= this.moldear((m) => m.boyaGrande()); this.mBoya ??= this.moldear((m) => m.boya());
 		l.push({ malla: this.mPase, huesos: giroXYZ(A.cruza.x, NIVEL + Math.sin(t) * 0.05, A.cruza.z, 0, t * 0.3, Math.sin(t * 0.8) * 0.05), tintas: n }); if (b === 'cerro' && this.p.vuelta !== this.p.dia) BOYAS.forEach(([x, z], k) => { if (!this.boyas.includes(k)) l.push({ malla: this.mBoya!, huesos: giroXYZ(x, NIVEL + Math.sin(t * 1.4 + k) * 0.05, z, 0, t * 0.6 + k, Math.sin(t + k) * 0.08), tintas: n }); });
 	}
 	private mLancha: Malla | null = null;

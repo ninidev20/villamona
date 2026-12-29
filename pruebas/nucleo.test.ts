@@ -14,6 +14,7 @@ import { camino } from '../src/juego/caminos';
 import { huellaDe, Juntador, trozos } from '../src/juego/red';
 import { barrio, CAJAS, miCasa } from '../src/motor/barrio';
 import { mueble } from '../src/motor/muebles';
+import '../src/motor/mundo';
 import { centro, torre } from '../src/motor/centro';
 import * as piezas from '../src/motor/oficios2';
 import { entero } from '../src/motor/vehiculos';

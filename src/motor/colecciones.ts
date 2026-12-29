@@ -1,6 +1,7 @@
 // Las cinco colecciones y los muebles de patio. Mismas reglas que en muebles.ts: miran hacia +Z, con el origen
 // en el piso, y los de pared con la espalda en z = 0.
 import { P, type Color, type Forma } from './forma';
+import { aro, disco, estrella } from './formitas';
 import { T } from './losas';
 import { florecita, hojitas, mad, patas, tel, type Hace } from './muebles';
 const A = P(1), B = P(2), A2 = P(1, 0.82), B2 = P(2, 0.82), CR = 0xfff6e6, OS = 0x3a2c48, HO = 0x3f9d57, HO2 = 0x86cf5b, DO = 0xffcf5a, MA = 0xb97a45, ME = 0xc9d3dc;
@@ -11,15 +12,6 @@ export function tendida(f: Forma, w: number, l: number, y = 0.32, cobija: Color 
 	tel(f, () => { f.cojin(0, y + 0.03, l * 0.13, w + 0.05, 0.19, l * 0.76, cobija, 0.075, 3); });
 	f.cojin(0, y + 0.055, -l / 2 + l * 0.31, w + 0.055, 0.15, 0.15, CR, 0.06, 3);
 	for (let k = 0; k < almohadas; k++) f.en((k - (almohadas - 1) / 2) * w * 0.48, y + 0.14, -l / 2 + 0.22, 0.35, 0, 0, () => f.cojin(0, 0, 0, almohadas > 1 ? w * 0.44 : w * 0.66, 0.14, 0.33, CR, 0.07, 3));
-}
-/** Disco parado, mirando a +Z. */
-export const disco = (f: Forma, x: number, y: number, z: number, r: number, g: number, c: Color, n = 22) => f.en(x, y, z, Math.PI / 2, 0, 0, () => f.torno([[0, -g / 2], [r * 0.96, -g / 2], [r, -g / 4], [r, g / 4], [r * 0.96, g / 2], [0, g / 2]], c, n));
-/** Aro acostado de radio `R` y grueso `r`. */
-export const aro = (f: Forma, y: number, R: number, r: number, c: Color | Color[], n = 26) => { const p: [number, number][] = []; for (let k = 0; k <= 10; k++) { const g = (k / 10) * TAU - Math.PI / 2; p.push([R + Math.cos(g) * r, y + Math.sin(g) * r]); } f.torno(p, c, n); };
-/** Estrella gorda de cinco puntas, mirando a +Z. */
-export function estrella(f: Forma, x: number, y: number, z: number, r: number, g: number, c: Color) {
-	const pt = (k: number) => { const q = (k / 10) * TAU + Math.PI / 2, e = k % 2 ? r * 0.5 : r; return [x + Math.cos(q) * e, y + Math.sin(q) * e]; };
-	for (const s of [1, -1]) for (let k = 0; k < 10; k++) { const a = pt(k), b = pt(k + 1), i = f.v.length / 16; f.vert(x, y, z + s * g, 0, 0, s, c); for (const q of [a, b]) f.vert(q[0], q[1], z, (q[0] - x) / r * 0.8, (q[1] - y) / r * 0.8, s, c); f.i.push(i, i + (s > 0 ? 1 : 2), i + (s > 0 ? 2 : 1)); }
 }
 const nubecita = (f: Forma, x: number, y: number, z: number, k: number, c: Color) => { for (const [a, b, d, r] of [[0, 0, 0, 0.2], [-0.2, -0.04, 0.02, 0.15], [0.2, -0.05, 0, 0.16], [0.08, 0.1, -0.02, 0.15], [-0.1, 0.08, 0, 0.14], [0.32, -0.09, 0, 0.1], [-0.32, -0.08, 0, 0.1]]) f.bola(x + a * k, y + b * k, z + d * k, r * k, c, 0.86, 0.8, 12); };
 function lapiz(f: Forma, x: number, y: number, z: number, h: number, r: number, c: Color) { f.en(x, y, z, 0, 0, 0, () => { f.torno([[0, 0], [r * 0.92, 0], [r * 0.92, r * 0.8]], 0xff86ad, 6, false); f.torno([[r * 1.02, r * 0.8], [r * 1.02, r * 1.6]], ME, 10, false); f.torno([[r, r * 1.6], [r, h - r * 2.4]], c, 6, false); f.torno([[r, h - r * 2.4], [r * 0.34, h - r * 0.6]], 0xf0d3a4, 6, false); f.torno([[r * 0.34, h - r * 0.6], [0, h]], c, 6, false); }); }

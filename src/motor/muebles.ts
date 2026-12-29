@@ -2,10 +2,6 @@
 // espalda en z = 0. Las tintas 1 y 2 son los dos colores que escoge quien juega.
 import { Forma, P, type Color } from './forma';
 import { T } from './losas';
-import { COLECCIONES } from './colecciones';
-import { COLECCIONES2 } from './colecciones2';
-import { COLECCIONES3 } from './colecciones3';
-import { RECUERDOS } from './recuerdos';
 const A = P(1), B = P(2), A2 = P(1, 0.82), B2 = P(2, 0.82), CR = 0xfff6e6, OS = 0x3a2c48, HO = 0x3f9d57, DO = 0xffcf5a;
 /** Tinta 3: el color del cielo, para ventanas y espejos. */
 const CI = P(3);
@@ -90,4 +86,7 @@ export function hojitas(f: Forma, y: number, n: number, l: number, c: number) { 
 export function florecita(f: Forma, x: number, y: number, z: number, c: number, r: number, otro?: number) { const col = otro ?? (c === 2 ? B : c); for (let e = 0; e < 5; e++) { const q = (e / 5) * Math.PI * 2; f.bola(x + Math.cos(q) * r * 0.75, y, z + Math.sin(q) * r * 0.75, r * 0.56, col, 0.55, 1, 7); } f.bola(x, y + r * 0.2, z, r * 0.4, 0xffcf5a, 0.8, 1, 7); }
 const hornilla = (f: Forma, x: number, z: number) => f.en(x, 0.73, z, 0, 0, 0, () => f.torno([[0.09, 0], [0.09, 0.012], [0.065, 0.014], [0.06, 0.004], [0.04, 0.004], [0.035, 0.013], [0, 0.013]], 0x6a5a78, 14, false));
 
-export function mueble(id: string): Forma { const f = new Forma(); (HACE[id] ?? COLECCIONES[id] ?? COLECCIONES2[id] ?? COLECCIONES3[id] ?? RECUERDOS[id] ?? HACE.banqueta)(f); return f; }
+/** Los moldes que llegan después, en `mundo.ts`. */
+export const LEJOS: Record<string, Hace> = {};
+export const hayMolde = (id: string) => id in HACE || id in LEJOS;
+export function mueble(id: string): Forma { const f = new Forma(); (HACE[id] ?? LEJOS[id] ?? HACE.banqueta)(f); return f; }

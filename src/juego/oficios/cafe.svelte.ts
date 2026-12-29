@@ -1,6 +1,6 @@
 // El café: caminar entre la barra y las mesas de la terraza, con dos manos y gente sentada esperando.
 import { bandeja, humo, maquina, plato } from '../../motor/oficios2';
-import { CAFE, MESAS } from '../../motor/centro';
+import { CAFE, MESAS } from '../../motor/plano2';
 import { escala, giroXYZ, hacia, por } from '../../motor/mates';
 import { tintas, type Figura, type Luz, type Malla } from '../../motor/pintor';
 import { T } from '../../motor/losas';

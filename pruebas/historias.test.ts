@@ -4,6 +4,7 @@ import { BARRIOS } from '../src/juego/barrios';
 import type { Forma } from '../src/motor/forma';
 import { BAILE, decorado } from '../src/motor/fiestas';
 import { mueble } from '../src/motor/muebles';
+import '../src/motor/mundo';
 import { ANO, climaDe, fiestaDe, FIESTAS, hayEstrellas, hayMercado, horasDeLluvia, lluvia, proximos } from '../src/nucleo/calendario';
 import type { Barrio } from '../src/nucleo/casa';
 import { capituloDe, capitulosDe, HISTORIAS, PIDE_CAP } from '../src/nucleo/historias';

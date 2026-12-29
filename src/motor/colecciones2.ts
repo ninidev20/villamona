@@ -1,7 +1,8 @@
 // Las colecciones del centro: café, frutas, ruedas y vivero. Mismas reglas que en muebles.ts.
 import { P, type Color, type Forma } from './forma';
 import { T } from './losas';
-import { aro, disco, tendida } from './colecciones';
+import { tendida } from './colecciones';
+import { aro, disco } from './formitas';
 import { florecita, hojitas, mad, patas, tel, type Hace } from './muebles';
 const A = P(1), B = P(2), A2 = P(1, 0.82), B2 = P(2, 0.82), CR = 0xfff6e6, OS = 0x3a2c48, HO = 0x3f9d57, HO2 = 0x86cf5b, DO = 0xffcf5a, MA = 0xb97a45, ME = 0xc9d3dc, TAU = Math.PI * 2;
 /** Llanta parada, mirando a +Z o acostada. */

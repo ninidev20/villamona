@@ -16,9 +16,10 @@ function enUnaPagina(partida: boolean): Plugin {
 		generateBundle(_o, b) {
 			const pagina = b['index.html']; if (pagina?.type !== 'asset') return; let h = String(pagina.source); const escapa = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 			for (const [n, a] of Object.entries(b)) if (n.endsWith('.css') && a.type === 'asset') { h = h.replace(new RegExp(`<link[^>]*${escapa(n)}[^>]*>`), ''); h = h.replace('</head>', () => `<style>${a.source}</style>\n</head>`); delete b[n]; }
+			const entradas = new Set(Object.values(b).flatMap((a) => (a.type === 'chunk' && a.isEntry ? [a.fileName] : [])));
 			for (const [n, a] of Object.entries(b)) if (a.type === 'chunk') {
 				if (/import\.meta|^export |\nexport /.test(a.code)) this.error('El código de la página no puede ser un módulo');
-				if (!a.isEntry) { if (!partida) this.error(`Sobra un pedazo: ${n}`); a.code = `__pone(${JSON.stringify(n.split('/').pop())},function(require,exports){"use strict";${a.code}\n});`; continue; }
+				if (!a.isEntry) { if (!partida) this.error(`Sobra un pedazo: ${n}`); const ajeno = a.imports.find((i) => !entradas.has(i)); if (ajeno) this.error(`${n} necesita ${ajeno}, y nadie lo trae antes`); a.code = `__pone(${JSON.stringify(n.split('/').pop())},function(require,exports){"use strict";${a.code}\n});`; continue; }
 				const donde = n.replace(/[^/]*$/, ''), trae = partida ? `const __m={},__q={},require=(n)=>__m[n.split("/").pop()]??exports,__trae=(n)=>{const k=n.split("/").pop();return __m[k]?Promise.resolve(__m[k]):__q[k]??=new Promise((s,f)=>{const e=document.createElement("script");e.src=${JSON.stringify(`./${donde}`)}+k;e.onload=()=>s(__m[k]);e.onerror=()=>{delete __q[k];e.remove();f(new Error(k))};document.head.append(e)})};globalThis.__pone=(k,f)=>{const x={};f(require,x);__m[k]=x};` : '';
 				h = h.replace(new RegExp(`<script[^>]*${escapa(n)}[^>]*></script>`), '').replace('</body>', () => `<script>(()=>{"use strict";const exports={};${trae}${a.code.replace(/<\/script/g, '<\\/script')}})()</script>\n</body>`); delete b[n];
 			}

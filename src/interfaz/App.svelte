@@ -91,7 +91,7 @@
 	.negro { position: absolute; inset: 0; background: var(--tinta); opacity: 0; pointer-events: none; transition: opacity 0.2s; } .negro.si { opacity: 1; }
 	.falla { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; } .falla div { padding: 20px; }
 	@media (orientation: portrait) { .modos { justify-content: center; } .titulo { left: 0; right: 0; top: calc(6vh + var(--a)); transform: none; text-align: center; max-width: none; padding: 0 10px; } h1 { font-size: min(25vw, 150px); } .titulo p { margin: 24px 0 14px; } .jugar { margin: 0; } .tarea { top: calc(74px + var(--a)); } .aviso { top: calc(140px + var(--a)); } }
-	@media (max-height: 480px) { .aviso { top: calc(74px + var(--a)); } }
+	@media (max-height: 480px) { .aviso { top: calc(132px + var(--a)); } }
 	@media (max-width: 480px) { .cam { display: none; } .camb { display: inline-flex; } }
 	@media (max-width: 440px) { .hora span { display: none; } .hora { padding: 11px; } .palanca { left: calc(66px + var(--i)); } }
 	@media (max-width: 345px) { .izq .hora { display: none; } .diab { display: inline-flex; } }

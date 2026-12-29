@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { AGUAS, BOYAS, navegable } from '../src/juego/bahia';
 import { BARRIOS } from '../src/juego/barrios';
-import { ALTO3, BANCAS3, ESCALERA, FOGATA, suelo3, TELESCOPIO } from '../src/motor/cerro';
+import { ALTO3, BANCAS3, ESCALERA, FOGATA, suelo3, TELESCOPIO } from '../src/motor/plano3';
 import type { Barrio } from '../src/nucleo/casa';
 import { VIVIENDAS, TIPOS } from '../src/nucleo/casa';
 import { azarDe } from '../src/nucleo/oficios/comun';

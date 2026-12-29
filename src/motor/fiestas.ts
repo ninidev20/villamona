@@ -1,7 +1,7 @@
 // Cómo se viste el barrio en cada fiesta: banderines de lado a lado y algo grande donde se baila.
 import { Forma, type Color } from './forma';
 import { T } from './losas';
-import { aro, disco, estrella } from './colecciones';
+import { aro, disco, estrella } from './formitas';
 import type { Barrio } from '../nucleo/casa';
 import type { FiestaId } from '../nucleo/calendario';
 const CR = 0xfff6e6, DO = 0xffcf5a, OS = 0x3a2c48, MA = 0xb97a45, RO = 0xef3f6b, TAU = Math.PI * 2;

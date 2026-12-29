@@ -1,7 +1,7 @@
 // Los barrios al aire libre: qué estorba, dónde se sienta uno, qué puertas hay y cómo se pasa de uno a otro.
 import { CAJAS, FAROLES, LIMITE, REDONDOS, suelo } from '../motor/barrio';
-import { ALTOS2, BANCAS2, CAJAS2, FAROLES2, LIMITE2, REDONDOS2 } from '../motor/centro';
-import { ALTOS3, BANCAS3, BOTE3, CAJAS3, FAROLES3, LIMITE3, REDONDOS3, suelo3 } from '../motor/cerro';
+import { ALTOS2, BANCAS2, CAJAS2, FAROLES2, LIMITE2, REDONDOS2 } from '../motor/plano2';
+import { ALTOS3, BANCAS3, BOTE3, CAJAS3, FAROLES3, LIMITE3, REDONDOS3, suelo3 } from '../motor/plano3';
 import type { Barrio as Fuera, Vivienda } from '../nucleo/casa';
 import type { Lugar } from './juego.svelte';
 export type { Fuera };
