@@ -25,9 +25,12 @@ try {
 	}
 	if (sola !== 'sola') {
 		// Dos personas que no se conocen, en la plaza.
-		const a = await abre({}, 'Lola'), c = await abre({}, 'Beto'); for (const p of [a, c]) await p.getByRole('button', { name: 'Con gente al azar' }).click();
+		const a = await abre({}, 'Lola'), c = await abre({}, 'Beto'), oido = new Set(); c.on('websocket', (w) => w.on('framereceived', (f) => { try { const q = JSON.parse(f.payload), e = q.e ?? q; if (typeof e.x === 'number') oido.add(`${e.x},${e.z}`); } catch { /* no es una posición */ } })); for (const p of [a, c]) await p.getByRole('button', { name: 'Con gente al azar' }).click();
 		const gente = async (p) => { await p.getByRole('button', { name: /amigos|gente/i }).last().click(); await p.getByText(/Hay \d+ de/).waitFor({ timeout: 40000 }); return (await p.getByText(/Hay \d+ de/).textContent()).trim(); };
-		await a.waitForTimeout(6000); cuenta(`plaza: ${await gente(a)}`); await gente(c); await foto(a, 'plaza-lista'); await boton(a, 'Cerrar').click(); await a.waitForTimeout(1500); await pintado(a, 'plaza'); await foto(a, 'plaza'); for (const p of [a, c]) await p.context().close();
+		await a.waitForTimeout(6000); cuenta(`plaza: ${await gente(a)}`); await gente(c); await foto(a, 'plaza-lista'); await boton(a, 'Cerrar').click(); await a.waitForTimeout(1500); await pintado(a, 'plaza'); await foto(a, 'plaza');
+		// Una camina y la otra la ve moverse.
+		await boton(c, 'Cerrar').click().catch(() => {}); oido.clear(); // Sin tarjeta de video el juego va a pocos cuadros por segundo: se le da tiempo, yendo y viniendo.
+		const t0 = Date.now(); for (let k = 0; oido.size < 6 && k < 12; k++) { const q = k % 2 ? 'KeyW' : 'KeyS'; await a.keyboard.down(q); await a.waitForTimeout(2500); await a.keyboard.up(q); } const s = ((Date.now() - t0) / 1000).toFixed(0); if (oido.size < 6) mal.push(`plaza: Beto ve casi quieta a Lola, ${oido.size} posiciones en ${s} s`); else cuenta(`plaza: Beto vio caminar a Lola, ${oido.size} posiciones en ${s} s`); for (const p of [a, c]) await p.context().close();
 		// Un amigo que entra con el enlace de la casa.
 		const d = await abre({}, 'Lola'); await d.getByRole('button', { name: 'Con amigos' }).click(); if (await boton(d, 'Abrir mi casa').isVisible().catch(() => false) || !(await d.locator('.codigo').isVisible().catch(() => false))) { await boton(d, 'Abrir mi casa').waitFor({ timeout: 15000 }); await boton(d, 'Abrir mi casa').click(); }
 		const codigo = (await d.locator('.codigo').textContent({ timeout: 20000 })).trim(), v = await abre({}, 'Beto', `${url}#casa-${codigo}`); await v.locator('.jugar').click(); await d.locator('li', { hasText: 'Beto' }).waitFor({ timeout: 45000 }); await v.waitForTimeout(2500); await foto(v, 'visita'); await foto(d, 'casa-abierta'); cuenta('casa: Beto entró con el enlace y Lola lo ve en su lista');
