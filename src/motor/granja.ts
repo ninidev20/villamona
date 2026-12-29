@@ -82,9 +82,9 @@ export function monte(): Forma { const f = new Forma(); for (let k = 0; k < 9; k
 const SITIOS4 = [[-0.36, -0.28], [0.36, -0.28], [-0.36, 0.3], [0.36, 0.3]] as const;
 const ramo = (f: Forma, n: number, l: number, w: number, c: Color, alza: number, dobla = 0.25, de = 0) => { for (let k = 0; k < n; k++) f.en(0, 0, 0, 0, de + (k / n) * TAU, 0, () => f.en(0, 0, 0, -alza, 0, 0, () => f.hoja(l, w, c, dobla))); };
 export function brote(): Forma { const f = new Forma(); for (const [k, [x, z]] of SITIOS4.entries()) f.en(x, 0.09, z, 0, k * 1.3, 0, () => { f.palo([0, 0, 0], [0, 0.09, 0], 0.012, HO2, 5); for (const s of [0, Math.PI]) f.en(0, 0.09, 0, -0.5, s, 0, () => f.hoja(0.13, 0.07, 0xa8dc62, 0.2)); }); return f; }
-/** Las matas de cada cosa. Sin fruto es la mitad del camino. */
-export function siembra(id: string, fruto: boolean): Forma {
-	const f = new Forma(), cada = (g: (k: number) => void) => { for (const [k, [x, z]] of SITIOS4.entries()) f.en(x, 0.08, z, 0, k * 1.7, 0, () => g(k)); }, dos = (g: (k: number) => void) => { for (const [k, x] of [-0.37, 0.37].entries()) f.en(x, 0.08, k ? 0.06 : -0.04, 0, k * 2.1, 0, () => g(k)); };
+/** Las matas de cada cosa. Sin fruto es la mitad del camino; `una` es para los retratos. */
+export function siembra(id: string, fruto: boolean, una = false): Forma {
+	const f = new Forma(), cada = (g: (k: number) => void) => { if (una) { g(0); return; } for (const [k, [x, z]] of SITIOS4.entries()) f.en(x, 0.08, z, 0, k * 1.7, 0, () => g(k)); }, dos = (g: (k: number) => void) => { if (una) { g(0); return; } for (const [k, x] of [-0.37, 0.37].entries()) f.en(x, 0.08, k ? 0.06 : -0.04, 0, k * 2.1, 0, () => g(k)); };
 	const vara = (h: number, c: Color = 0x5fb457) => f.palo([0, 0, 0], [0, h, 0], 0.018, c, 6);
 	const flor = (y: number, n: number, r: number, l: number, c: Color, centro: Color, rc: number, alza = 0.35) => f.en(0, y, 0, 0.75, 0, 0, () => { for (let k = 0; k < n; k++) f.en(0, 0, 0, 0, (k / n) * TAU, 0, () => f.en(0, 0, r * 0.5, -alza, 0, 0, () => f.hoja(l, l * 0.55, c, 0.12))); f.bola(0, 0.02, 0, rc, centro, 0.6, 1, 10); });
 	switch (id) {

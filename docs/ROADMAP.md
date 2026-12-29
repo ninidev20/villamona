@@ -190,15 +190,18 @@ Lo pidió quien ya lo juega: hay poco contenido y por eso se deja de jugar. Va e
 **2. Mucho más contenido, en tandas con tema.** Muebles y cosas para la casa, cosas para las mascotas y piezas para el personaje. Propuesta: cada tanda trae de las tres, y conjuntos nuevos con lo suyo.
 - Primera tanda, «Cuidar y consentir» ✓ (0.23.0): 52 muebles, 18 adornos de mascota con sus camas, casitas y juguetes, 29 prendas, 4 peinados y 12 conjuntos. Van 252 muebles, 149 prendas y 32 peinados.
 - La ropa que no es de lo básico ahora llega aparte, con el barrio: así puede crecer sin que la primera carga pase de 300 KB. Lo que se ve primero es quien juega, con lo que ya llegó, y lo demás se le pone solo.
-- Después de la granja: lo que se hace con ella (cocina, mercado, flores en la casa) y más ropa.
+- Después de la granja: más muebles, cosas de mascota y ropa, en otra tanda con tema.
 - Demo: más o menos una de cada tres cosas de cada tanda. Lo demás se ve con candado.
 
-**3. La granja.** Un barrio más, con tu propia parcela: sembrar flores y cultivos, tener animales, vender lo que produce y mejorarla con lo ganado. Propuesta:
-- Nada se marchita ni se enferma: si un día no juegas, te espera lista. Regar solo hace que crezca antes.
+**3. La granja** ✓ (0.24.0). Un barrio más, al lado de la calle, con tu propia parcela. Decisiones propuestas:
+- Dieciséis siembras: diez cultivos y seis flores, en 24 camas. Se escoge la semilla y se siembra cama por cama, o todas las libres de una vez.
+- Nada se marchita ni se enferma: si un día no juegas, te espera lista. Regar solo hace que crezca el doble de rápido, y la lluvia también riega.
 - Lo que siembras crece con las horas del juego y también con las del reloj, para que haya algo listo al volver.
-- Vender en el puesto del camino, y encargos de vecinos que pagan mejor.
-- Mejoras: más tierra, riego solo, gallinero, corral y establo más grandes.
+- Gallinas, patos, ovejas, cabras y vacas, con el nombre que se les ponga. Dan huevos, lana, queso y leche; con el comedero lleno, más rápido. Una colmena da miel, y más si hay flores.
+- La cesta se vende en el puesto del camino. Los pedidos de los vecinos pagan más y suben la amistad.
+- Mejoras: tres veces más tierra, regadera grande, riego solo, gallinero, corral, establo y colmena.
 - Demo: la parcela chica, tres cultivos, una flor y las gallinas.
+- En grupo cada quien cuida la suya: los amigos no se ven dentro de la granja. Falta decidir si se puede visitar la de otro.
 
 **Ideas sin aprobar**: fiestas en casa, mascotas con trucos, museo, cocina y estaciones del año.
 

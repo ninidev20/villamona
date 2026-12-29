@@ -3210,10 +3210,12 @@
 	"Primero mejora: {}": "Improve this first: {0}",
 	"Sembrar la cama libre": "Plant the free bed",
 	"Sembrar las {} libres": "Plant all {0} free beds",
-	"Cada cama da {}, a {} cada uno. Tarda {} min, o {} si la riegas.": "Each bed gives {0}, at {1} each. It takes {2} min, or {3} if you water it.",
 	"{} quiere": "{0} wants",
 	"Da {} cada {} min": "Gives {0} every {1} min",
 	"Tiene algo para ti": "Has something for you",
 	"Ya está completo": "Already complete",
-	"Granja": "Farm"
+	"Granja": "Farm",
+	"por unidad": "each",
+	"Cada cama da {}, que valen {}. Tarda {} min, o {} si la riegas.": "Each bed gives {0}, worth {1}. It takes {2} min, or {3} if you water it.",
+	"Mi granja": "My farm"
 }

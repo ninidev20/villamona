@@ -10,7 +10,7 @@ export const PUERTA6 = 0.75;
 /** Donde queda el hueco para entrar. */
 export const entrada6 = (c: keyof typeof CERCOS6): [number, number] => { const [x0, z0, x1, z1, s] = CERCOS6[c]; return [s > 0 ? x1 : x0, (z0 + z1) / 2]; };
 export const CASITAS6 = { gallinero: [-11.3, -2.5], corral: [-11.3, 9.4], establo: [11.3, -2.4] } as const;
-export const FAROLES6: [number, number][] = [[-6.9, 8.95], [5.6, 8.95], [13.6, 8.95]];
+export const FAROLES6: [number, number][] = [[-6.9, 8.95], [5.6, 8.95], [11.4, 9.0]];
 export const BANCAS6: [number, number, number][] = [[0.4, 9.7, Math.PI], [9.6, 9.9, Math.PI]];
 /** Mangos: x, z, alto. */
 export const ARBOLES6: [number, number, number][] = [[3.6, 11.4, 2.9], [12.6, 11.6, 3.1], [-6.6, 11.9, 2.8]];

@@ -105,7 +105,7 @@ export class Juego {
 	completa = $state(deEntrada());
 	/** La ventana que cuenta qué trae el completo, y por qué salió. */
 	vende: { por: string } | null = $state(null);
-	verCompleta(por = '') { this.vende = { por }; this.charla = null; if (this.panel === 'charla') this.panel = ''; this.sonido.son('toque'); }
+	verCompleta(por = '') { this.vende = { por }; this.aviso = null; this.charla = null; if (this.panel === 'charla') this.panel = ''; this.sonido.son('toque'); }
 	/** Se puede ir a un barrio: el de siempre, el de la casa donde se vive o se visita, y el centro si es la plaza. */
 	abre(b: string): boolean { return this.completa || (b !== 'centro' && b !== 'cerro' && b !== 'playa') || [this.p.casa, this.hogar].some((c) => VIVIENDAS[c.tipo].barrio === b) || (b === 'centro' && !!this.sala?.plaza); }
 	vendeRopa(id: string) { return this.completa || ropaEnDemo(id); }

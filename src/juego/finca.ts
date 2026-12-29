@@ -96,7 +96,7 @@ export class Finca {
 	private pinta = new Map<string, Float32Array>(); private tinta(id: string, a: number, b: number) { const k = `${id}${a}${b}`; let q = this.pinta.get(k); if (!q) this.pinta.set(k, (q = tintas([undefined, u(a), u(b)]))); return q; }
 	/** Lo que se enseña en las ventanas: una siembra lista, un animal o lo que da. */
 	retrato(id: string): Figura[] {
-		const f = (m: string, g: () => Forma, t = this.nada, h = giroXYZ(0, 0, 0, 0, 0, 0)): Figura => ({ malla: this.malla(m, g), huesos: h, tintas: t }); if (PLANTA.has(id)) return [f(`${id}2`, () => siembra(id, true))]; if (id === 'miel') return [f('colmena', colmena)];
+		const f = (m: string, g: () => Forma, t = this.nada, h = giroXYZ(0, 0, 0, 0, 0, 0)): Figura => ({ malla: this.malla(m, g), huesos: h, tintas: t }); if (PLANTA.has(id)) return [f(`${id}u`, () => siembra(id, true, true))]; if (id === 'miel') return [f('colmena', colmena)];
 		if (BICHO.has(id)) { const [a, b] = COLOR[id][0], t = this.tinta(id, a, b), [y, z] = CUELLO6[id]; return [f(`${id}c`, () => animal(id, 'cuerpo'), t), f(`${id}h`, () => animal(id, 'cabeza'), t, giroXYZ(0, y, z, 0, 0.25, 0))]; } return [f(`da${id}`, () => regalito(id))];
 	}
 }
