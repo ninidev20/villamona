@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { loTiene } from '../src/juego/completa';
+import { leerQuien } from '../src/juego/cuenta';
 import { BARRIOS } from '../src/juego/barrios';
 import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../src/nucleo/demo';
 import { HISTORIAS } from '../src/nucleo/historias';
@@ -18,8 +19,10 @@ describe('la demo', () => {
 		const mal = [...ENCARGOS, ...HISTORIAS].filter((e) => encargoEnDemo(e) && !cumple(e.pide)).map((e) => e.id); expect(mal).toEqual([]);
 		expect(PRENDA.size).toBe(PRENDAS.length); expect(BARRIOS.calle.pasos.length).toBeGreaterThan(0);
 	});
-	test('la cuenta dice quién lo tiene, y lo que no se entiende no cambia nada', () => {
-		expect(loTiene({ cuenta: { juegos: ['zadkira', 'villamona'] } })).toBe(true); expect(loTiene({ cuenta: { juegos: ['zadkira'] } })).toBe(false); expect(loTiene({ cuenta: null })).toBe(false); expect(loTiene({ cuenta: {} })).toBe(false);
-		for (const q of [null, undefined, 'x', { error: 'x' }, 3]) expect(loTiene(q)).toBe(null);
+	test('la cuenta dice quién lo tiene, y lo que no se entiende no cambia nada', async () => {
+		const dice = async (r: unknown) => loTiene(await leerQuien(r)); expect(await dice({ cuenta: { juegos: ['zadkira', 'villamona'] } })).toBe(true); for (const c of [{ juegos: ['zadkira'] }, null, {}]) expect(await dice({ cuenta: c })).toBe(false);
+		for (const q of [null, undefined, 'x', { error: 'x' }, 3]) expect(await dice(q)).toBe(null);
+		// En el aparato no queda el correo, solo un código que distingue cuentas.
+		const q = (await leerQuien({ cuenta: { correo: 'Ana@Ejemplo.com', nombre: 'Ana', juegos: [] } }))!; expect(q.de).toMatch(/^[0-9a-f]{12}$/); expect(q.de).toBe((await leerQuien({ cuenta: { correo: 'ana@ejemplo.com' } }))!.de);
 	});
 });

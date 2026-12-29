@@ -184,7 +184,11 @@ Va antes que lo que queda de la etapa 7. Cada punto sale en su propia versión.
 - Opciones completas: volumen por separado, tamaño de letra, menos movimiento, colores que se distinguen sin depender del color, zurdos y teclas que se cambian.
 - Música propia para cada barrio y hora, y sonido para cada cosa que se toca.
 - Rendimiento: 60 cuadros por segundo en computadora y 30 o más en un teléfono modesto.
-- Guardado a prueba de fallos: copia de respaldo, aviso si el navegador no deja guardar y partida que se lleva a otro aparato.
+- Guardado a prueba de fallos: copia de respaldo, aviso si el navegador no deja guardar y partida que se lleva a otro aparato. **Ya está (0.14.0):**
+  - Quien entra a su cuenta de ninidev20.dev lleva su partida a cualquier aparato. Se sube sola cada minuto y al esconder la página; el juego nunca espera por eso.
+  - Solo se escoge en silencio cuando una partida sale de la otra. Si hay dos distintas, se enseñan las dos y decide la persona.
+  - Nada se pisa sin copia: la que no se escoge queda apartada y se vuelve a ella desde los ajustes. «Empezar de nuevo» también la aparta.
+  - Si lo guardado se daña, abre con el respaldo de la última vez. Con dos pestañas abiertas, la vieja no pisa a la que se usa.
 
 **Está lista cuando** alguien que nunca lo ha visto llega solo a su primer encargo en menos de cinco minutos.
 

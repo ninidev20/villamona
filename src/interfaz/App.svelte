@@ -30,6 +30,7 @@
 	import Decorar from './Decorar.svelte';
 	import Icono from './Icono.svelte';
 	import Completa from './Completa.svelte';
+	import DosPartidas from './DosPartidas.svelte';
 	import { ES_DEMO } from '../juego/completa';
 	import Tienda from './Tienda.svelte';
 	import Vestir from './Vestir.svelte';
@@ -71,6 +72,7 @@
 	{#if libre || j.panel === 'persona'}<Persona {j} />{/if}
 	<Fiesta {j} />
 	{#if j.vende}<Completa {j} />{/if}
+	{#if j.dos}<DosPartidas {j} />{/if}
 	{#if aviso}<div class="aviso" class:alto={!!j.panel} role="status">{aviso}</div>{/if}
 {/if}
 <div class="negro" class:si={j.negro}></div>
