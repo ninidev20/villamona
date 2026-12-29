@@ -10,7 +10,7 @@ export function entradas(c: HTMLCanvasElement, j: Juego): () => void {
 	const pone = (id: number, x: number, y: number, boton: number, dedo: boolean) => {
 		j.sonido.despertar(); j.tactil = dedo;
 		if (j.trabajo) { if (dedos.size === 0 && boton === 0) { dedos.set(id, { que: 'trabajo', x, y, x0: x, y0: y, movio: false, boton, t: performance.now() }); if (j.turno?.fase === 'juego') j.trabajo.baja?.(x, y); } return; }
-		if (dedo && anda() && x < j.ancho * 0.42 && y > j.alto * 0.42 && ![...dedos.values()].some((d) => d.que === 'palanca')) { dedos.set(id, { que: 'palanca', x, y, x0: x, y0: y, movio: false, boton, t: performance.now() }); return; }
+		if (dedo && anda() && (j.p.ajustes.zurdo ? x > j.ancho * 0.58 : x < j.ancho * 0.42) && y > j.alto * 0.42 && ![...dedos.values()].some((d) => d.que === 'palanca')) { dedos.set(id, { que: 'palanca', x, y, x0: x, y0: y, movio: false, boton, t: performance.now() }); return; }
 		const mueble = boton === 0 && dedos.size === 0 && j.agarrar(x, y);
 		dedos.set(id, { que: mueble ? 'mueble' : 'mira', x, y, x0: x, y0: y, movio: false, boton, t: performance.now() });
 		if (dedos.size === 2 && ![...dedos.values()].some((d) => d.que !== 'mira')) { pellizco = separa(); medio = centro(); for (const d of dedos.values()) d.movio = true; }
@@ -51,9 +51,9 @@ export function entradas(c: HTMLCanvasElement, j: Juego): () => void {
 		if (escribe(e)) { if (e.code === 'Escape') (e.target as HTMLElement).blur(); return; }
 		// Con un botón escogido por teclado, Enter y espacio son del botón.
 		if ((e.code === 'Enter' || e.code === 'Space') && (e.target as HTMLElement)?.tagName === 'BUTTON') return;
-		if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; j.tactil = false; j.sonido.despertar(); j.tecla(e.code, true);
+		if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (e.repeat) return; j.tactil = false; j.sonido.despertar(); j.tecla(j.accion(e.code), true);
 	});
-	en(window, 'keyup', (e: KeyboardEvent) => { j.mayus = e.shiftKey; j.tecla(e.code, false); });
+	en(window, 'keyup', (e: KeyboardEvent) => { j.mayus = e.shiftKey; j.tecla(e.code, false); j.tecla(j.accion(e.code), false); });
 	en(window, 'blur', () => { j.soltarTeclas(); for (const id of [...dedos.keys()]) suelta(id, true); });
 	return () => quita.forEach((f) => f());
 }

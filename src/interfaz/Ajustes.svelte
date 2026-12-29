@@ -1,21 +1,29 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
 	import { NOMBRE, VERSION } from '../nombre';
+	import { cambiarTecla, nombreTecla, sirveTecla, TECLAS, teclaDe } from '../nucleo/teclas';
 	import Icono from './Icono.svelte';
 	let { j }: { j: Juego } = $props();
+	let cambia = $state('');
+	/** Espera la tecla nueva. Escape deja la que estaba. */
+	function oye(e: KeyboardEvent) { if (!cambia) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.code === 'Escape') { cambia = ''; return; } if (!sirveTecla(e.code)) return; j.p.ajustes.teclas = cambiarTecla($state.snapshot(j.p.ajustes.teclas), cambia, e.code); cambia = ''; j.guardarPronto(); }
+	const LETRA = [[1, 'Normal'], [1.15, 'Grande'], [1.3, 'Más grande']] as const, pon = <K extends keyof typeof j.p.ajustes>(k: K, v: (typeof j.p.ajustes)[K]) => { j.p.ajustes[k] = v; j.guardarPronto(); };
 	let copiado = $state(''), pega = $state(''), seguro = $state(false), verCodigo = $state(''); const apartada = j.hayApartada;
 	const vol = (k: 'sonido' | 'musica', v: number) => { j.p.ajustes[k] = v; if (k === 'sonido') j.sonido.volumen = v; else j.sonido.musica = v; j.sonido.ajustar(); if (k === 'sonido') j.sonido.son('toque'); j.guardarPronto(); };
 	async function copiar() { const t = j.copiarPartida(); try { await navigator.clipboard.writeText(t); copiado = 'Copiada. Pégala en el otro aparato.'; verCodigo = ''; } catch { verCodigo = t; copiado = 'Copia este texto:'; } }
 </script>
+<svelte:window onkeydowncapture={oye} />
 <div class="telon"><section class="cuadro" aria-label="Ajustes">
 	<header><h2>Ajustes</h2><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>
 	<div class="rueda cuerpo">
 		<label>Sonidos<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.sonido} oninput={(e) => vol('sonido', +e.currentTarget.value)} /></label>
 		<label>Música<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.musica} oninput={(e) => vol('musica', +e.currentTarget.value)} /></label>
 		<h3>Dibujo</h3><div class="fila">{#each [['auto', 'Automático'], ['alta', 'Más bonito'], ['baja', 'Más liviano']] as const as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.calidad === k} onclick={() => j.ponerCalidad(k)}>{n}</button>{/each}</div>
+		<h3>Letra</h3><div class="fila">{#each LETRA as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.letra === k} onclick={() => pon('letra', k)}>{n}</button>{/each}</div>
+		<h3>Movimiento</h3><div class="fila"><button class="boton chico" class:puesto={!j.quieto} onclick={() => pon('quieto', false)}>Todo</button><button class="boton chico" class:puesto={j.quieto} onclick={() => pon('quieto', true)}>Menos</button></div>
 		<h3>Controles</h3>
-		{#if j.tactil}<p>Arrastra a la izquierda para caminar y a la derecha para mirar. Toca a un vecino, una puerta o un mueble para usarlo. Pellizca para acercar.</p>
-		{:else}<dl><dt>W A S D</dt><dd>Caminar. También puedes hacer clic en el piso</dd><dt>E</dt><dd>Usar lo que tengas al lado</dd><dt>C</dt><dd>Decorar, dentro de la casa</dd><dt>V</dt><dd>Vestirte</dd><dt>H y B</dt><dd>Saludar y bailar</dd><dt>R, P y Supr</dt><dd>Al decorar: girar, pintar y guardar</dd></dl>{/if}
+		{#if j.tactil}<p>Arrastra {j.p.ajustes.zurdo ? 'a la derecha para caminar y a la izquierda' : 'a la izquierda para caminar y a la derecha'} para mirar. Toca a un vecino, una puerta o un mueble para usarlo. Pellizca para acercar.</p><div class="fila"><button class="boton chico" class:puesto={!j.p.ajustes.zurdo} onclick={() => pon('zurdo', false)}>Palanca a la izquierda</button><button class="boton chico" class:puesto={j.p.ajustes.zurdo} onclick={() => pon('zurdo', true)}>A la derecha</button></div>
+		{:else}<p>También puedes caminar con las flechas o con un clic en el piso. Toca una tecla de la lista para cambiarla.</p><ul>{#each TECLAS as [a, n] (a)}<li><span>{n}</span><button class="boton chico" class:puesto={cambia === a} aria-label="{n}: {nombreTecla(teclaDe(a, j.p.ajustes.teclas))}. Cambiar" onclick={() => (cambia = cambia === a ? '' : a)}>{cambia === a ? 'Toca la nueva' : nombreTecla(teclaDe(a, j.p.ajustes.teclas))}</button></li>{/each}</ul>{#if Object.keys(j.p.ajustes.teclas).length}<div class="fila"><button class="boton chico" onclick={() => pon('teclas', {})}>Dejar las de siempre</button></div>{/if}<p class="nota">Al decorar: R gira, P pinta y Supr guarda.</p>{/if}
 		{#if !j.completa}<h3>El juego completo</h3><div class="fila"><span>Estás jugando la demo.</span><button class="boton chico" onclick={() => j.verCompleta()}>Qué trae el completo</button></div>{/if}
 		<h3>Tu partida</h3>
 		{#if j.sinGuardar}<p class="ojo">Este navegador no está dejando guardar. Puede ser una ventana privada o falta de espacio. Copia tu partida antes de cerrar.</p>{/if}
@@ -36,6 +44,6 @@
 	label { display: grid; grid-template-columns: 90px 1fr; align-items: center; min-height: 44px; font-weight: 800; } input[type='range'] { width: 100%; accent-color: var(--mar2); height: 40px; touch-action: none; }
 	.ojo { background: #ffe1d6; padding: 8px 10px; font-weight: 800; margin: 0 0 8px; } .nota a { color: inherit; font-weight: 800; }
 	summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; } details p { margin: 0 0 8px; }
-	dl { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0; } dt { font: 400 21px/1.1 Jersey, monospace; } dd { margin: 0; }
+	ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 2px; } li { display: flex; align-items: center; gap: 8px; } li span { flex: 1; } li .boton { min-width: 52px; }
 	textarea, input[type='text'] { width: 100%; border: 3px solid var(--linea); border-radius: 0; background: #fff; padding: 8px; font-size: 16px; user-select: text; -webkit-user-select: text; } .pegar { flex-wrap: nowrap; margin-top: 6px; } .borrar { margin: 12px 0; }
 </style>

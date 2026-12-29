@@ -44,3 +44,12 @@ function alisar(p: [number, number][], libre: Libre): [number, number][] {
 	while (i < p.length - 1) { let j = p.length - 1; while (j > i + 1 && !recto(p[i], p[j])) j--; r.push(p[j]); i = j; }
 	return r.slice(1);
 }
+/** Desde una entrada, el punto al que se puede llegar más cercano a (x, z). Nulo si desde ahí no se sale a ningún lado. */
+export function alcanza(x0: number, z0: number, x: number, z: number, libre: Libre, tope = 9000): [number, number] | null {
+	const q: [number, number][] = [[Math.round(x0 / P), Math.round(z0 / P)]], v = new Set([q[0].join()]); if (!libre(q[0][0] * P, q[0][1] * P)) return null; let m: [number, number] | null = null, d0 = 1e9;
+	for (let n = 0; n < q.length && n < tope; n++) {
+		const [a, b] = q[n], d = Math.hypot(a * P - x, b * P - z); if (d < d0) { d0 = d; m = [a * P, b * P]; }
+		for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const c: [number, number] = [a + i, b + j], k = c.join(); if (!v.has(k) && libre(c[0] * P, c[1] * P)) { v.add(k); q.push(c); } }
+	}
+	return q.length > 12 ? m : null;
+}

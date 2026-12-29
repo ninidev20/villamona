@@ -17,12 +17,14 @@ const foto = (p, n) => p.screenshot({ path: `${sal}/${cual}-${n}.png` }), boton 
 /** Nada puede salirse de la pantalla. */
 const cabe = async (p, d) => { const l = await p.evaluate(() => [...document.querySelectorAll('button, h2, input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.closest('.rueda, .tira') && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1); }).map((e) => e.textContent.trim().slice(0, 24))); if (l.length) mal.push(`${d}: se sale ${l.join(', ')}`); };
 /** La foto tiene que traer un barrio dibujado, no una pantalla lisa. */
-const pintado = async (p, d) => { const f = (await p.screenshot()).toString('base64'), n = await p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 64, 64); const q = x.getImageData(0, 0, 64, 64).data, s = new Set(); for (let k = 0; k < q.length; k += 4) s.add((q[k] >> 4) * 256 + (q[k + 1] >> 4) * 16 + (q[k + 2] >> 4)); return s.size; }, f); if (n < 60) mal.push(`${d}: casi no hay dibujo, ${n} colores`); return n; };
+const colores = async (p) => { const f = (await p.screenshot()).toString('base64'), n = await p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 64, 64); const q = x.getImageData(0, 0, 64, 64).data, s = new Set(); for (let k = 0; k < q.length; k += 4) s.add((q[k] >> 4) * 256 + (q[k + 1] >> 4) * 16 + (q[k + 2] >> 4)); return s.size; }, f); return n; };
+/** Una máquina sin tarjeta gráfica puede tardar en el primer dibujo: se mira hasta diez segundos, y se dice cuánto tardó. */
+const pintado = async (p, d) => { let n = 0; for (let k = 0; k < 10; k++) { n = await colores(p); if (n >= 60) { if (k) cuenta(`${d}: el dibujo tardó ${k} s de más`); return n; } await p.waitForTimeout(1000); } mal.push(`${d}: casi no hay dibujo, ${n} colores`); return n; };
 try {
 	// Alguien que llega por primera vez, en computadora y en teléfono.
 	for (const [n, o] of [['compu', {}], ['tele', { viewport: { width: 390, height: 780 }, hasTouch: true, ...(cual === 'firefox' ? {} : { isMobile: true }) }], ['chico', { viewport: { width: 320, height: 568 }, hasTouch: true }]]) {
 		const p = await abre(o, '', completa); await foto(p, `${n}-titulo`); await cabe(p, `${n} título`); await p.locator('.jugar').click(); await p.locator('#nombre').fill('Rosa'); await p.waitForTimeout(700); await foto(p, `${n}-crear`); await cabe(p, `${n} crear`);
-		await boton(p, 'Mudarme').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await p.waitForTimeout(900); const colores = await pintado(p, `${n} casa`); await foto(p, `${n}-casa`); await cabe(p, `${n} casa`); await boton(p, 'Decorar').click(); await p.waitForTimeout(1200); await foto(p, `${n}-decorar`); await cabe(p, `${n} decorar`);
+		await boton(p, 'Mudarme').click(); await p.getByRole('button', { name: 'Seguir la flecha' }).waitFor({ timeout: 20000 }); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await p.waitForFunction(() => !document.querySelector('.negro.si')); await p.waitForTimeout(900); const vistos = await pintado(p, `${n} casa`); await foto(p, `${n}-casa`); await cabe(p, `${n} casa`); await boton(p, 'Decorar').click(); await p.waitForTimeout(1200); await foto(p, `${n}-decorar`); await cabe(p, `${n} decorar`);
 		// La tienda cobra una cosa a la vez, y salir de un trabajo a la mitad paga lo hecho. (`villa` solo existe en localhost.)
 		if (n !== 'compu' && (await p.evaluate(() => 'villa' in window))) {
 			await p.evaluate(() => { villa.p.guia = 4; villa.p.dinero = 500; villa.vestir('tienda'); }); await boton(p, 'Cabeza').click(); await p.locator('.casilla', { hasText: 'Gorra' }).first().click(); await boton(p, 'En la mano').click(); await p.locator('.casilla', { hasText: 'Raspado' }).click();
@@ -31,6 +33,10 @@ try {
 			await p.evaluate(() => villa.ofrecer('raspados')); await boton(p, 'Empezar').click({ timeout: 20000 }); await p.waitForTimeout(800); await boton(p, 'Dejar el turno').click(); await p.getByText('Aún no has ganado monedas').waitFor(); await boton(p, 'Seguir').click();
 			await p.evaluate(() => { villa.trabajo.suma = 1; }); await boton(p, 'Dejar el turno').click(); await cabe(p, `${n} salir del turno`); await foto(p, `${n}-salir`); await p.getByRole('button', { name: /^Salir y cobrar \d+$/ }).click(); await p.getByText('Cobraste lo que hiciste').waitFor(); const d = await p.evaluate(() => villa.p.dinero); if (!(d > 475)) mal.push(`${n} turno a la mitad: no pagó`); await boton(p, 'Volver al barrio').click();
 		}
+		// Letra más grande: nada se sale. En computadora, además, una tecla se cambia y hace lo mismo.
+		await boton(p, 'Ajustes').click(); await boton(p, 'Más grande').click(); await p.waitForTimeout(300); await cabe(p, `${n} ajustes`); await foto(p, `${n}-ajustes`);
+		if (n === 'compu') { await p.getByRole('button', { name: 'Mapa: M. Cambiar' }).click(); await p.keyboard.press('k'); await p.getByRole('button', { name: 'Mapa: K. Cambiar' }).waitFor(); await boton(p, 'Cerrar').click(); await p.keyboard.press('k'); await p.locator('nav').getByRole('button', { name: /^Calle/ }).waitFor(); await cabe(p, 'mapa con letra grande'); }
+		else await boton(p, 'Normal').click(); await boton(p, 'Cerrar').click();
 		// El mapa: se abre con su botón, enseña cada barrio y un toque lleva hasta allá.
 		if (await p.evaluate(() => 'villa' in window)) {
 			await p.evaluate(() => { villa.p.guia = 4; villa.fiesta = null; if (villa.panel) villa.cerrar(); }); await p.locator('button[aria-label="Abrir el mapa"]:visible').first().click(); await p.locator('.plano > img').waitFor({ timeout: 30000 }); await cabe(p, `${n} mapa`); await foto(p, `${n}-mapa`); await p.locator('nav').getByRole('button', { name: /^Cerro/ }).click(); await p.locator('.plano > img').waitFor({ timeout: 30000 }); await foto(p, `${n}-mapa-cerro`);
@@ -43,7 +49,7 @@ try {
 			// La playa: se hace el castillo, se nada y se sube a la dona.
 			await p.evaluate(() => villa.ir('playa')); await en('playa'); await foto(p, `${n}-playa`); const o = await p.evaluate(() => { const d = villa.p.dinero, hace = (id) => villa.cosas().find((q) => q.id === id).hace(); for (let k = 0; k < 4; k++) hace('castillo'); hace('co:0'); hace('dona'); return [villa.p.orilla.castillo, villa.p.orilla.cogidas.length, villa.p.dinero > d + 20, Object.keys(villa.p.orilla.conchas).length]; }); if (o.join() !== '4,1,true,1') mal.push(`${n} playa: quedó ${o}`); await p.waitForTimeout(900); await foto(p, `${n}-dona`);
 		}
-		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${colores} colores en pantalla`); await p.context().close();
+		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${vistos} colores en pantalla`); await p.context().close();
 	}
 	// La demo: enseña lo que trae el completo y no deja pasar al centro. Con una cuenta que lo tiene, se abre.
 	{

@@ -1,4 +1,5 @@
-// Todo el sonido se fabrica aquí mismo, sin descargar nada: golpecitos de marimba y una musiquita de playa.
+// Todo el sonido se fabrica aquí mismo, sin descargar nada: golpecitos de marimba y siete canciones cortas.
+import { CANCIONES, type Pieza } from './canciones';
 type Tono = OscillatorType;
 export type Son = 'toque' | 'pon' | 'quita' | 'gira' | 'pinta' | 'viste' | 'moneda' | 'no' | 'puerta' | 'paso' | 'habla' | 'logro' | 'agua' | 'llega' | 'raspa' | 'pica' | 'carrete' | 'zas' | 'lanza' | 'foto' | 'tijera' | 'timbre' | 'choque' | 'cuerda' | 'bocina';
 export class Sonido {
@@ -16,7 +17,7 @@ export class Sonido {
 			this.sig = c.currentTime + 0.4; this.reloj = window.setInterval(() => this.tocar(), 180);
 		} catch { this.c = null; }
 	}
-	ajustar() { if (!this.c) return; const t = this.c.currentTime; this.ef.gain.setTargetAtTime(this.volumen * 0.6, t, 0.05); this.mu.gain.setTargetAtTime(this.musica * (this.radio ? 0.42 : 0.24), t, 0.3); }
+	ajustar() { if (!this.c || this.cambio) return; const t = this.c.currentTime; this.ef.gain.setTargetAtTime(this.volumen * 0.6, t, 0.05); this.mu.gain.setTargetAtTime(this.musica * (this.radio ? 0.42 : 0.24), t, 0.3); }
 	ponerRadio(si: boolean) { if (si !== this.radio) { this.radio = si; this.ajustar(); } }
 	private agua: GainNode | null = null; private moja = -1;
 	/** Un rumor de lluvia, de 0 a 1. */
@@ -34,7 +35,10 @@ export class Sonido {
 	/** Marimba: una nota y su cuarta armónica, que se apaga antes. */
 	private madera(f: number, t: number, v: number, a: AudioNode) { this.nota(f, t, 0.42, v, 'sine', a); this.nota(f * 4, t, 0.09, v * 0.35, 'sine', a); }
 	private soplo(t: number, d: number, f: number, v: number, a: AudioNode) { const c = this.c!, n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), q = b.getChannelData(0); for (let i = 0; i < n; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2; const s = c.createBufferSource(), fi = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; fi.type = 'bandpass'; fi.frequency.value = f; fi.Q.value = 0.8; g.gain.value = v; s.connect(fi); fi.connect(g); g.connect(a); s.start(t); }
+	/** Cuándo sonó algo por última vez, para que ningún botón quede mudo. */
+	ultimo = 0;
 	son(q: Son, k = 0) {
+		this.ultimo = performance.now();
 		if (!this.c || this.volumen <= 0) return;
 		const t = this.c.currentTime + 0.005, e = this.ef, m = (f: number, d: number, v = 0.4) => this.madera(f, t + d, v, e);
 		switch (q) {
@@ -65,19 +69,31 @@ export class Sonido {
 			case 'llega': [659, 880, 1109].forEach((f, i) => m(f, i * 0.07, 0.35)); break;
 		}
 	}
-	/** Dos vueltas de ocho compases en Fa, a paso de hamaca. */
+	private pieza: Pieza = 'casa'; private cambio = 0;
+	/** Cambia de canción: la de ahora se apaga, y la otra entra desde el principio. */
+	poner(q: Pieza) { if (q === this.pieza || this.cambio) return; if (!this.c || this.musica <= 0) { this.pieza = q; this.paso = 0; return; } const t = this.c.currentTime; this.mu.gain.cancelScheduledValues(t); this.mu.gain.setTargetAtTime(0, t, 0.22); this.cambio = window.setTimeout(() => { this.cambio = 0; this.pieza = q; this.paso = 0; if (this.c) this.sig = Math.max(this.sig, this.c.currentTime + 0.1); this.ajustar(); }, 900); }
+	/** Agenda lo que viene en el próximo medio segundo. */
 	private tocar() {
 		const c = this.c!;
 		if (this.musica <= 0 || c.state !== 'running') { this.sig = c.currentTime + 0.2; return; }
-		const N = 60 / 92 / 2, AC = [[53, 57, 60, 64], [50, 57, 60, 65], [55, 58, 62, 65], [48, 58, 64, 67]], ME = [72, 0, 69, 67, 0, 69, 0, 65, 0, 67, 69, 0, 72, 0, 69, 0, 70, 0, 69, 67, 0, 65, 0, 62, 0, 64, 67, 0, 70, 69, 67, 0, 72, 0, 74, 72, 0, 69, 0, 67, 0, 69, 65, 0, 62, 0, 65, 0, 67, 0, 70, 69, 0, 67, 0, 65, 0, 64, 65, 0, 60, 0, 0, 0], hz = (n: number) => 440 * 2 ** ((n - 69) / 12);
+		const q = CANCIONES[this.pieza], N = 60 / q.golpes / 2, k = q.suave, hz = (n: number) => 440 * 2 ** ((n - 69) / 12), noche = q.ritmo === 'grillos';
+		if (this.sig < c.currentTime - 1) this.sig = c.currentTime + 0.1;
 		while (this.sig < c.currentTime + 0.5) {
-			const p = this.paso % 64, a = AC[Math.floor(p / 8) % 4], t = this.sig + (p % 2 ? N * 0.12 : 0), vuelta = Math.floor(this.paso / 64) % 3;
-			if (p % 8 === 0 || p % 8 === 3 || p % 8 === 6) this.nota(hz(a[0] - 12), t, 0.34, 0.5, 'sine', this.mu);
-			if (p % 4 === 2 || p % 8 === 5) for (const n of a.slice(1)) this.madera(hz(n), t, 0.13, this.mu);
-			if (vuelta !== 2 && ME[p]) this.madera(hz(ME[p] + (vuelta === 1 && p > 31 ? 12 : 0)), t, 0.34, this.mu);
-			if (p % 2) this.soplo(t, 0.04, 6500, 0.05, this.mu);
+			const p = this.paso % 64, a = q.acordes[Math.floor(p / 8) % 4], t = this.sig + (p % 2 ? N * q.hamaca : 0), vuelta = Math.floor(this.paso / 64) % 3, n = q.canta[p];
+			if (q.ritmo === 'maraca' || q.ritmo === 'tambor') {
+				if (p % 8 === 0 || p % 8 === 3 || p % 8 === 6) this.nota(hz(a[0] - 12), t, 0.34, 0.5 * k, 'sine', this.mu);
+				if (p % 4 === 2 || p % 8 === 5) for (const m of a.slice(1)) this.madera(hz(m), t, 0.13 * k, this.mu);
+				if (p % 2) this.soplo(t, 0.04, 6500, 0.05, this.mu);
+				if (q.ritmo === 'tambor') { if (p % 8 === 0 || p % 8 === 3 || p % 8 === 4 || p % 8 === 6) this.nota(p % 8 === 4 ? 210 : 150, t, 0.13, 0.42, 'sine', this.mu, p % 8 === 4 ? 120 : 70); if (p % 4 === 2) this.soplo(t, 0.07, 1900, 0.16, this.mu); }
+			} else {
+				// Las tranquilas: el acorde se abre nota por nota.
+				if (p % 8 === 0) this.nota(hz(a[0] - 12), t, N * 7, 0.34 * k, 'sine', this.mu);
+				if (p % 2 === 0) { const m = a[1 + ((p / 2) % 3)]; this.nota(hz(m), t, N * 3, 0.13 * k, 'triangle', this.mu); }
+				if (noche && (p % 16 === 5 || p % 16 === 6)) for (const d of [0, 0.05, 0.1]) this.nota(4300, t + d, 0.03, 0.012, 'sine', this.mu);
+			}
+			if (n && vuelta !== 2) { const f = hz(n + (q.octava && vuelta === 1 && p > 31 ? 12 : 0)); if (q.ritmo === 'maraca' || q.ritmo === 'tambor') this.madera(f, t, 0.34 * k, this.mu); else { this.nota(f, t, N * 4, 0.26 * k, 'sine', this.mu); this.nota(f * 2, t, N * 2, 0.05 * k, 'sine', this.mu); } }
 			this.sig += N; this.paso++;
 		}
 	}
-	cerrar() { clearInterval(this.reloj); void this.c?.close(); this.c = null; }
+	cerrar() { clearInterval(this.reloj); clearTimeout(this.cambio); void this.c?.close(); this.c = null; }
 }
