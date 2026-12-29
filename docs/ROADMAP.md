@@ -188,7 +188,8 @@ Lo pidió quien ya lo juega: hay poco contenido y por eso se deja de jugar. Va e
 - En la demo se pueden completar ocho; los demás se prueban y llevan candado.
 
 **2. Mucho más contenido, en tandas con tema.** Muebles y cosas para la casa, cosas para las mascotas y piezas para el personaje. Propuesta: cada tanda trae de las tres, y conjuntos nuevos con lo suyo.
-- Primera tanda, «Cuidar y consentir»: más adornos de mascota, sus camas, casitas y juguetes, y ropa y peinados nuevos.
+- Primera tanda, «Cuidar y consentir» ✓ (0.23.0): 52 muebles, 18 adornos de mascota con sus camas, casitas y juguetes, 29 prendas, 4 peinados y 12 conjuntos. Van 252 muebles, 149 prendas y 32 peinados.
+- La ropa que no es de lo básico ahora llega aparte, con el barrio: así puede crecer sin que la primera carga pase de 300 KB. Lo que se ve primero es quien juega, con lo que ya llegó, y lo demás se le pone solo.
 - Después de la granja: lo que se hace con ella (cocina, mercado, flores en la casa) y más ropa.
 - Demo: más o menos una de cada tres cosas de cada tanda. Lo demás se ve con candado.
 

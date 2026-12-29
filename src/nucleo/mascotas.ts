@@ -20,7 +20,11 @@ const q = (id: string, nombre: string, va: Va, precio: number, a: number, b: num
 export const ADORNOS: Adorno[] = [
 	q('lacito', 'Lacito', 'cabeza', 30, 0xef3f6b, 0xfff6e6), q('pajita', 'Sombrero de paja', 'cabeza', 60, 0xf2e3c4, 0xef3f6b), q('gorrito', 'Gorro de lana', 'cabeza', 55, 0x57a8f0, 0xfff6e6), q('florones', 'Corona de flores', 'cabeza', 80, 0xff7fa4, 0xffd98a), q('mandarina', 'Una mandarina', 'cabeza', 25, 0xffa03c, 0x3f9d57), q('fiestero', 'Gorro de fiesta', 'cabeza', 45, 0xa57be8, 0xffd98a),
 	q('panuelo', 'Pañuelo', 'cuello', 35, 0xef3f6b, 0xfff6e6), q('cascabel', 'Collar con cascabel', 'cuello', 40, 0x35c3b8, 0xffcf5a), q('corbatin', 'Corbatín', 'cuello', 50, 0x2c62c9, 0xfff6e6), q('bufanda', 'Bufanda', 'cuello', 60, 0xffb52e, 0xef3f6b),
-	q('capita', 'Capa', 'espalda', 90, 0xef3f6b, 0xffcf5a), q('alitas', 'Alitas', 'espalda', 120, 0xfff6e6, 0xffc2cf), q('mochilita', 'Mochilita', 'espalda', 95, 0x86cf5b, 0xffb52e), q('chaleco', 'Suéter', 'espalda', 85, 0xa57be8, 0xfff6e6)
+	q('capita', 'Capa', 'espalda', 90, 0xef3f6b, 0xffcf5a), q('alitas', 'Alitas', 'espalda', 120, 0xfff6e6, 0xffc2cf), q('mochilita', 'Mochilita', 'espalda', 95, 0x86cf5b, 0xffb52e), q('chaleco', 'Suéter', 'espalda', 85, 0xa57be8, 0xfff6e6),
+	q('coronita', 'Coronita', 'cabeza', 110, 0xffcf5a, 0xef3f6b), q('vaquero', 'Sombrero vaquero', 'cabeza', 75, 0xb8794a, 0x54302a), q('chefcito', 'Gorro de chef', 'cabeza', 65, 0xfff6e6, 0xef3f6b), q('unicornito', 'Cuernito mágico', 'cabeza', 100, 0xffd98a, 0xff9ec4),
+	q('ranita', 'Gorro de ranita', 'cabeza', 70, 0x6cbb58, 0xffc2cf), q('antenitas', 'Antenitas', 'cabeza', 40, 0x4b4360, 0xffd98a), q('fresita', 'Gorro de fresa', 'cabeza', 70, 0xef3f6b, 0x3f9d57), q('lentitos', 'Lentes de sol', 'cabeza', 60, 0x2a2440, 0x57a8f0),
+	q('perlas', 'Collar de perlas', 'cuello', 85, 0xfff6e6, 0xff7fa4), q('hawaiano', 'Collar de flores', 'cuello', 55, 0xff7fa4, 0xffb52e), q('medalla', 'Medalla', 'cuello', 65, 0xef3f6b, 0xffcf5a), q('babero', 'Babero', 'cuello', 35, 0xaddcff, 0xef3f6b),
+	q('mariposita', 'Alas de mariposa', 'espalda', 130, 0xff8a5c, 0x4b4360), q('cohetito', 'Cohete', 'espalda', 160, 0xef3f6b, 0xcfc4d6), q('flotador', 'Flotador', 'espalda', 70, 0xef3f6b, 0xfff6e6), q('concha2', 'Caparazón', 'espalda', 110, 0x3f9d57, 0xf2e3c4), q('tutu', 'Tutú', 'espalda', 95, 0xffc2cf, 0xef3f6b), q('regalito', 'Un regalo', 'espalda', 50, 0x35c3b8, 0xef3f6b)
 ];
 export const ADORNO = new Map(ADORNOS.map((e) => [e.id, e]));
 export interface Puesto { id: string; a: number; b: number }

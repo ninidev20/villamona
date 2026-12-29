@@ -143,7 +143,37 @@ export const PRENDAS: Prenda[] = [
 	p('mano', 'varita', 'Varita mágica', 80, 0xffcf5a, 0xff7fa4, 'juguete', { para: ['fantasia'] }),
 	p('mano', 'osoM', 'Osito de peluche', 80, 0xb8794a, 0xfff6e6, 'juguete', { para: ['sueno', 'dulce'] }),
 	p('mano', 'pipaM', 'Pipa fría', 40, 0x6cbb58, 0xef3f6b, 'comida', { para: ['playa', 'panama'] }),
-	p('mano', 'microfono', 'Micrófono', 90, 0x4b4360, 0xcfc4d6, 'juguete', { para: ['gala'] })
+	p('mano', 'microfono', 'Micrófono', 90, 0x4b4360, 0xcfc4d6, 'juguete', { para: ['gala'] }),
+	// ── «Cuidar y consentir» ──
+	p('arriba', 'corazonC', 'Camiseta de corazón', 60, 0xfff6e6, 0xef3f6b, 'camiseta', { para: ['dulce'] }),
+	p('arriba', 'lenador', 'Camisa de leñador', 130, 0xb3224f, 0x2a2440, 'camisa', { d: 'cuadros', para: ['campo', 'frio'] }),
+	p('arriba', 'gatoS', 'Suéter de gatito', 150, 0xdcc3ff, 0xfff6e6, 'sueter', { para: ['frio', 'dulce'] }),
+	p('arriba', 'poncho', 'Poncho', 160, 0xe08a1e, 0xfff6e6, 'abrigo', { d: 'rombos', para: ['campo', 'frio'] }),
+	p('arriba', 'lluviaC', 'Impermeable', 170, 0xffb52e, 0xfff6e6, 'abrigo', { para: ['campo'] }),
+	p('arriba', 'petoC', 'Overol corto', 140, 0xff7fa4, 0xfff6e6, 'overol', { entero: true, para: ['campo', 'dulce'] }),
+	p('arriba', 'marinero2', 'Vestido marinero', 190, 0xfff6e6, 0x283a86, 'vestido', { entero: true, para: ['playa', 'dulce'] }),
+	p('arriba', 'muneca', 'Vestido de muñeca', 280, 0xffc2cf, 0xfff6e6, 'vestido', { entero: true, para: ['dulce', 'fantasia'] }),
+	p('arriba', 'abeja', 'Traje de abejita', 250, 0xffb52e, 0x2a2440, 'overol', { d: 'rayasH', entero: true, para: ['fantasia', 'campo'] }),
+	p('abajo', 'vuelos', 'Falda de vuelos', 150, 0xff8a5c, 0xfff6e6, 'falda', { para: ['dulce', 'gala'] }),
+	p('abajo', 'peto', 'Falda con botones', 110, 0x57a8f0, 0xffcf5a, 'falda'),
+	p('zapatos', 'ballet', 'Zapatos de ballet', 120, 0xffc2cf, 0xff7fa4, 'zapatillas', { para: ['gala', 'dulce'] }),
+	p('zapatos', 'charol', 'Zapatos de charol', 100, 0x2a2440, 0xfff6e6, 'zapatillas', { para: ['dulce'] }),
+	p('zapatos', 'patas', 'Botitas de patita', 130, 0xe08a1e, 0xffc2cf, 'botas', { para: ['sueno', 'fantasia'] }),
+	p('cabeza', 'fresaG', 'Gorro de fresa', 110, 0xef3f6b, 0x3f9d57, 'gorro', { para: ['dulce', 'campo'] }),
+	p('cabeza', 'hongo', 'Sombrero de hongo', 140, 0xe8543a, 0xfff6e6, 'sombrero', { para: ['fantasia', 'campo'] }),
+	p('cabeza', 'osoG', 'Gorro de osito', 120, 0xb8794a, 0xf2e3c4, 'gorro', { para: ['frio', 'sueno'] }),
+	p('cabeza', 'tiara', 'Tiara', 190, 0xffcf5a, 0xaddcff, 'reina', { para: ['gala'] }),
+	p('cabeza', 'girasolC', 'Girasol en el pelo', 60, 0xffb52e, 0x7d4c33, 'lazo', { para: ['campo', 'dulce'] }),
+	p('cabeza', 'ganchitos', 'Ganchitos', 45, 0xff7fa4, 0xffcf5a, 'lazo', { para: ['dulce'] }),
+	p('lentes', 'cuadrados', 'Lentes cuadrados', 75, 0xef3f6b, 0xfff6e6, 'lentes'),
+	p('espalda', 'zumba', 'Alitas de abeja', 170, 0xd6edf7, 0x57a8f0, 'alas', { para: ['fantasia'] }),
+	p('espalda', 'mochiG', 'Mochila de gatito', 150, 0x8f86a0, 0xffc2cf, 'mochila', { para: ['dulce'] }),
+	p('espalda', 'lazoE', 'Lazo gigante', 120, 0xef3f6b, 0xffcf5a, 'capa', { para: ['dulce', 'gala'] }),
+	p('mano', 'canasta', 'Canasta', 70, 0xe0a860, 0xef3f6b, 'bolso', { para: ['campo'] }),
+	p('mano', 'gatoP', 'Gatito de peluche', 85, 0xe08a1e, 0xfff6e6, 'juguete', { para: ['sueno', 'dulce'] }),
+	p('mano', 'libroM', 'Libro favorito', 50, 0x148a94, 0xffcf5a, 'juguete'),
+	p('mano', 'algodonM', 'Algodón de azúcar', 35, 0xffc2cf, 0xaddcff, 'comida', { para: ['dulce'] }),
+	p('mano', 'girasolM', 'Girasol', 45, 0xffb52e, 0x7d4c33, 'flores', { para: ['campo'] })
 ];
 export const PRENDA = new Map(PRENDAS.map((q) => [q.id, q]));
 /** Los peinados. Los que tienen precio se estrenan en la peluquería y desde ahí son tuyos. */
@@ -152,7 +182,8 @@ export const PEINADOS: { id: string; nombre: string; precio: number }[] = [
 	{ id: 'dosmonos', nombre: 'Dos moños', precio: 0 }, { id: 'afro', nombre: 'Afro', precio: 0 }, { id: 'rizos', nombre: 'Rizos', precio: 0 }, { id: 'trenzas', nombre: 'Trenzas', precio: 0 }, { id: 'puntas', nombre: 'Puntas', precio: 0 }, { id: 'rapado', nombre: 'Rapado', precio: 0 },
 	{ id: 'paje', nombre: 'Paje', precio: 60 }, { id: 'pixie', nombre: 'Cortito', precio: 60 }, { id: 'lado', nombre: 'Cola de lado', precio: 80 }, { id: 'copete', nombre: 'Copete', precio: 80 }, { id: 'trenza', nombre: 'Una trenza', precio: 90 },
 	{ id: 'semi', nombre: 'Medio moño', precio: 90 }, { id: 'pompones', nombre: 'Pompones', precio: 100 }, { id: 'cresta', nombre: 'Cresta', precio: 110 }, { id: 'ondas', nombre: 'Ondas largas', precio: 120 }, { id: 'rastas', nombre: 'Rastas', precio: 130 },
-	{ id: 'colitas', nombre: 'Colitas bajas', precio: 70 }, { id: 'cortina', nombre: 'Flequillo abierto', precio: 110 }, { id: 'delado', nombre: 'Corte de lado', precio: 110 }, { id: 'burbujas', nombre: 'Cola de burbujas', precio: 120 }, { id: 'corona', nombre: 'Trenza corona', precio: 140 }, { id: 'colarizos', nombre: 'Cola de rizos', precio: 140 }
+	{ id: 'colitas', nombre: 'Colitas bajas', precio: 70 }, { id: 'cortina', nombre: 'Flequillo abierto', precio: 110 }, { id: 'delado', nombre: 'Corte de lado', precio: 110 }, { id: 'burbujas', nombre: 'Cola de burbujas', precio: 120 }, { id: 'corona', nombre: 'Trenza corona', precio: 140 }, { id: 'colarizos', nombre: 'Cola de rizos', precio: 140 },
+	{ id: 'recto', nombre: 'Largo recto', precio: 120 }, { id: 'colasL', nombre: 'Colas larguísimas', precio: 150 }, { id: 'conlazo', nombre: 'Cola baja con lazo', precio: 110 }, { id: 'nubecita', nombre: 'Corto con ondas', precio: 100 }
 ];
 export const MODOS: { id: Modo; nombre: string; precio: number }[] = [{ id: 'uno', nombre: 'Un color', precio: 0 }, { id: 'puntas', nombre: 'Puntas', precio: 80 }, { id: 'mechas', nombre: 'Mechas', precio: 100 }, { id: 'mitades', nombre: 'Mitades', precio: 120 }];
 export const CARITAS: { id: Carita; nombre: string }[] = [{ id: 'nada', nombre: 'Nada' }, { id: 'lunar', nombre: 'Lunar' }, { id: 'estrellitas', nombre: 'Estrellas' }, { id: 'corazones', nombre: 'Corazones' }, { id: 'curita', nombre: 'Curita' }, { id: 'bigotes', nombre: 'Gato' }, { id: 'flor', nombre: 'Flor' }];

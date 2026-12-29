@@ -1,3 +1,4 @@
+import '../src/motor/prendasMas';
 import { expect, test } from 'bun:test';
 import { Actor, Vestidor } from '../src/juego/actor';
 import type { Malla, Pintor } from '../src/motor/pintor';

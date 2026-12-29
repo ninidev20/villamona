@@ -7,7 +7,8 @@ import { uno } from '../motor/mates';
 import { T } from '../motor/losas';
 import { MUEBLE } from '../nucleo/muebles';
 import type { Casa, Objeto, Vivienda } from '../nucleo/casa';
-import { PRENDA, type Aspecto, type Parte } from '../nucleo/ropa';
+import { PARTES, PRENDA, type Aspecto, type Parte } from '../nucleo/ropa';
+import { faltaRopa } from '../motor/prendas';
 import { huesosNuevos, posar } from '../motor/animar';
 import { mascota, MOLDES, posarMascota, tintasDeMascota, type GestoMascota } from '../motor/mascotas';
 import { cuentaMascota, type Mascota } from '../nucleo/mascotas';
@@ -59,8 +60,11 @@ export class Retratos {
 		this.pintor.ponerCaras(this.capa, caras(a));
 		return this.foto([{ malla: this.ropero.malla(a), huesos: h, tintas: tintasDe(a), cara: this.capa }], mira, dist, giro, alza);
 	}
+	/** Si le falta una prenda que viene en camino, espera a que llegue: una foto se guarda y no se vuelve a tomar. */
+	private espera(ids: (string | undefined)[], f: () => Promise<string>): Promise<string> { const q = faltaRopa(ids) ? this.falta('') : null; return q ? q.then((si) => (si ? f() : '')) : f(); }
 	/** La prenda sobre alguien de color neutro, de cerca. */
-	prenda(id: string, a: number, b: number, d: Objeto['d'], quien: Aspecto) {
+	prenda(id: string, a: number, b: number, d: Objeto['d'], quien: Aspecto): Promise<string> {
+		if (faltaRopa([id])) return this.espera([id], () => this.prenda(id, a, b, d, quien));
 		const p = PRENDA.get(id)!, cab = p.parte === 'cabeza' || p.parte === 'lentes';
 		return this.pedir(`p|${id}|${a}|${b}|${d}|${cab ? [quien.pelo, quien.tinte, quien.tinte2, quien.modo, quien.piel, caraDeQuien(quien)] : quien.piel}`, () => {
 			const puesto: Aspecto['puesto'] = { [p.parte]: { id, a, b, d } };
@@ -79,6 +83,6 @@ export class Retratos {
 		const e = (f: Figura[]): Escena => ({ ojo, mira: [mx, 0, mz], fov: 0.18, t: 0, figuras: f, luces: [], aire: LUZ, foco: [mx, 0, mz], radio: w * 0.62, mar: false, manchas: NADA, chispas: NADA });
 		return this.pedir(k, () => { const L = 640, q = document.createElement('canvas'); q.width = q.height = L; q.getContext('2d')!.putImageData(new ImageData(this.pintor.retrato(e(figuras()), L), L, L), 0, 0); return q.toDataURL(); }).then((u) => ({ u, donde: (x, y, z) => this.pintor.puntoDe(e([]), x, y, z) }));
 	}
-	cara(q: Aspecto) { return this.pedir(`c|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.8, 0], 1.75, 0.25, 0.06)); }
-	entero(q: Aspecto) { return this.pedir(`e|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.58, 0], 2.75, 0.3, 0.08)); }
+	cara(q: Aspecto) { return this.espera(PARTES.map((e) => q.puesto[e]?.id), () => this.pedir(`c|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.8, 0], 1.75, 0.25, 0.06))); }
+	entero(q: Aspecto) { return this.espera(PARTES.map((e) => q.puesto[e]?.id), () => this.pedir(`e|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.58, 0], 2.75, 0.3, 0.08))); }
 }

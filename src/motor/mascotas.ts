@@ -1,4 +1,5 @@
 // Las mascotas, moldeadas con código, y cómo se mueven. El frente es +Z. Doce huesos, como las personas.
+import { EN_CABEZA, EN_CUELLO, EN_LOMO, type Percha } from './adornos2';
 import { Forma, P, type Color } from './forma';
 import { T } from './losas';
 import { giroXYZ, por } from './mates';
@@ -28,6 +29,8 @@ function flor(f: Forma, x: number, y: number, z: number, r: number, c: Color, d:
 /** `t` es el primer color de la prenda y `u` el segundo. */
 function adorno(f: Forma, id: string, m: Molde, t: Color, u: Color) {
 	const k = m.corona[2] / 0.1, enCabeza = (g: () => void) => f.con(B.cabeza, () => f.en(0, m.corona[0], m.corona[1], -0.06, 0, 0, g)), enCuello = (g: () => void) => f.con(B.cuerpo, () => f.en(0, m.cuello[0], m.cuello[1], 0.75, 0, 0, g)), R = m.cuello[2], [ly, lz, lr] = m.lomo;
+	const mas: Percha = { k, R, lr, largo: m.largo, tortuga: m === MOLDES.tortuga, aro, flor };
+	if (EN_CABEZA[id]) return enCabeza(() => EN_CABEZA[id](f, mas, t, u)); if (EN_CUELLO[id]) return enCuello(() => EN_CUELLO[id](f, mas, t, u)); if (EN_LOMO[id]) return f.con(B.cuerpo, () => f.en(0, ly, lz, 0, 0, 0, () => EN_LOMO[id](f, mas, t, u)));
 	switch (id) {
 		case 'lacito': enCabeza(() => { f.en(0.045 * k, -0.005, 0.03, 0, 0, -0.35, () => { for (const s of [-1, 1]) f.en(s * 0.038, 0.018, 0, 0, 0, s * 0.35, () => f.cojin(0, 0, 0, 0.06, 0.05, 0.028, t, 0.014, 2)); f.bola(0, 0.016, 0.004, 0.017, u, 1, 1, 8); }); }); break;
 		case 'pajita': enCabeza(() => f.tela(T.mimbre, 90, () => { f.torno([[0.05, 0], [0.155 * k, -0.012], [0.16 * k, -0.005], [0.085 * k, 0.008]], t, 22); f.torno([[0.086 * k, 0], [0.08 * k, 0.055], [0.06 * k, 0.075], [0, 0.08]], t, 18); f.torno([[0.088 * k, 0.004], [0.09 * k, 0.012], [0.088 * k, 0.026], [0.08 * k, 0.03]], u, 18); })); break;

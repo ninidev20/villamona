@@ -17,6 +17,9 @@ export const CONJUNTOS: Conjunto[] = [
 	c('patio', 'Flor del patio', ['vestidoL', 0x86cf5b, 0xfff6e6, 'flores'], ['zapatillas', 0xfff6e6, 0x86cf5b], 'flores'),
 	c('clase', 'Primer día de clases', 'camisa', ['largo', 0x283a86], ['tenis', 0x2a2440, 0xfff6e6], 'redondos', ['mochila', 0xef3f6b]),
 	c('hada', 'Hada del jardín', ['bata', 0xd8ee9a, 0x3f9d57, 'flores'], ['zapatillas', 0x86cf5b, 0xfff6e6], ['flores', 0xffc2cf], ['alas', 0xd8ee9a, 0xfff6e6]),
+	c('girasoles', 'Entre girasoles', ['petoC', 0x57a8f0, 0xfff6e6], ['tenis', 0xffb52e, 0xfff6e6], 'girasolC', 'canasta'),
+	c('gatitos', 'Club de gatitos', 'gatoS', ['falda', 0x8f86a0, 0xffc2cf], ['charol', 0x4b4360, 0xfff6e6], 'orejas', 'mochiG'),
+	c('feriado', 'Algodón en la feria', 'corazonC', 'peto', 'charol', 'ganchitos', 'algodonM'),
 	c('playa', 'Domingo de playa', 'playera', 'pareo', 'chancletas', 'paja', 'sol'),
 	c('surf', 'Atrapa olas', ['playera', 0x35c3b8, 0xffd98a], ['bermuda', 0xff8a5c, 0xffd98a], 'chancletas', 'sol', 'tabla'),
 	c('buceo', 'Buzo de arrecife', ['banador', 0x2c62c9, 0xffb52e], 'aletas', 'buceo'),
@@ -42,7 +45,16 @@ export const CONJUNTOS: Conjunto[] = [
 	c('pirata', 'Tesoro pirata', ['marinera', 0xfff6e6, 0xb3224f], ['bombacho', 0x2a2440, 0xffcf5a], 'botas', 'pirata', 'parche'),
 	c('unicornio', 'Unicornio de nube', ['blusa', 0xfff6e6, 0xdcc3ff], ['tul', 0xdcc3ff, 0xffc2cf], ['plataforma', 0xffc2cf, 0xfff6e6], 'unicornio', 'varita'),
 	c('mariposa', 'Mariposa del monte', 'petalos', ['zapatillas', 0xffd98a, 0xff7fa4], 'antenas', 'mariposa'),
-	c('luna', 'Viaje a la luna', 'astronauta', 'espaciales', 'cohete')
+	c('luna', 'Viaje a la luna', 'astronauta', 'espaciales', 'cohete'),
+	c('fresas', 'Cosecha de fresas', ['petoC', 0xef3f6b, 0xfff6e6], ['lluvia', 0x3f9d57], 'fresaG', 'canasta'),
+	c('abejita', 'Abejita trabajadora', 'abeja', 'charol', 'antenas', 'zumba', 'girasolM'),
+	c('muneca', 'Muñeca de vitrina', 'muneca', 'ballet', 'tiara', 'lazoE'),
+	c('marino', 'Capitana del muelle', 'marinero2', ['charol', 0x283a86], 'marinero'),
+	c('lenador', 'Cabaña en la montaña', 'lenador', ['largo', 0x283a86], 'botas', ['lana', 0x2a2440, 0xef3f6b]),
+	c('bosque', 'Seta del bosque', ['poncho', 0xe8543a, 0xfff6e6], ['mallas', 0x7d4c33], ['botas', 0x54302a], 'hongo', 'canasta'),
+	c('osezno', 'Abrazo de oso', ['gatoS', 0xf2e3c4, 0xb8794a], ['ancho', 0xb8794a], ['patas', 0xb8794a, 0xffc2cf], 'osoG', 'gatoP'),
+	c('chaparron', 'Chaparrón de mayo', 'lluviaC', ['mallas', 0xfff6e6], 'lluvia', ['sombrilla', 0xffb52e, 0xfff6e6]),
+	c('biblioteca', 'Tarde de lectura', ['sueter', 0x1f6b52, 0xffd98a, 'rombos'], ['falda', 0x54302a, 0xffd98a], ['medias', 0x54302a], 'cuadrados', 'libroM')
 ];
 export const CONJUNTO = new Map(CONJUNTOS.map((q) => [q.id, q]));
 /** Las prendas del conjunto que todavía no son suyas. */
