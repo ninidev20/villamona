@@ -25,7 +25,7 @@ export function persona(a: Aspecto): Forma {
 
 	// ── Cadera y piernas ──
 	TELA(() => {
-		f.con(H.cadera, () => { f.torno([[0, -0.075], [0.075, -0.07], [0.122, -0.03], [0.128, 0.02], [0.115, 0.07]], pan === 'nada' ? (c?.falda ? P(4) : P(6)) : tela, 16, true, 1, 0.82); cadera(f, arriba, abajo, carga); });
+		f.con(H.cadera, () => { f.torno([[0, -0.075], [0.075, -0.07], [0.122, -0.03], [0.128, 0.02], [0.115, 0.07]], pan === 'nada' && !c?.pierna ? (c?.falda ? P(4) : P(6)) : tela, 16, true, 1, 0.82); cadera(f, arriba, abajo, carga); });
 		for (const [m, p, s] of [[H.musloI, H.pieI, -1], [H.musloD, H.pieD, 1]] as const) {
 			f.con(m, () => { f.tela(T.piel, 32, () => f.torno([[0, 0.02], [0.052, 0.01], [0.056, -0.06], [0.05, -M.muslo], [0, -M.muslo - 0.03]].map(([r, y]) => [pan === 'mallas' ? r * 0.9 : r, y]), PIEL, 12)); pierna(f, pan, 'muslo', s, tela, detalle); });
 			f.con(p, () => { f.tela(T.piel, 32, () => f.torno([[0, 0.02], [0.05, 0], [0.05, -0.08], [0.042, -M.pierna]].map(([r, y]) => [pan === 'mallas' ? r * 0.9 : r, y]), PIEL, 12)); pierna(f, pan, 'canilla', s, tela, detalle, CANA[pies]); zapato(f, pies, s, ANCHOS.has(pan)); });

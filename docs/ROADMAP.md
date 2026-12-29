@@ -9,7 +9,7 @@ Quien paga recibe, sin compras dentro del juego y sin anuncios:
 
 | | Demo gratis | Juego completo |
 |---|---|---|
-| Barrios | La calle del mar | 3: la calle del mar, el centro y el cerro |
+| Barrios | La calle del mar | 4: la calle del mar, el centro, el cerro y la playa; con amigos, también el pueblito |
 | Viviendas | 1 | 6, y cada una guarda su decoración |
 | Muebles | 55 básicos y la colección del mar | 200, con 12 colecciones |
 | Ropa | 35 prendas y 12 peinados | 120 prendas y 28 peinados |
@@ -137,7 +137,7 @@ Versión 0.5, 29 dic 2026.
 
 **Está lista cuando** está todo el contenido de la tabla de arriba.
 
-**Cómo va**: el cerro tiene dos niveles con escalera, mirador con telescopio, fogata, refugio, cascada y muelle. Están las seis mascotas con 14 adornos, los 12 vecinos con 60 capítulos, los 80 encargos, los ocho trabajos, los cinco vehículos y las seis viviendas. Quedan por hacer 31 prendas, 6 peinados y 19 muebles para llegar a la tabla.
+**Cómo va**: el cerro tiene dos niveles con escalera, mirador con telescopio, fogata, refugio, cascada y muelle. Están las seis mascotas con 14 adornos, los 12 vecinos con 60 capítulos, los 80 encargos, los ocho trabajos, los cinco vehículos y las seis viviendas. Con la 0.13.0 están también las 120 prendas, los 28 peinados y los 200 muebles: la tabla está completa. En la última tanda entraron el baño, la litera, el piano, la maquinita y la chimenea, y ropa para la playa, para disfrazarse y de aquí: la pollera montuna, el montuno y la chácara.
 
 **Decisiones de esta etapa** (se pueden cambiar)
 - Las mascotas se adoptan en el refugio con un aporte. No pasan hambre, no se enferman y el cariño solo sube.
@@ -176,8 +176,7 @@ Va antes que lo que queda de la etapa 7. Cada punto sale en su propia versión.
   - El plano está en `src/motor/plano5.ts`, el molde en `src/motor/playa.ts` y lo que se mueve en `src/juego/orilla.ts`; todo llega aparte, después de abrir.
   - La pelota y el castillo son de cada quien: tus amigos te ven en la playa, pero cada uno tiene los suyos.
 
-**Sigue, en este orden**
-1. **Más zonas para pasear**, después de la playa.
+**Sigue**: más zonas para pasear, cuando quien juega diga cuáles.
 
 ## Etapa 8. Que se sienta terminado
 **Entra**
