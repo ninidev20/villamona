@@ -14,11 +14,14 @@ NiniDev20 dio el visto bueno a publicarla en pruebas, completa y gratis, con las
    | Nombre del Worker | `villamona` |
    | Rama de producción | `main` |
    | Build command | `bun run build:cf` |
-   | Deploy command | `bunx cf deploy` |
+   | Deploy command | `bunx cf deploy --prebuilt` |
 
-   Desde ahí, cada fusión a `main` se publica sola.
+   `--prebuilt` publica lo que armó el paso anterior, sin compilar otra vez. Desde ahí, cada fusión a `main` se publica sola.
 2. Abrir `https://ninidev20.dev/villamona/` y revisar que carga, que «Con gente al azar» entra a una plaza y que un enlace de casa funciona entre dos aparatos.
 3. En la web de NiniDev20, cambiar la ficha del juego a «En pruebas» con su botón de jugar.
+
+## Revisar
+`https://ninidev20.dev/villamona/revisar.html` prueba las salas en vivo con dos visitantes de mentira, en un código al azar, y dice qué falla. Sirve también para quien reporte que no puede jugar con amigos.
 
 ## Apagar
 - Solo lo en línea: quitar `VITE_SALAS` de `vite.config.ts` y publicar otra vez. El juego sigue entero para jugar solo.
