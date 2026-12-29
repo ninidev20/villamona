@@ -1,12 +1,14 @@
 // Los trabajos: lo que tienen en común. Un turno corto, un puntaje de 0 a 1, estrellas y paga.
-export type Oficio = 'raspados' | 'pesca' | 'mudanza' | 'estilo' | 'pintura';
+export type Oficio = 'raspados' | 'pesca' | 'mudanza' | 'estilo' | 'pintura' | 'cafe' | 'reparto';
 export interface FichaOficio { id: Oficio; nombre: string; /** Con quién se pide. */ de: string; que: string; pasos: string[]; teclas: string[]; dedos: string[] }
 export const OFICIOS: FichaOficio[] = [
 	{ id: 'raspados', nombre: 'Raspados', de: 'nube', que: 'Atiende la fila antes de que se cansen de esperar.', pasos: ['Raspa hielo hasta la marca.', 'Echa los siropes en el orden que piden.', 'Ponle lo de encima y entrega.'], teclas: ['Espacio: raspar', '1 a 9: siropes y lo de encima', 'Enter: entregar'], dedos: ['Deja el dedo en Hielo para raspar.'] },
 	{ id: 'pesca', nombre: 'Pesca', de: 'chelo', que: 'Seis carnadas y todo el mar. Sin apuro.', pasos: ['Lanza cerca de una sombra.', 'Espera: cuando el corcho se hunda, jala.', 'Recoge sin reventar el hilo. Si el pez tira, afloja.'], teclas: ['Flechas: apuntar', 'Espacio: lanzar, jalar y recoger'], dedos: ['Toca el agua para lanzar.', 'Deja el dedo para recoger y suelta para aflojar.'] },
 	{ id: 'mudanza', nombre: 'Mudanza', de: 'maruja', que: 'Todo tiene que caber en el camión. Todo cabe.', pasos: ['Arrastra cada cosa al camión.', 'Tócala para girarla.', 'Llena tres camiones.'], teclas: ['Flechas: mover', 'Espacio: agarrar y soltar', 'R: girar'], dedos: ['Arrastra para mover y toca para girar.'] },
 	{ id: 'estilo', nombre: 'Estilista', de: 'fito', que: 'Cada persona llega con un antojo distinto.', pasos: ['Lee lo que te piden.', 'Cambia la ropa hasta que cumpla todo.', 'Muéstrasela y mira qué cara pone.'], teclas: ['Flechas: escoger y cambiar', 'Enter: mostrar'], dedos: ['Toca las flechas de cada prenda.'] },
-	{ id: 'pintura', nombre: 'Pintura', de: 'abril', que: 'Mira el cuadro, guárdalo en la cabeza y píntalo otra vez.', pasos: ['Memoriza los colores.', 'Escoge un color y toca dónde va.', 'Puedes volver a mirar una vez, y cuesta un poquito.'], teclas: ['1 a 8: escoger color', 'Flechas y Espacio: pintar', 'Enter: terminar'], dedos: ['Toca un color y después el dibujo.'] }
+	{ id: 'pintura', nombre: 'Pintura', de: 'abril', que: 'Mira el cuadro, guárdalo en la cabeza y píntalo otra vez.', pasos: ['Memoriza los colores.', 'Escoge un color y toca dónde va.', 'Puedes volver a mirar una vez, y cuesta un poquito.'], teclas: ['1 a 8: escoger color', 'Flechas y Espacio: pintar', 'Enter: terminar'], dedos: ['Toca un color y después el dibujo.'] },
+	{ id: 'cafe', nombre: 'Café', de: 'berta', que: 'Cuatro mesas, dos manos y una bandeja.', pasos: ['Mira qué pide cada mesa.', 'Prepáralo en la barra y recógelo.', 'Llévalo a su mesa antes de que se cansen.'], teclas: ['1 a 4: la barra', 'Q W E R: las mesas', 'X: vaciar la bandeja'], dedos: ['Toca la barra para preparar y recoger.', 'Toca la mesa para entregar.'] },
+	{ id: 'reparto', nombre: 'Reparto', de: 'gael', que: 'La moto, los paquetes y todo el vecindario.', pasos: ['Sigue la flecha hasta la casa que brilla.', 'Frena adentro del círculo para entregar.', 'Los golpes maltratan el paquete.'], teclas: ['Flechas o WASD: manejar'], dedos: ['Arrastra el dedo hacia donde quieres ir.'] }
 ];
 export const OFICIO = new Map(OFICIOS.map((o) => [o.id, o]));
 /** Lo que se recuerda de cada trabajo. */
@@ -26,4 +28,4 @@ export const uno = <T>(l: readonly T[], r: () => number): T => l[Math.min(l.leng
 export const barajar = <T>(l: readonly T[], r: () => number): T[] => { const q = [...l]; for (let i = q.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [q[i], q[k]] = [q[k], q[i]]; } return q; };
 
 /** Los trabajos que ya están terminados y se ofrecen en el barrio. */
-export const LISTOS: Oficio[] = ['raspados', 'pesca', 'mudanza', 'estilo', 'pintura'];
+export const LISTOS: Oficio[] = ['raspados', 'pesca', 'mudanza', 'estilo', 'pintura', 'cafe', 'reparto'];

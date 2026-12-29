@@ -1,10 +1,10 @@
 // Los vecinos y lo que piden. Un encargo se cumple vistiéndose, decorando, regando o llevando algo.
 import { familia, type Familia } from './colores';
-import type { Casa } from './casa';
+import type { Barrio, Casa } from './casa';
 import { MUEBLE, type Clase } from './muebles';
 import { PRENDA, poner, type Aspecto } from './ropa';
 
-export interface Vecino { id: string; nombre: string; oficio: string; lugar: 'calle' | 'muebleria' | 'ropa'; x: number; z: number; giro: number; pasea?: [number, number][]; aspecto: Aspecto; saludos: string[] }
+export interface Vecino { id: string; nombre: string; oficio: string; lugar: Barrio | 'muebleria' | 'ropa'; x: number; z: number; giro: number; pasea?: [number, number][]; aspecto: Aspecto; saludos: string[] }
 const as = (piel: number, ojos: number, mirada: number, pelo: string, tinte: number, puesto: Aspecto['puesto'], mas: Partial<Aspecto> = {}): Aspecto => ({ piel, ojos, mirada, rubor: 1, pecas: false, pelo, tinte, tinte2: tinte, modo: 'uno', labios: 0, sombra: 0, carita: 'nada', puesto, ...mas });
 const con = (id: string, a: number, b: number, d = 'liso') => ({ ...poner(id), a, b, d: d as never });
 export const VECINOS: Vecino[] = [
@@ -12,7 +12,11 @@ export const VECINOS: Vecino[] = [
 	{ id: 'fito', nombre: 'Fito', oficio: 'La Percha', lugar: 'ropa', x: 1.32, z: -1.45, giro: 0, aspecto: as(0xfbd0ae, 0x3f8a4f, 0, 'puntas', 0x9b6be0, { arriba: con('camisa', 0xff7fa4, 0xfff6e6, 'hojas'), abajo: con('ancho', 0xfff6e6, 0x4b4360), zapatos: con('zapatillas', 0x4b4360, 0xffb52e) }), saludos: ['¡Pruébatelo todo! Probar es gratis.', 'Rayas con flores sí se puede. Lo digo yo.', 'Ese color te está buscando a ti.'] },
 	{ id: 'abril', nombre: 'Abril', oficio: 'Pinta en la plaza', lugar: 'calle', x: 7.6, z: 5.6, giro: -0.6, pasea: [[7.6, 5.6], [4.6, 5.2], [2.2, 6.6], [5, 7.8]], aspecto: as(0xc07c4e, 0x7f4fc4, 3, 'dosmonos', 0xc7432f, { arriba: con('bata', 0x35c3b8, 0xffd98a, 'flores'), zapatos: con('chancletas', 0xffb52e, 0xef3f6b), cabeza: con('flores', 0xff7fa4, 0xffd98a) }, { pecas: true }), saludos: ['Hoy el mar está de color turquesa con sueño.', '¿Me dejas pintarte un día?', 'Los colores se escogen con la barriga.'] },
 	{ id: 'chelo', nombre: 'Don Chelo', oficio: 'Pesca en el muelle', lugar: 'calle', x: -9.2, z: 8.6, giro: 0.4, pasea: [[-9.2, 8.6], [-7.2, 6.6], [-11.6, 6.2]], aspecto: as(0xdc9a6a, 0x3a2530, 2, 'corto', 0xefe6ee, { arriba: con('marinera', 0xfff6e6, 0x2c62c9, 'rayasH'), abajo: con('corto', 0xb8794a, 0xf2e3c4), zapatos: con('lluvia', 0xffb52e, 0xfff6e6), cabeza: con('paja', 0xf2e3c4, 0x148a94) }), saludos: ['Hoy pican. Lástima que no traje carnada.', 'El que madruga ve pasar los pelícanos.', 'Aquí el apuro llega tarde.'] },
-	{ id: 'nube', nombre: 'Nube', oficio: 'Vende raspados', lugar: 'calle', x: 11.6, z: 3.4, giro: -2.2, aspecto: as(0x7a4630, 0x1f9a94, 0, 'trenzas', 0x2b2030, { arriba: con('sueter', 0xfff6e6, 0xff7fa4, 'corazones'), abajo: con('falda', 0x57a8f0, 0xfff6e6, 'cuadros'), zapatos: con('botas', 0xfff6e6, 0xff7fa4), cabeza: con('lazo', 0xef3f6b, 0xfff6e6) }), saludos: ['¡Raspado de maracuyá, el que cura todo!', 'Con este sol hasta la sombra suda.', '¿Ya viste cómo quedó tu casa por fuera?'] }
+	{ id: 'nube', nombre: 'Nube', oficio: 'Vende raspados', lugar: 'calle', x: 11.6, z: 3.4, giro: -2.2, aspecto: as(0x7a4630, 0x1f9a94, 0, 'trenzas', 0x2b2030, { arriba: con('sueter', 0xfff6e6, 0xff7fa4, 'corazones'), abajo: con('falda', 0x57a8f0, 0xfff6e6, 'cuadros'), zapatos: con('botas', 0xfff6e6, 0xff7fa4), cabeza: con('lazo', 0xef3f6b, 0xfff6e6) }), saludos: ['¡Raspado de maracuyá, el que cura todo!', 'Con este sol hasta la sombra suda.', '¿Ya viste cómo quedó tu casa por fuera?'] },
+	{ id: 'berta', nombre: 'Berta', oficio: 'El café', lugar: 'centro', x: -9.5, z: 1.15, giro: 0.1, aspecto: as(0xc07c4e, 0x3a2530, 0, 'mono', 0x54302a, { arriba: con('camisa', 0xfff6e6, 0xef3f6b, 'rayas'), abajo: con('faldaL', 0x35c3b8, 0xfff6e6), zapatos: con('mocasines', 0x54302a, 0xffcf5a), cabeza: con('panuelo', 0xef3f6b, 0xfff6e6, 'puntos'), lentes: con('gato', 0xef3f6b, 0xaddcff) }), saludos: ['Tu café ya está. No sé cómo, pero siempre sé.', 'Aquí el pan sale a las seis y se acaba a las seis y diez.', 'Siéntate donde quieras, menos en la silla de Toño.', 'Si te ves triste, te toca pan dulce. Son las reglas.'] },
+	{ id: 'gael', nombre: 'Gael', oficio: 'El taller', lugar: 'centro', x: 10.6, z: 1.35, giro: -0.1, pasea: [[10.6, 1.35], [11.9, 1.8], [9.2, 2.0]], aspecto: as(0x9c5f3b, 0x2c62c9, 1, 'pixie', 0x2b2030, { arriba: con('overol', 0x57a8f0, 0xffb52e), zapatos: con('botas', 0x4b4360, 0xef3f6b), cabeza: con('gorra', 0xffb52e, 0xfff6e6) }), saludos: ['Si suena raro, me lo traes. Si suena bien, también.', 'Una rueda es un círculo con ganas.', 'Esa cadena que oyes soy yo, siendo feliz.', '¿Caminando? ¿Tú? ¿Hoy?'] },
+	{ id: 'ofelia', nombre: 'Doña Ofelia', oficio: 'El vivero', lugar: 'centro', x: 11.5, z: 12.9, giro: 0.1, pasea: [[11.5, 12.9], [13.6, 13.4], [9.4, 13.3]], aspecto: as(0xdc9a6a, 0x3f8a4f, 2, 'cola', 0xefe6ee, { arriba: con('vestidoL', 0x86cf5b, 0xfff6e6, 'hojas'), zapatos: con('lluvia', 0xffb52e, 0x3f9d57), cabeza: con('paja', 0xf2e3c4, 0xef3f6b) }), saludos: ['Háblale a tus matas. Ellas ya hablan de ti.', 'Esa de allá se llama Eugenio. Es un helecho.', 'La lluvia de hoy es la flor del martes.', 'No pises ahí, que está naciendo algo.'] },
+	{ id: 'tono', nombre: 'Toño', oficio: 'El mercado', lugar: 'centro', x: -11.3, z: 11.6, giro: 0, pasea: [[-11.3, 11.6], [-13.9, 11.9], [-8.8, 11.9]], aspecto: as(0x7a4630, 0x3a2530, 3, 'rizos', 0x2b2030, { arriba: con('camisa', 0xffb52e, 0xef3f6b, 'frutas'), abajo: con('corto', 0xfff6e6, 0x3f9d57), zapatos: con('cutarras', 0xb8794a, 0x54302a), cabeza: con('pintao', 0xfff6e6, 0x4b2e22) }), saludos: ['¡Mango, mango, mangooo! Perdón, me emociono.', 'La sandía se escoge a golpecitos, como la gente.', 'Llévate dos y te regalo un chiste.', 'Hoy la piña vino habladora.'] }
 ];
 export const VECINO = new Map(VECINOS.map((v) => [v.id, v]));
 
@@ -24,6 +28,8 @@ export type Pide =
 	| { t: 'clase'; c: Clase; n: number }
 	| { t: 'casaColor'; f: Familia; n: number }
 	| { t: 'pared' }
+	| { t: 'monta' }
+	| { t: 'fotos'; n: number }
 	| { t: 'riega' }
 	| { t: 'lleva'; a: string };
 export interface Encargo { id: string; de: string; pide: Pide; paga: number; dice: string; gracias: string; tipo: 'ropa' | 'casa' | 'mandado' }
@@ -45,13 +51,30 @@ export const ENCARGOS: Encargo[] = [
 	e('riega', 'nube', 'mandado', { t: 'riega' }, 50, 'Las matas de la calle tienen sed. ¿Riegas las cinco?', '¡Te lo agradecen ellas y te lo pago yo!'),
 	e('paquete', 'maruja', 'mandado', { t: 'lleva', a: 'chelo' }, 50, 'Llévale este paquete a Don Chelo. Es un banquito, que pesca parado.', '¡Mi banquito! Ahora sí voy a no pescar nada con comodidad.'),
 	e('raspado', 'nube', 'mandado', { t: 'lleva', a: 'fito' }, 50, 'Un raspado para Fito, ¡corre que se derrite!', '¡De maracuyá! Llegó mitad raspado, mitad jugo. Me encanta.'),
-	e('tela', 'fito', 'mandado', { t: 'lleva', a: 'abril' }, 50, 'Abril me pidió este retazo para pintar. ¿Se lo llevas?', '¡Mi tela! Hoy pinto en flores.')
+	e('tela', 'fito', 'mandado', { t: 'lleva', a: 'abril' }, 50, 'Abril me pidió este retazo para pintar. ¿Se lo llevas?', '¡Mi tela! Hoy pinto en flores.'),
+	e('postal', 'abril', 'casa', { t: 'fotos', n: 2 }, 90, 'Una casa sin fotos es un hotel. Tómate dos y cuélgalas.', 'Ahora sí parece que ahí vive alguien. Alguien con estilo.'),
+	e('mosaico', 'berta', 'ropa', { t: 'diseno', d: 'cuadros' }, 80, 'Quiero ver si los manteles a cuadritos quedan bien. Póntelos tú primero.', 'Me convenciste. Pido doce.'),
+	e('cafecito', 'berta', 'mandado', { t: 'lleva', a: 'chelo' }, 80, 'Don Chelo está en su muelle sin café. Eso no se le hace a nadie. ¿Se lo llevas?', '¡Ahh, café de Berta! Hoy los peces me van a oír cantar.'),
+	e('mesas', 'berta', 'casa', { t: 'clase', c: 'mesas', n: 3 }, 100, 'Si un día te mando gente a tomar café a tu casa, ¿hay dónde poner tres mesas?', 'Tres mesas. Ya eres mi competencia.'),
+	e('marron', 'berta', 'ropa', { t: 'color', f: 'marron', n: 2 }, 80, 'Hoy es el día del café y nadie vino vestido de café. ¿Dos cositas?', 'Eso, un expreso con patas. ¡Salud!'),
+	e('rodar', 'gael', 'mandado', { t: 'monta' }, 90, 'Ven a verme montado en algo. Lo que sea, pero que ruede.', '¡Mira cómo rueda! Se me salió una lágrima de aceite.'),
+	e('tornillo', 'gael', 'mandado', { t: 'lleva', a: 'maruja' }, 80, 'Maruja me encargó estos tornillos. Dile que son los buenos.', '¡Mis tornillos! Con estos, esa silla deja de bailar.'),
+	e('azulTaller', 'gael', 'casa', { t: 'casaColor', f: 'azul', n: 4 }, 110, 'Azul es el color de lo que funciona. ¿Cuatro muebles con algo azul?', 'Tu casa ahora arranca a la primera.'),
+	e('cascos', 'gael', 'ropa', { t: 'parte', p: 'cabeza' }, 70, 'Cabeza tapada o no hay rueda. Ponte algo y me lo enseñas.', 'Aprobado. Ya puedes ir a toda velocidad, o sea, despacito.'),
+	e('selva', 'ofelia', 'casa', { t: 'clase', c: 'plantas', n: 5 }, 130, 'Tres matas son un adorno. Cinco son una conversación. ¿Las pones?', 'Ya las oí desde aquí. Están contentísimas.'),
+	e('hojitas', 'ofelia', 'ropa', { t: 'diseno', d: 'hojas' }, 80, 'Mis helechos desconfían de la gente lisa. Ponte algo con hojas.', 'Eugenio dice que puedes pasar cuando quieras.'),
+	e('semillas', 'ofelia', 'mandado', { t: 'lleva', a: 'nube' }, 80, 'Estas semillas son para Nube. De maracuyá. Que no se las coma.', '¡Mi propia mata de maracuyá! Bueno, una me la comí.'),
+	e('verdecito', 'ofelia', 'ropa', { t: 'color', f: 'verde', n: 2 }, 80, 'Vístete de verde un ratito, a ver si las matas te adoptan.', 'Una te siguió con la hoja. Eso es amor.'),
+	e('canasta', 'tono', 'mandado', { t: 'lleva', a: 'berta' }, 60, 'La fruta de Berta, antes de que se me la coman los pájaros. O yo.', '¡Mango fresco! Hoy hay torta y tú tienes la primera tajada.'),
+	e('sandias', 'tono', 'mandado', { t: 'lleva', a: 'fito' }, 80, 'Fito quiere una sandía del color exacto de una falda. No pregunté.', '¡ESE es el rojo! Se queda. No me la voy a comer. Creo.'),
+	e('amarillo', 'tono', 'ropa', { t: 'color', f: 'amarillo', n: 2 }, 80, 'Hoy vendo guineo y necesito ambiente. ¿Dos cosas amarillas?', '¡Se vendió todo! Casi te vendo a ti también.'),
+	e('luzFeria', 'tono', 'casa', { t: 'clase', c: 'luces', n: 5 }, 120, 'Una feria sin luces es un parqueo. ¿Pones cinco luces en tu casa?', '¡Eso se ve desde mi puesto! Bueno, si me subo.')
 ];
 export const ENCARGO = new Map(ENCARGOS.map((q) => [q.id, q]));
 
 export const MATAS: [number, number][] = [[-6.1, 1], [-2.35, 1], [2.35, 1], [6.1, 1], [5.4, 9]];
 /** Qué tanto falta: cuánto lleva y cuánto pide. */
-export function avance(p: Pide, a: Aspecto, c: Casa, regadas: number): [number, number] {
+export function avance(p: Pide, a: Aspecto, c: Casa, regadas: number, montado = false): [number, number] {
 	const puestas = Object.values(a.puesto).filter((q) => q);
 	switch (p.t) {
 		case 'color': return [puestas.filter((q) => familia(q.a) === p.f || (q.d !== 'liso' && familia(q.b) === p.f)).length, p.n];
@@ -61,6 +84,8 @@ export function avance(p: Pide, a: Aspecto, c: Casa, regadas: number): [number, 
 		case 'clase': return [c.objetos.reduce((n, o) => { const m = MUEBLE.get(o.id)!; return n + (m.clase === p.c ? (p.c === 'sentarse' ? (m.asientos?.length ?? 1) : 1) : 0); }, 0), p.n];
 		case 'casaColor': return [c.objetos.filter((o) => familia(o.a) === p.f || familia(o.b) === p.f).length, p.n];
 		case 'pared': return [c.cuartos.some((q) => q.papel !== 'pared' && q.papel !== 'listones' && q.papel !== 'ladrillo') ? 1 : 0, 1];
+		case 'monta': return [montado ? 1 : 0, 1];
+		case 'fotos': return [c.objetos.filter((o) => o.f).length, p.n];
 		case 'riega': return [regadas, MATAS.length];
 		case 'lleva': return [0, 1];
 	}

@@ -1,4 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { Salon } from '../src/nucleo/oficios/cafe';
+import { CASITAS, guia, HONDO, LARGO, MANZANAS, Vuelta } from '../src/nucleo/oficios/reparto';
 import { azarDe, estrellasDe, NIVELES, nivelDe, OFICIOS, pagaDe, PROPINA } from '../src/nucleo/oficios/comun';
 import { calificar, CURVA, pedir, valor, vasoVacio } from '../src/nucleo/oficios/raspados';
 import { CARNADAS, META, Pelea, PECES, sale, valeCaptura } from '../src/nucleo/oficios/pesca';
@@ -17,7 +19,7 @@ describe('paga', () => {
 		for (const n of NV) for (let p = 0; p < 1; p += 0.05) expect(pagaDe(p + 0.05, n, false)).toBeGreaterThanOrEqual(pagaDe(p, n, false)); expect(pagaDe(0.9, 2, true) - pagaDe(0.9, 2, false)).toBe(PROPINA);
 	});
 	test('estrellas y niveles', () => { expect([0, 0.3, 0.62, 0.9].map(estrellasDe)).toEqual([0, 1, 2, 3]); expect(NIVELES.map(nivelDe)).toEqual(NV); expect(nivelDe(999)).toBe(5); });
-	test('cada trabajo lo da un vecino distinto', () => { expect(new Set(OFICIOS.map((o) => o.de)).size).toBe(5); for (const o of OFICIOS) expect(VECINO.has(o.de)).toBe(true); });
+	test('cada trabajo lo da un vecino distinto', () => { expect(new Set(OFICIOS.map((o) => o.de)).size).toBe(OFICIOS.length); for (const o of OFICIOS) expect(VECINO.has(o.de)).toBe(true); });
 	test('una partida vieja, sin trabajos, se abre igual; y una dañada también', () => { const v = JSON.parse(JSON.stringify(nuevaPartida('Lola'))); delete v.trabajos; delete v.peces; delete v.dia; const a = leerPartida(v, 'Lola'); expect(a.trabajos.pesca).toEqual({ veces: 0, estrellas: 0, mejor: 0, dia: -1 }); expect(a.peces).toEqual({}); const b = leerPartida({ ...v, trabajos: { pesca: { estrellas: 'x', mejor: 1e9 } }, peces: { pargo: 40, tiburon: 9 } }, 'Lola'); expect(b.trabajos.pesca.mejor).toBeLessThanOrEqual(1); expect(Object.keys(b.peces)).toEqual(['pargo']); });
 });
 test('raspados: el pedido exacto es perfecto y cada error resta', () => {
@@ -41,4 +43,32 @@ test('estilista: cada pedido tiene respuesta, no viene resuelto y cada deseo pes
 test('pintura: zonas visibles, vecinas de otro color y la paleta trae todo lo que hace falta', () => {
 	for (const c of CUADROS) { const f = new Set<number>(); for (let y = 0; y < AL; y++) for (let x = 0; x < AN; x++) { let z = 0; c.zonas.forEach(([, d], n) => { if (d(x, y)) z = n; }); f.add(z); } expect([c.id, f.size]).toEqual([c.id, c.zonas.length]); }
 	for (const n of NV) { const r = azarDe(n * 13); for (let k = 0; k < 60; k++) { const e = encargar(n, r), cuenta = e.cuadro.zonas.map(() => 0); e.celdas.forEach((z) => { if (z >= 0) cuenta[z]++; }); for (const z of e.faltan) { expect(cuenta[z]).toBeGreaterThanOrEqual(5); expect(e.paleta).toContain(e.colores[z]); } expect(e.faltan.length).toBe(Math.min(CURVA_P[n - 1].zonas, e.cuadro.zonas.length)); for (let i = 0; i < AN * AL; i++) for (const d of [1, AN]) { if (d === 1 && i % AN === AN - 1) continue; const a = e.celdas[i], b = e.celdas[i + d]; if (a >= 0 && b >= 0 && a !== b) expect([e.cuadro.id, e.colores[a] === e.colores[b]]).toEqual([e.cuadro.id, false]); } } } expect(valePintura(5, 5, false)).toBe(1); expect(valePintura(5, 5, true)).toBeCloseTo(0.9);
+});
+
+describe('café', () => {
+	const M: [number, number][] = [[-11.9, 2.1], [-10.3, 2.65], [-8.7, 2.65], [-7.1, 2.1]], B = [-11.75, -10.75, -9.75, -8.75];
+	/** Un robot que atiende bien: prepara lo que falta, recoge lo listo y lo lleva a quien menos paciencia tiene. */
+	const turno = (nivel: number, s: number, pereza = 0) => {
+		const w = new Salon(nivel, M, B, azarDe(s)); let piensa = 0;
+		while (w.queda > 0) { w.paso(1 / 30); piensa -= 1 / 30; if (w.cola.length || piensa > 0) continue; piensa = 0.25 + pereza;
+			const esp = w.mesas.map((m, k) => ({ m, k })).filter((q) => q.m.estado === 'espera').sort((a, b) => a.m.paciencia - b.m.paciencia), quien = esp.find((q) => w.bandeja.some((p) => q.m.faltan.includes(p)));
+			const falta = esp.flatMap((q) => q.m.faltan); for (const p of w.bandeja) { const i = falta.indexOf(p); if (i >= 0) falta.splice(i, 1); }
+			const listo = w.barra.findIndex((b) => b.estado === 'listo' && falta.includes(b.plato)), quema = w.barra.findIndex((b) => b.estado === 'quemado'), hacer = w.barra.findIndex((b) => b.estado === 'libre' && falta.includes(b.plato));
+			if (listo >= 0 && w.bandeja.length < 2) w.ir({ que: 'barra', k: listo }); else if (quien) w.ir({ que: 'mesa', k: quien.k }); else if (hacer >= 0) w.ir({ que: 'barra', k: hacer }); else if (quema >= 0) w.ir({ que: 'barra', k: quema }); else if (w.bandeja.length === 2) w.vaciar(); }
+		return w;
+	};
+	const media = (n: number, p: number) => { let s = 0; for (let k = 1; k <= 12; k++) s += turno(n, k * 77, p).puntaje; return s / 12; };
+	test('quien atiende bien saca tres estrellas y quien se duerme no', () => { for (let n = 1; n <= 5; n++) { const b = media(n, 0.1), m = media(n, 5); expect([n, b > 0.88, m < 0.75]).toEqual([n, true, true]); } });
+	test('nadie se lleva algo que no pidió y la bandeja tiene fondo', () => { const w = new Salon(1, M, B, azarDe(5)); for (let k = 0; k < 400; k++) { w.ir({ que: 'barra', k: k % 2 }); w.paso(0.1); expect(w.bandeja.length <= 2).toBe(true); } const s = w.suma; for (const m of w.mesas) expect(m.faltan.every((p) => m.pide.includes(p))).toBe(true); expect(s).toBe(0); });
+});
+describe('reparto', () => {
+	const turno = (nivel: number, s: number, tope = 1) => {
+		const w = new Vuelta(nivel, azarDe(s)); let a = 0, b = 0;
+		for (let k = 0; w.queda > 0; k++) { if (k % 3 === 0) [a, b] = guia(w.x, w.z, w.meta); const dx = a - w.x, dz = b - w.z, d = Math.hypot(dx, dz) || 1, fin = a === w.meta.px && b === w.meta.pz, f = fin && d < 0.9 + w.v * w.v * 0.055 ? 0 : fin && d < 1.2 ? 0.3 : d < 0.4 + w.v * w.v * 0.05 ? Math.min(tope, 0.3) : tope; w.paso(1 / 30, (dx / d) * f, (dz / d) * f); }
+		return w;
+	};
+	const media = (n: number, t: number) => { let s = 0; for (let k = 1; k <= 12; k++) s += turno(n, k * 91, t).puntaje; return s / 12; };
+	test('quien maneja derecho saca tres estrellas y quien va despacito no', () => { for (let n = 1; n <= 5; n++) { const b = media(n, 1), m = media(n, 0.2); expect([n, b > 0.86, m < 0.8]).toEqual([n, true, true]); } }, 20000);
+	test('la moto nunca atraviesa una manzana ni se sale del vecindario', () => { const r = azarDe(9), w = new Vuelta(5, r); let mx = 0, mz = 0; for (let k = 0; k < 6000; k++) { if (k % 20 === 0) { mx = r() * 2 - 1; mz = r() * 2 - 1; } w.queda = 50; w.paso(1 / 30, mx * 2, mz * 2); for (const m of MANZANAS) expect(w.x > m.x0 + 0.05 && w.x < m.x1 - 0.05 && w.z > m.z0 + 0.05 && w.z < m.z1 - 0.05).toBe(false); expect(Math.abs(w.x) < LARGO / 2 && Math.abs(w.z) < HONDO / 2).toBe(true); } });
+	test('toda casa queda a mano desde la calle', () => { for (const c of CASITAS) for (const m of MANZANAS) expect(c.px > m.x0 && c.px < m.x1 && c.pz > m.z0 && c.pz < m.z1).toBe(false); expect(CASITAS.length).toBe(44); });
 });

@@ -14,6 +14,13 @@ import { camino } from '../src/juego/caminos';
 import { huellaDe, Juntador, trozos } from '../src/juego/red';
 import { barrio, CAJAS, miCasa } from '../src/motor/barrio';
 import { mueble } from '../src/motor/muebles';
+import { centro, torre } from '../src/motor/centro';
+import * as piezas from '../src/motor/oficios2';
+import { entero } from '../src/motor/vehiculos';
+import { BARRIOS } from '../src/juego/barrios';
+import { comprarVehiculo } from '../src/nucleo/partida';
+import { leerGaraje, VEHICULOS } from '../src/nucleo/vehiculos';
+import { PLATOS } from '../src/nucleo/oficios/cafe';
 import { persona } from '../src/motor/persona';
 const p = () => { const q = nuevaPartida('yo'); q.casa = casaInicial('yo'); return q; }, copia = <T>(q: T): T => JSON.parse(JSON.stringify(q)), de = (c: Casa, id: string) => c.objetos.find((o) => o.id === id)!;
 
@@ -66,6 +73,7 @@ test('todas las piezas tienen forma buena: sin huecos numéricos ni índices sue
 	const bien = (n: string, f: { v: number[]; i: number[] }) => { expect([n, f.v.every(Number.isFinite), f.i.every((i) => i * 16 < f.v.length), f.i.length > 0]).toEqual([n, true, true, true]); };
 	bien('barrio', barrio()); for (const t of TIPOS) { bien(t, miCasa(t)); for (const p of interior(VIVIENDAS[t].sitio)) bien(`${t} por dentro`, p.forma); } for (const m of MUEBLES) bien(m.id, mueble(m.id));
 	for (const h of PEINADOS) bien(h.id, persona({ ...ASPECTO, pelo: h.id })); for (const q of PRENDAS) bien(q.id, persona({ ...ASPECTO, puesto: { ...ASPECTO.puesto, [q.parte]: poner(q.id) } }));
+	bien('centro', centro()); bien('torre', torre()); for (const v of VEHICULOS) bien(v.id, entero(v.id)); for (const q of PLATOS) { bien(q.id, piezas.plato(q.id)); bien(`máquina de ${q.id}`, piezas.maquina(q.id)); } for (const [n, f] of Object.entries({ bandeja: piezas.bandeja(), humo: piezas.humo(), vecindario: piezas.vecindario(), casa: piezas.casita(0), casa2: piezas.casita(1), carrito: piezas.carrito(), paquete: piezas.paquete(), rombo: piezas.rombo(), flecha: piezas.flecha() })) bien(n, f);
 	for (const t of Object.values(TIENDAS)) for (const o of t.objetos) expect(MUEBLE.has(o.id)).toBe(true);
 });
 
@@ -84,7 +92,7 @@ describe('viviendas', () => {
 	test('una partida de antes de las viviendas abre igual, con la amistad que ya se ganó', () => { const q = copia(p()) as unknown as Record<string, unknown>; for (const k of ['otras', 'amistad', 'saludo', 'tuvo', 'trofeos']) delete q[k]; delete (q.casa as Record<string, unknown>).tipo; q.hechos = ['azul', 'flores', 'riega']; const r = leerPartida(q, 'yo'); expect(r.casa.tipo).toBe('mar'); expect(r.casa.objetos.length).toBe(p().casa.objetos.length); expect(r.amistad.abril).toBe(20); expect(r.amistad.nube).toBe(10); });
 });
 describe('amistad y colecciones', () => {
-	test('hay cinco colecciones de ocho, una por vecino, y cada corazón abre algo', () => { expect(COLECCIONES.map((c) => c.de).sort()).toEqual(VECINOS.map((v) => v.id).sort()); for (const c of COLECCIONES) { expect(piezasDe(c.id).length).toBe(8); for (const k of [1, 2, 3]) expect(piezasDe(c.id).some((m) => m.pide === k)).toBe(true); } });
+	test('hay una colección de ocho por vecino, y cada corazón abre algo', () => { expect(COLECCIONES.map((c) => c.de).sort()).toEqual(VECINOS.map((v) => v.id).sort()); for (const c of COLECCIONES) { expect(piezasDe(c.id).length).toBe(8); for (const k of [1, 2, 3]) expect(piezasDe(c.id).some((m) => m.pide === k)).toBe(true); } });
 	test('los corazones salen en su momento y nunca se pierden', () => { const q = p(); expect(acercarse(q, 'nube', 19)).toBe(0); expect(acercarse(q, 'nube', 1)).toBe(1); expect(acercarse(q, 'nube', 2)).toBe(0); expect(corazones(CORAZONES[2])).toBe(3); for (let k = 0; k < 130; k++) { expect(hacia(k) >= 0 && hacia(k) <= 1).toBe(true); expect(corazones(k + 1) >= corazones(k)).toBe(true); } });
 	test('lo de colección no se compra sin amistad, y lo básico siempre', () => { const q = p(); q.dinero = 9999; expect(comprarMueble(q, 'faro')).toBe(false); q.amistad.chelo = 100; expect(comprarMueble(q, 'faro')).toBe(true); expect(comprarMueble(q, 'trofeo')).toBe(false); for (const m of VENTA) if (!m.col) expect(abierto(p(), m)).toBe(true); });
 	test('completar una colección da un solo trofeo, que no se vende', () => { const q = p(); let n = 0; for (const m of [...piezasDe('dulce'), ...piezasDe('dulce')]) if (apuntar(q, m)) n++; expect(n).toBe(1); const t = q.casa.almacen.filter((o) => o.id === 'trofeo'); expect(t.length).toBe(1); expect(vender(q, t[0].n)).toBe(false); });
@@ -135,4 +143,15 @@ describe('pasarela', () => {
 		for (const t of TEMAS) { let bien = 0; for (let k = 0; k < 60000 && bien < 3; k++) bien = Math.max(bien, juzgar(t, alAzar(r, () => true)).filter(Boolean).length); expect([t.id, bien]).toEqual([t.id, 3]); }
 	});
 	test('con la ropa del principio siempre se saca algo', () => { let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (const t of TEMAS) { let bien = 0; for (let k = 0; k < 20000 && bien < 1; k++) bien = Math.max(bien, juzgar(t, alAzar(r, (id) => !!PRENDA.get(id)?.gratis)).filter(Boolean).length); expect([t.id, bien > 0]).toEqual([t.id, true]); } });
+});
+describe('el centro y los vehículos', () => {
+	for (const [id, b] of Object.entries(BARRIOS)) test(`${b.nombre}: se llega a cada puerta, a cada vecino y al otro barrio sin quedarse trabado`, () => {
+		const L = b.limite, r = 0.2, libre = (x: number, z: number) => x > L.x0 && x < L.x1 && z > L.z0 && z < L.z1 && !b.cajas.some(([a, c, d, e]) => x > a - r && x < d + r && z > c - r && z < e + r) && !b.redondos.some(([a, c, q]) => Math.hypot(x - a, z - c) < q + r);
+		const [x0, z0] = b.pasos[0].llega; expect(id in BARRIOS).toBe(true); expect(libre(x0, z0)).toBe(true);
+		const cerca = (x: number, z: number, a: number) => { for (let k = 0; k < 24; k++) for (const d of [0, a * 0.5, a]) { const X = x + Math.cos((k / 24) * 6.283) * d, Z = z + Math.sin((k / 24) * 6.283) * d; if (libre(X, Z) && camino(x0, z0, X, Z, libre)?.length) return true; } return false; };
+		for (const q of b.puertas) expect([q.texto, cerca(q.x, q.z, 0.9)]).toEqual([q.texto, true]); for (const q of b.pasos) expect([q.texto, cerca(q.x, q.z, q.r)]).toEqual([q.texto, true]); for (const v of VECINOS) if (v.lugar === id) expect([v.nombre, cerca(v.x, v.z, 1.1)]).toEqual([v.nombre, true]);
+	});
+	test('un vehículo se compra una vez, se guarda y uno inventado no entra', () => { const q = p(); q.dinero = 800; expect(comprarVehiculo(q, 'moto')).toBe(false); expect(comprarVehiculo(q, 'bici')).toBe(true); expect(comprarVehiculo(q, 'bici')).toBe(false); expect(q.dinero).toBe(50); expect(leerPartida(copia(q), 'yo').garaje).toEqual(copia(q).garaje); expect(leerGaraje({ cohete: { a: 1, b: 2 }, moto: { a: -5, b: 'x' } })).toEqual({ moto: { a: 0, b: VEHICULOS[2].b } }); for (let k = 1; k < VEHICULOS.length; k++) expect(VEHICULOS[k].precio > VEHICULOS[k - 1].precio && VEHICULOS[k].v > VEHICULOS[k - 1].v).toBe(true); });
+	test('una partida de la 0.4 abre igual, sin garaje', () => { const q = copia(p()) as unknown as Record<string, unknown>; delete q.garaje; delete q.monta; q.trabajos = { raspados: { veces: 3, estrellas: 7, mejor: 0.9, dia: 1 } }; const r = leerPartida(q, 'yo'); expect(r.garaje).toEqual({}); expect(r.monta).toBe(''); expect(r.trabajos.raspados.estrellas).toBe(7); expect(r.trabajos.reparto.veces).toBe(0); });
+	test('en el apartamento nada tapa el ventanal', () => { const c = casaInicial('yo', 'apto'), s = VIVIENDAS.apto.sitio; expect(s.ventanal).toBeDefined(); for (const o of c.objetos) if (MUEBLE.get(o.id)!.va === 'pared' && o.g === 0) expect(o.x < s.ventanal![0] || o.x > s.ventanal![1]).toBe(true); });
 });

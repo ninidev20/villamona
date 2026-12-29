@@ -1,9 +1,10 @@
 // Una persona en escena: su malla, sus colores, su cara y su pose.
-import { caraDe, huesosNuevos, posar, type Gesto } from '../motor/animar';
+import { caraDe, huesosNuevos, PIES, posar, type Gesto } from '../motor/animar';
 import { giroCorto, hacia } from '../motor/mates';
 import { caras, persona, tintasDe } from '../motor/persona';
 import { CAPAS, type Figura, type Malla, type Pintor } from '../motor/pintor';
 import { PARTES, type Aspecto } from '../nucleo/ropa';
+import type { Vehiculo } from '../nucleo/vehiculos';
 
 /** Las mallas dependen de qué lleva puesto; los colores van aparte y cambiarlos no cuesta nada. */
 export class Vestidor {
@@ -26,10 +27,15 @@ export class Actor {
 	x = 0; y = 0; z = 0; giro = 0; marcha = 0; fase = Math.random() * 6; gesto: Gesto = ''; tg = 0; habla = 0; tenso = 0;
 	/** Las manos ocupadas en otra cosa: lo que llevaba se guarda. */
 	ocupado = false;
+	/** En qué va montado, con qué colores, cuánto ha rodado y por dónde van los pedales. */
+	monta: Vehiculo | '' = ''; pintura = { a: 0, b: 0 }; rodo = 0; pedal = 0;
+	pies: { i: [number, number, number]; d: [number, number, number] } = { i: [0, 0, 0], d: [0, 0, 0] };
 	/** Cara fija para la foto; −1 es la que toque. */
 	cara = -1;
 	/** Hacia dónde quiere mirar. */
 	meta = 0;
+	/** Metros por segundo, si va montado. */
+	rapidez = 0;
 	readonly figura: Figura;
 	private capa: number;
 	private firma = '';
@@ -45,12 +51,14 @@ export class Actor {
 	}
 	hacer(g: Gesto) { this.gesto = g; this.tg = 0; }
 	paso(dt: number, t: number) {
+		if (this.monta) { this.rodo += this.rapidez * dt; this.pedal += this.rapidez * dt * 1.9; }
 		this.tg += dt; this.habla = Math.max(0, this.habla - dt);
 		this.giro += giroCorto(this.meta - this.giro) * (1 - Math.exp(-14 * dt));
 		this.fase += dt * (3 + this.marcha * 8.2) * (this.marcha > 0.02 ? 1 : 0);
 		const fin = { saluda: 1.8, feliz: 1.1, corazon: 2.4, risa: 1.8, modela: 1.3, riega: 1.4 } as Record<string, number>;
 		if (this.gesto && fin[this.gesto] && this.tg > fin[this.gesto]) this.hacer('');
-		posar({ x: this.x, y: this.y, z: this.z, giro: this.giro, marcha: this.marcha, fase: this.fase, gesto: this.gesto, tg: this.tg, t: t + this.capa, tenso: this.tenso, lleva: !!this.aspecto.puesto.mano && !this.ocupado }, this.figura.huesos);
+		posar({ x: this.x, y: this.y, z: this.z, giro: this.giro, marcha: this.marcha, fase: this.fase, gesto: this.gesto, tg: this.tg, t: t + this.capa, tenso: this.tenso, lleva: !!this.aspecto.puesto.mano && !this.ocupado, monta: this.monta, pedal: this.pedal }, this.figura.huesos);
+		if (this.monta === 'patines') { this.pies.i = [...PIES.i]; this.pies.d = [...PIES.d]; }
 		this.figura.cara = this.capa + (this.cara >= 0 ? this.cara : caraDe(this.gesto, t + this.capa * 0.37, this.habla > 0));
 	}
 	/** Se acerca a donde dice la red que está. */

@@ -14,6 +14,10 @@
 	import Estilo from './Estilo.svelte';
 	import { Pintura as OPintura } from '../../juego/oficios/pintura.svelte';
 	import Pintura from './Pintura.svelte';
+	import { Cafe as OCafe } from '../../juego/oficios/cafe.svelte';
+	import Cafe from './Cafe.svelte';
+	import { Reparto as OReparto } from '../../juego/oficios/reparto.svelte';
+	import Reparto from './Reparto.svelte';
 	let { j }: { j: Juego } = $props();
 	const t = $derived(j.turno!), o = $derived(OFICIO.get(t.oficio)!), m = $derived(j.p.trabajos[t.oficio]), w = $derived(j.trabajo), sig = $derived(NIVELES.find((n) => n > m.estrellas));
 	const queda = $derived(w && 'queda' in w ? Math.ceil((w as { queda: number }).queda) : null);
@@ -26,7 +30,7 @@
 		{#if queda !== null}<span class="reloj cuadro" class:apura={queda <= 10} aria-label="Quedan {queda} segundos">{Math.floor(queda / 60)}:{String(queda % 60).padStart(2, '0')}</span>{/if}
 		<span class="meta cuadro" role="meter" aria-label="Cómo va el turno" aria-valuenow={Math.round(w.puntaje * 100)}><i style:width="{w.puntaje * 100}%"></i>{#each [30, 62, 90] as p (p)}<b style:left="{p}%" class:ya={w.puntaje * 100 >= p}></b>{/each}</span>
 	</div>
-	{#if w instanceof ORaspados}<Raspados {w} tactil={j.tactil} />{:else if w instanceof OPesca}<Pesca {w} {j} />{:else if w instanceof OMudanza}<Mudanza {w} {j} />{:else if w instanceof OEstilo}<Estilo {w} {j} />{:else if w instanceof OPintura}<Pintura {w} {j} />{/if}
+	{#if w instanceof ORaspados}<Raspados {w} tactil={j.tactil} />{:else if w instanceof OPesca}<Pesca {w} {j} />{:else if w instanceof OMudanza}<Mudanza {w} {j} />{:else if w instanceof OEstilo}<Estilo {w} {j} />{:else if w instanceof OPintura}<Pintura {w} {j} />{:else if w instanceof OCafe}<Cafe {w} {j} />{:else if w instanceof OReparto}<Reparto {w} {j} />{/if}
 {:else}
 	<div class="telon"><section class="cuadro" aria-label={o.nombre}>
 		{#if t.fase === 'antes'}

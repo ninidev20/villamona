@@ -83,17 +83,27 @@ Versión 0.4, 28 dic 2026.
 - La pasarela paga lo mejor del día: repetirla solo paga la diferencia.
 - Las fotos viajan de a una a quien visita, y solo las que están colgadas.
 
-## Etapa 5. El centro (sigue)
+## Etapa 5. El centro ✓
+Versión 0.5, 29 dic 2026.
+
 **Entra**
-- Segundo barrio, al que se va caminando o en vehículo: mercado, vivero, café y parque.
-- Cuatro vecinos nuevos con encargos, casa y colección propias.
-- Dos trabajos nuevos: café (armar pedidos) y reparto (manejar por el barrio).
-- Vehículos: patines, bicicleta y moto.
-- El apartamento del centro, con vista.
+- Segundo barrio, al que se cruza por un arco: café, taller, mercado, vivero y un parque con laguna.
+- Cuatro vecinos nuevos: Berta, Gael, Doña Ofelia y Toño, con 17 encargos y una colección de ocho muebles cada uno.
+- Dos trabajos nuevos. En el café se prepara en la barra y se lleva a la mesa antes de que se cansen. En el reparto se maneja una moto por un vecindario, y los golpes maltratan el paquete.
+- Vehículos: patines, bicicleta y moto. Se compran en el taller, se pintan y sirven en los dos barrios.
+- El apartamento del centro, con un ventanal desde donde se ve la ciudad de día y de noche, y balcón.
 
-**Está lista cuando** cambiar de barrio tarda menos de un segundo y los siete trabajos pagan parecido por minuto.
+**Está lista cuando** cambiar de barrio tarda menos de un segundo y los siete trabajos pagan parecido por minuto. Cambiar tarda un tercio de segundo, y los siete usan la misma tabla de paga.
 
-## Etapa 6. Historias y días especiales
+**Decisiones de esta etapa**
+- Un vehículo se compra una vez y no se gasta ni pide gasolina.
+- La flecha del reparto va por las calles, no en línea recta: así nadie se pierde.
+- En los trabajos nuevos una prueba juega sola 12 turnos por nivel: quien lo hace bien saca tres estrellas, y quien se duerme no.
+- El segundo barrio se arma solo después de empezar, para no frenar la entrada.
+
+**Falta probar**: un teléfono real, Firefox, Safari y los sonidos con el oído.
+
+## Etapa 6. Historias y días especiales (sigue)
 **Entra**
 - Una historia corta por vecino, en cinco capítulos que se abren con la amistad.
 - Vecinos con horario: se mueven, comen, se visitan y van a tu casa si los invitas.
