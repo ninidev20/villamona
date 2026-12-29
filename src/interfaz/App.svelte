@@ -18,6 +18,7 @@
 	import Pasarela from './Pasarela.svelte';
 	import Garaje from './Garaje.svelte';
 	import Diario from './Diario.svelte';
+	import Edificio from './Edificio.svelte';
 	import Casas from './Casas.svelte';
 	import Mapa from './Mapa.svelte';
 	import Mascotas from './Mascotas.svelte';
@@ -64,7 +65,7 @@
 			</div>
 			{#if j.tactil}<div class="palanca" class:viva={!!j.palanca} style:left={j.palanca ? `${j.palanca.x}px` : ''} style:top={j.palanca ? `${j.palanca.y}px` : ''}><i style:transform="translate({j.palanca?.dx ?? 0}px, {j.palanca?.dy ?? 0}px)"></i></div>{/if}
 		{/if}
-		{#if j.panel === 'trabajo' && j.turno}{#if j.oficios}<j.oficios.Turno {j} />{:else}<p class="espera">Preparando el trabajo…</p>{/if}{:else if j.panel === 'decorar'}<Decorar {j} />{:else if j.panel === 'muebleria'}<Tienda {j} />{:else if j.panel === 'ajustes'}<Ajustes {j} />{:else if j.panel === 'amigos'}<Amigos {j} />{:else if j.panel === 'casas'}<Casas {j} />{:else if j.panel === 'foto'}<Foto {j} />{:else if j.panel === 'pasarela'}<Pasarela {j} />{:else if j.panel === 'garaje'}<Garaje {j} />{:else if j.panel === 'diario'}<Diario {j} />{:else if j.panel === 'mascotas'}<Mascotas {j} />{:else if j.panel === 'mapa'}<Mapa {j} />
+		{#if j.panel === 'trabajo' && j.turno}{#if j.oficios}<j.oficios.Turno {j} />{:else}<p class="espera">Preparando el trabajo…</p>{/if}{:else if j.panel === 'decorar'}<Decorar {j} />{:else if j.panel === 'muebleria'}<Tienda {j} />{:else if j.panel === 'ajustes'}<Ajustes {j} />{:else if j.panel === 'amigos'}<Amigos {j} />{:else if j.panel === 'casas'}<Casas {j} />{:else if j.panel === 'foto'}<Foto {j} />{:else if j.panel === 'pasarela'}<Pasarela {j} />{:else if j.panel === 'garaje'}<Garaje {j} />{:else if j.panel === 'diario'}<Diario {j} />{:else if j.panel === 'mascotas'}<Mascotas {j} />{:else if j.panel === 'mapa'}<Mapa {j} />{:else if j.panel === 'edificio'}<Edificio {j} />
 		{:else if j.panel === 'charla' && j.charla}{@const q = j.charla}<div class="charla cuadro" role="dialog" aria-label={q.nombre}><b class="quien">{q.nombre}</b>{#if q.cap}<small class="cap">Capítulo {q.cap.n}: {q.cap.titulo}</small>{/if}<div class="quiere"><Corazones n={j.corazonesDe(q.quien)} falta={hacia(j.p.amistad[q.quien])} /></div><p>{q.texto}</p><div class="fila">{#each q.botones as b (b.t)}<button class="boton" class:va={b.principal} onclick={() => b.hace()}>{b.t}</button>{/each}</div></div>{/if}
 	{/if}
 	{#if libre || j.panel === 'persona'}<Persona {j} />{/if}
@@ -88,7 +89,7 @@
 	.tarea { position: absolute; left: calc(10px + var(--i)); top: calc(70px + var(--a)); max-width: min(330px, calc(100vw - 32px)); padding: 9px 12px; display: flex; gap: 9px; font-size: 15px; line-height: 1.25; } .van { display: block; color: var(--mar2); font-weight: 900; }
 	.gestos { position: absolute; right: calc(10px + var(--d)); top: calc(70px + var(--a)); width: min(400px, calc(100vw - 26px)); padding: 9px; } .frases { margin-top: 6px; }
 	.acciones { position: absolute; right: calc(12px + var(--d)); bottom: calc(12px + var(--b)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; } .fin { justify-content: flex-end; } .usar { font-size: 27px; min-height: 58px; animation: salto 0.25s; } .usar kbd { font: inherit; background: var(--tinta); color: var(--mango); padding: 0 8px 3px; }
-	.cerca { display: flex; align-items: flex-end; gap: 4px; } .camb, .diab { display: none; }
+	.cerca { display: flex; align-items: flex-end; gap: 4px; } @media (max-width: 400px) { .cerca { max-width: calc(100vw - 24px); } .usar { font-size: 22px; line-height: 1; padding-inline: 9px; min-width: 0; white-space: normal; text-align: left; } } .camb, .diab { display: none; }
 	.charla { position: absolute; left: 50%; bottom: calc(18px + var(--b)); transform: translateX(-50%); width: min(640px, calc(100vw - 24px)); padding: 26px 18px 12px; font-size: 19px; margin: 0; } .charla p { margin-bottom: 12px; } .quien { position: absolute; left: 14px; top: -19px; background: var(--coral); color: #fff; font: 400 27px/1 Jersey, monospace; padding: 5px 13px 7px; box-shadow: 0 0 0 3px var(--linea); }
 	.cap { display: block; font: 400 21px/1 Jersey, monospace; color: var(--mar2); margin-bottom: 5px; }
 	.quiere { position: absolute; right: 14px; top: -15px; background: var(--papel); padding: 5px 9px 6px; box-shadow: 0 0 0 3px var(--linea); }
