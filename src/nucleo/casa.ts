@@ -11,7 +11,7 @@ export interface Casa { dueno: string; /** Qué vivienda es. */ tipo: Vivienda; 
 export interface Sitio { x0: number; x1: number; z0: number; z1: number; alto: number; puerta: number; /** Medias paredes: en qué x están y hasta qué z llegan. Cada una separa un cuarto del siguiente. */ cortes?: [number, number][]; /** El último cuarto está al aire libre. */ fuera?: boolean; /** De qué x a qué x la pared de atrás es de vidrio. */ ventanal?: [number, number] }
 export type Vivienda = 'mar' | 'patio' | 'altos' | 'apto' | 'cabana' | 'bote';
 /** Los barrios al aire libre. */
-export type Barrio = 'calle' | 'centro' | 'cerro';
+export type Barrio = 'calle' | 'centro' | 'cerro' | 'pueblito';
 /** Las viviendas, en metros, con la puerta en +Z. */
 export const VIVIENDAS: Record<Vivienda, { nombre: string; barrio: Barrio; dice: string; precio: number; cuartos: string[]; sitio: Sitio }> = {
 	mar: { nombre: 'Casa del mar', barrio: 'calle', dice: 'Donde empezó todo. Una sala y un cuarto.', precio: 0, cuartos: ['Sala', 'Cuarto'], sitio: { x0: -5, x1: 5, z0: -3.5, z1: 3.5, alto: 2.35, puerta: -2.4, cortes: [[1.6, 0.9]] } },

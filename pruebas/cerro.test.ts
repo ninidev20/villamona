@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { AGUAS, BOYAS, navegable } from '../src/juego/bahia';
-import { BARRIOS } from '../src/juego/barrios';
+import { AL_PUEBLITO, BARRIOS } from '../src/juego/barrios';
 import { ALTO3, BANCAS3, ESCALERA, FOGATA, suelo3, TELESCOPIO } from '../src/motor/plano3';
 import type { Barrio } from '../src/nucleo/casa';
 import { VIVIENDAS, TIPOS } from '../src/nucleo/casa';
@@ -36,7 +36,7 @@ describe('el baño', () => {
 });
 describe('el cerro y la bahía', () => {
 	test('la escalera sube sin saltos y arriba hay a dónde ir', () => { let y = suelo3(9.1, ESCALERA.z1); for (let z = ESCALERA.z1; z > -3; z -= 0.05) { const q = suelo3(9.1, z); expect(q).toBeGreaterThanOrEqual(y - 1e-9); expect(q - y).toBeLessThan(0.12); y = q; } expect(y).toBe(ALTO3.y); for (const q of [TELESCOPIO, FOGATA]) expect(suelo3(q.x, q.z)).toBe(ALTO3.y); expect(BANCAS3.length).toBe(4); });
-	test('cada paso y cada muelle llevan de ida y de vuelta', () => { for (const [id, b] of Object.entries(BARRIOS)) for (const p of b.pasos) expect(BARRIOS[p.a].pasos.some((q) => q.a === id)).toBe(true); for (const [id, a] of Object.entries(AGUAS)) { expect(AGUAS[a!.cruza.a]!.cruza.a).toBe(id as Barrio); expect(navegable(id as Barrio, a!.amarra[0], a!.amarra[1])).toBe(true); expect(navegable(id as Barrio, a!.cruza.x, a!.cruza.z)).toBe(true); } });
+	test('cada paso y cada muelle llevan de ida y de vuelta', () => { for (const [id, b] of Object.entries(BARRIOS)) for (const p of b.pasos) expect([...BARRIOS[p.a].pasos, ...(p.a === 'calle' ? [AL_PUEBLITO] : [])].some((q) => q.a === id)).toBe(true); for (const [id, a] of Object.entries(AGUAS)) { expect(AGUAS[a!.cruza.a]!.cruza.a).toBe(id as Barrio); expect(navegable(id as Barrio, a!.amarra[0], a!.amarra[1])).toBe(true); expect(navegable(id as Barrio, a!.cruza.x, a!.cruza.z)).toBe(true); } });
 	test('en lancha se llega a todas las boyas y cerca de la islita', () => {
 		const p = 0.5, k = (x: number, z: number) => `${Math.round(x / p)},${Math.round(z / p)}`, [ax, az] = AGUAS.cerro!.amarra, v = new Set([k(ax, az)]), l: [number, number][] = [[Math.round(ax / p) * p, Math.round(az / p) * p]];
 		while (l.length) { const [x, z] = l.pop()!; for (const [a, b] of [[p, 0], [-p, 0], [0, p], [0, -p]]) { const q = k(x + a, z + b); if (!v.has(q) && navegable('cerro', x + a, z + b)) { v.add(q); l.push([x + a, z + b]); } } }

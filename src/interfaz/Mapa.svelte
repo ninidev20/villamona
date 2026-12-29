@@ -5,7 +5,7 @@
 	import Icono from './Icono.svelte';
 	import Retrato from './Retrato.svelte';
 	let { j }: { j: Juego } = $props();
-	const ZONAS: [Fuera, string][] = [['calle', 'Calle del mar'], ['centro', 'Centro'], ['cerro', 'Cerro']];
+	const ZONAS: [Fuera, string][] = [...(j.enGrupo ? [['pueblito', 'Pueblito'] as [Fuera, string]] : []), ['calle', j.enGrupo ? 'Calle' : 'Calle del mar'], ['centro', 'Centro'], ['cerro', 'Cerro']];
 	let b: Fuera = $state('calle'), l: Senal[] = $state.raw([]), vista: Awaited<ReturnType<Juego['vistaDe']>> = $state.raw(null), ve = $state('');
 	b = j.afuera; l = j.senales();
 	$effect(() => { const t = setInterval(() => (l = j.senales()), 400); return () => clearInterval(t); });
@@ -28,7 +28,7 @@
 			{#if elegida}<div class="dice cuadro"><p><b>{elegida.tipo === 'yo' ? 'Aquí estás tú' : elegida.nombre}</b>{#if elegida.dice}<small>{elegida.dice}</small>{/if}</p>{#if elegida.tipo !== 'yo'}<button class="boton va chico" onclick={() => va(elegida)}>Ir</button>{/if}</div>{/if}
 		</div>
 		<div class="lista rueda">
-			{#if yo && yo.b !== b}<button class="boton mar ancho" onclick={() => { const [x, z] = BARRIOS[b].solares[0].puerta; j.viajar(b, x, z + 1.05); }}>Ir {BARRIOS[b].nombre.replace(/^El /, 'al ').replace(/^La /, 'a la ')}</button>{/if}
+			{#if yo && yo.b !== b}<button class="boton mar ancho" onclick={() => { const [x, z] = j.entradaDe(b); j.viajar(b, x, z); }}>Ir {BARRIOS[b].nombre.replace(/^El /, 'al ').replace(/^La /, 'a la ')}</button>{/if}
 			<h3>Lugares</h3><div class="fila">{#each lugares as q (q.id)}<button class="boton chico" onclick={() => va(q)}><Icono n={q.icono!} t={18} a="#ffb52e" />{q.nombre}</button>{/each}</div>
 			<h3>{gente.some((q) => q.tipo === 'amigo') ? 'Amigos y vecinos' : 'Vecinos'}</h3>
 			<ul>{#each gente as q (q.id)}<li class:llama={q.llama} class:amigo={q.tipo === 'amigo'}><span class="cara">{@render cara(q)}</span><p><b>{q.nombre}</b><small>{q.dice}</small></p><button class="boton chico" class:va={q.llama} aria-label="Ir con {q.nombre}" onclick={() => va(q)}>Ir</button></li>{:else}<li><p><small>Ahora mismo no hay nadie por aquí.</small></p></li>{/each}</ul>
@@ -47,4 +47,5 @@
 	@media (orientation: portrait) { section { max-height: none; padding: 8px 8px; } h2 { font-size: 28px; } .dos { flex-direction: column; gap: 6px; } .plano { width: min(100% - 6px, 48vh); height: auto; align-self: center; } nav { gap: 2px; } }
 	@media (max-width: 400px) { nav .boton { font-size: 17px; padding-inline: 6px; gap: 4px; } } @media (max-height: 480px) { h2 { font-size: 25px; } section { padding: 6px 10px; gap: 2px; } }
 	@media (prefers-reduced-motion: reduce) { .yo .cara { animation: none; } }
+	@media (max-width: 345px) { nav { gap: 4px; } nav .boton { padding-inline: 4px; gap: 3px; font-size: 16px; } }
 </style>

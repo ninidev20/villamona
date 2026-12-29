@@ -37,8 +37,10 @@ function bajoLaRuta(): Plugin {
 		closeBundle: { order: 'post', handler() { const destino = join(salida, RUTA), piezas = readdirSync(salida).filter((f) => f !== RUTA && f !== '_headers' && !f.startsWith('.') && !f.startsWith('wrangler')); mkdirSync(destino, { recursive: true }); for (const f of piezas) renameSync(join(salida, f), join(destino, f)); writeFileSync(join(salida, '_headers'), `/${RUTA}/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/${RUTA}/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n`); } }
 	};
 }
+/** ¿Lo publicado es la demo? Se enciende cuando quien ya juega el completo tenga su acceso. */
+const DEMO_EN_VIVO = false;
 // `bun run build` deja dist/index.html, sin nada en línea. `bun run build:cf` arma lo que iría en ninidev20.dev/villamona.
 export default defineConfig(({ mode }) => {
 	const nube = mode === 'cloudflare';
-	return { base: nube ? `/${RUTA}/` : './', define: { __VERSION__: JSON.stringify(VERSION), ...(nube ? { 'import.meta.env.VITE_SALAS': JSON.stringify(`/${RUTA}`), 'import.meta.env.VITE_DEMO': JSON.stringify('1') } : {}) }, plugins: [svelte(), titulo(), enUnaPagina(nube), ...(nube ? [cloudflare(), bajoLaRuta()] : [])], build: { target: 'es2022', modulePreload: false, assetsInlineLimit: 100000, chunkSizeWarningLimit: 900 }, environments: { client: { build: { rollupOptions: { output: nube ? { format: 'cjs', chunkFileNames: 'assets/[name]-[hash].js' } : { format: 'cjs', inlineDynamicImports: true } } } } } };
+	return { base: nube ? `/${RUTA}/` : './', define: { __VERSION__: JSON.stringify(VERSION), ...(nube ? { 'import.meta.env.VITE_SALAS': JSON.stringify(`/${RUTA}`), 'import.meta.env.VITE_DEMO': JSON.stringify(DEMO_EN_VIVO ? '1' : '') } : {}) }, plugins: [svelte(), titulo(), enUnaPagina(nube), ...(nube ? [cloudflare(), bajoLaRuta()] : [])], build: { target: 'es2022', modulePreload: false, assetsInlineLimit: 100000, chunkSizeWarningLimit: 900 }, environments: { client: { build: { rollupOptions: { output: nube ? { format: 'cjs', chunkFileNames: 'assets/[name]-[hash].js' } : { format: 'cjs', inlineDynamicImports: true } } } } } };
 });

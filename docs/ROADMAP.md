@@ -156,11 +156,17 @@ Va antes que lo que queda de la etapa 7. Cada punto sale en su propia versión.
 - La cama no esconde la cabeza (0.8.3). Nadie queda bajo el piso ni dentro de otro (0.8.4).
 - Lo que tapa al personaje se aclara entero, para que no parezca que flota. La pesca enseña cada paso con dibujos y dice por qué se fue el pez. En la tienda se compra una sola cosa, y antes de pagar varias se ve la lista. Salir de un trabajo a la mitad paga lo hecho (0.8.5).
 - **Mapa** (0.8.6): cada barrio visto desde arriba, dónde estás tú, dónde andan tus amigos y los vecinos, y quién tiene algo para ti. Un toque y vas. Se abre con su botón o con la M.
+- **Pueblito de amigos** (0.10.0): quien entra con el enlace llega con su propia casa a un vecindario de ocho lotes, alrededor de una plaza. Se camina por él, se toca la puerta y se entra a la de cualquiera.
+  - Cada quien decide si pueden entrar a su casa y si pueden mover muebles. Los cambios los guarda solo el dueño, en su aparato.
+  - Cada quien conserva sus monedas, encargos y trabajos mientras juega con los demás.
+  - Si alguien se va, su lote queda libre y quien estaba adentro sale a la plaza. Si se va quien abrió, los demás siguen.
+  - De dónde sale el grupo lo resuelve `src/juego/grupo.ts`: hoy un enlace o un código; mañana, la lista de amigos de ninidev20.dev.
+  - Con alguien conocido en la plaza no hay pueblito: se le presta la casa y ya, como antes.
+  - Lo que gasta, medido con dos personas: 5 mensajes por segundo caminando juntos y 1 cuando no comparten lugar. Con lo gratis de Durable Objects (100,000 pedidos al día, 20 mensajes por pedido) alcanza para más de 100 horas de juego por persona al día, sumando a todos; el límite que llega primero es el de tiempo encendido, unas 28 horas de salas abiertas al día.
 
 **Sigue, en este orden**
-1. **Pueblito de amigos**: las casas de quienes están conectados quedan en un mismo vecindario. Se ven por fuera y cualquiera del grupo entra a la de cualquiera; cada quien sigue siendo dueño de la suya y puede cerrarla.
-2. **Entrar a todas las casas**: por tandas. Las de los vecinos con su propio interior y algo que hacer, las que están en venta para verlas antes de comprar, y los locales. Lo que aún no abre se nota cerrado.
-3. **Más zonas para pasear**, empezando por una playa.
+1. **Entrar a todas las casas**: por tandas. Las de los vecinos con su propio interior y algo que hacer, las que están en venta para verlas antes de comprar, y los locales. Lo que aún no abre se nota cerrado.
+2. **Más zonas para pasear**, empezando por una playa.
 
 ## Etapa 8. Que se sienta terminado
 **Entra**

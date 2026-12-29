@@ -3,6 +3,7 @@ import type { Puesto } from '../nucleo/horarios';
 import { CAJAS, FAROLES, LIMITE, REDONDOS, suelo } from '../motor/barrio';
 import { ALTOS2, BANCAS2, CAJAS2, FAROLES2, LIMITE2, REDONDOS2 } from '../motor/plano2';
 import { ALTOS3, BANCAS3, BOTE3, CAJAS3, FAROLES3, LIMITE3, REDONDOS3, suelo3, TRONCOS } from '../motor/plano3';
+import { BANCAS4, CAJAS4, enLote, estorba, FAROLES4, HUELLA, LIMITE4, LOTES4, REDONDOS4 } from '../motor/plano4';
 import type { Barrio as Fuera, Vivienda } from '../nucleo/casa';
 import type { Lugar } from './juego.svelte';
 export type { Fuera };
@@ -34,16 +35,30 @@ export const BARRIOS: Record<Fuera, FichaBarrio> = {
 		nombre: 'El cerro', cajas: [...CAJAS3, ...deBanca(BANCAS3)], redondos: [...REDONDOS3, ...deTronco(TRONCOS)], limite: LIMITE3, suelo: suelo3, faroles: FAROLES3, bancas: BANCAS3, altos: ALTOS3, mar: true, luces: [[-10.7, 1.4], [0, 1.6], [-10.8, 10.8], [-2.3, 18.9]], letrero: [3.35, 1.6],
 		solares: [{ tipos: ['cabana'], x: 0, y: 0, z: 0, puerta: [0, 1.1] }, { tipos: ['bote'], x: BOTE3.x, y: BOTE3.y, z: BOTE3.z, puerta: [-2.35, 18.45] }],
 		puertas: [], pasos: [{ a: 'centro', x: -15.7, z: 5.4, r: 1.4, texto: 'Ir al centro', llega: [-14.4, 5.4, Math.PI / 2] }]
+	},
+	// Lo que depende de quién esté lo llena `poblar`.
+	pueblito: {
+		nombre: 'El pueblito', cajas: [], redondos: REDONDOS4, limite: LIMITE4, suelo: () => 0, faroles: FAROLES4, bancas: BANCAS4, altos: [], mar: false, luces: [], letrero: [0, -99], solares: [], puertas: [],
+		pasos: [{ a: 'calle', x: 0, z: 22.4, r: 1.3, texto: 'Ir a la calle del mar', llega: [0, 20.6, Math.PI] }]
 	}
 };
+/** Pone en el plano del pueblito las viviendas que hay ahora: qué estorba, qué tapa la cámara y dónde se alumbra. */
+export function poblar(casas: (Vivienda | null)[]) {
+	const p = BARRIOS.pueblito; p.cajas = [...CAJAS4, ...deBanca(BANCAS4)]; p.altos = []; p.luces = [];
+	casas.forEach((t, k) => { const l = estorba(k, t ?? 'mar'); p.cajas.push(l[0]); if (!t) return; p.cajas.push(...l.slice(1)); p.altos.push([l[0][0], l[0][2], l[0][1], l[0][3], HUELLA[t][3]]); p.luces.push(enLote(k, 0, 1.6)); });
+}
+poblar(LOTES4.map(() => null));
+/** El camino al pueblito sale de la calle, y solo existe mientras haya un grupo. */
+export const AL_PUEBLITO: Paso = { a: 'pueblito', x: -13.2, z: 4.2, r: 1.05, texto: 'Ir al pueblito', llega: [-12.3, 5.2, 0] };
 /** Los sitios que salen en el mapa: a dónde se puede ir de un toque. Las viviendas y los vecinos se agregan solos. */
 export const SITIOS_MAPA: Record<Fuera, { id: string; nombre: string; icono: string; x: number; z: number }[]> = {
 	calle: [{ id: 'ropa', nombre: 'La Percha', icono: 'percha', x: -8.5, z: 1.7 }, { id: 'muebleria', nombre: 'Mueblería', icono: 'caja', x: 8.5, z: 1.7 }, { id: 'salon', nombre: 'Peluquería', icono: 'brocha', x: -12.95, z: 1.8 }, { id: 'muelle', nombre: 'Muelle', icono: 'gota', x: -9.1, z: 17 }],
 	centro: [{ id: 'cafe', nombre: 'Café', icono: 'corazon', x: -9.5, z: 1.5 }, { id: 'taller', nombre: 'Taller', icono: 'rueda', x: 13.4, z: 2.6 }, { id: 'vivero', nombre: 'Vivero', icono: 'sol', x: 11.5, z: 12.9 }, { id: 'laguna', nombre: 'Laguna', icono: 'gota', x: 3.2, z: 15 }],
+	pueblito: [{ id: 'arbol', nombre: 'El árbol', icono: 'estrella', x: 0, z: 14.6 }, { id: 'mesa', nombre: 'La mesa', icono: 'corazon', x: -8.2, z: 16.6 }],
 	cerro: [{ id: 'refugio', nombre: 'Refugio', icono: 'huella', x: -10.7, z: 1.6 }, { id: 'mirador', nombre: 'Mirador', icono: 'estrella', x: 6.6, z: -3.4 }, { id: 'lanchas', nombre: 'Lanchas', icono: 'gota', x: -6, z: 16.6 }]
 };
 /** Dónde está una vivienda en su barrio; si no es de ahí, el primer solar. */
-export const solarDe = (b: Fuera, t: Vivienda): Solar => BARRIOS[b].solares.find((s) => s.tipos.includes(t)) ?? BARRIOS[b].solares[0];
+export const solarDe = (b: Fuera, t: Vivienda): Solar => BARRIOS[b === 'pueblito' ? 'calle' : b].solares.find((s) => s.tipos.includes(t)) ?? BARRIOS[b === 'pueblito' ? 'calle' : b].solares[0];
 export const esFuera = (l: string): l is Fuera => l in BARRIOS;
 /** A qué altura va un vecino en su puesto: el piso de ahí, y el asiento si está sentado. */
 export const alturaDePuesto = (p: Puesto) => (esFuera(p.lugar) ? BARRIOS[p.lugar].suelo(p.x, p.z) : 0) + (p.y ?? 0);

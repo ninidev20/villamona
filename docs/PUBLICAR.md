@@ -34,5 +34,5 @@ Para que alguien pruebe el completo sin abrirlo a todo el mundo: `https://ninide
 - Todo: desconectar las rutas del Worker en Cloudflare.
 
 ## Lo que hay que saber antes
-- `VITE_DEMO` en `vite.config.ts` es lo que vuelve demo a lo publicado. `bun run build`, sin él, arma el juego completo en un archivo.
+- `DEMO_EN_VIVO` en `vite.config.ts` es lo que vuelve demo a lo publicado. Hoy está en `false`: se publica completo hasta que quien ya lo juega tenga su acceso. `bun run build`, sin él, arma el juego completo en un archivo.
 - Las salas usan Durable Objects, que se cobran por uso en el plan de la cuenta. El juego casi no habla cuando nadie se mueve, y una plaza dormida no gasta.

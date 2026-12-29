@@ -2,10 +2,11 @@
 // mientras ya se ve la primera pantalla. Al llegar, apunta sus muebles en la lista de todos.
 import { cerro, boteCasa, boya, boyaGrande, cabana } from './cerro';
 import { centro, torre } from './centro';
+import { letreroPueblito, loteLibre, pueblito } from './pueblito';
 import { COLECCIONES } from './colecciones';
 import { COLECCIONES2 } from './colecciones2';
 import { COLECCIONES3 } from './colecciones3';
 import { LEJOS } from './muebles';
 import { RECUERDOS } from './recuerdos';
 Object.assign(LEJOS, COLECCIONES, COLECCIONES2, COLECCIONES3, RECUERDOS);
-export { boteCasa, boya, boyaGrande, cabana, centro, cerro, torre };
+export { boteCasa, boya, boyaGrande, cabana, centro, cerro, letreroPueblito, loteLibre, pueblito, torre };

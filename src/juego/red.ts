@@ -27,7 +27,7 @@ async function porClaude(codigo: string, o: Oidos): Promise<Canal> {
 	const s = await base.join(`v-${codigo}`), quita: (() => void)[] = [], mal = (e: { code: string }) => o.cayo(`La sala se cerró (${e.code}).`);
 	let yo = s.peers().find((q) => q.sameTab)?.peer ?? '';
 	quita.push(s.onPeers((c) => { for (const q of c.peers) if (q.sameTab) yo = q.peer; for (const q of [...c.joined, ...c.updated]) if (!q.sameTab && q.presence && Object.keys(q.presence).length) o.estado(q.peer, q.presence.e); for (const q of c.left) if (!q.sameTab) o.seFue(q.peer); }, mal));
-	quita.push(s.on('v', (m) => { if (!m.sameTab) o.mensaje(m.peer, m.data); }, mal));
+	quita.push(s.on('v', (m) => { const d = m.data as { a?: string; t?: string } | undefined; if (m.sameTab || (d?.a && d.a !== yo && d.t !== 'fuera')) return; o.mensaje(m.peer, m.data); }, mal));
 	return { get yo() { return yo; }, estado: (e) => void s.presence({ e }).catch(() => {}), sacar: (id) => void s.emit('v', { t: 'fuera', a: id }).catch(() => {}), enviar: (m, a) => void s.emit('v', a ? { ...m, a } : m).catch((e: { code?: string }) => { if (e?.code === 'not_permitted') o.cayo('Para jugar juntos aquí hace falta permiso de colaborar en la página. Pídeselo a quien te invitó.'); }), cerrar: () => { quita.forEach((f) => f()); void s.leave?.().catch(() => {}); } };
 }
 type Sobre = { de: string; e?: object; m?: object; a?: string; x?: 'fuera'; adios?: 1; yo?: string; apodo?: unknown };
