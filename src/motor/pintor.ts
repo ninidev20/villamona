@@ -337,6 +337,8 @@ export class Pintor {
 		this.ancho = a; this.alto = b; this.vp = vp;
 		return r;
 	}
+	/** Dónde cae un punto en un retrato cuadrado de esa escena, de 0 a 1. */
+	puntoDe(e: Escena, x: number, y: number, z: number): [number, number] { const a = this.ancho, b = this.alto, vp = this.vp; this.ancho = this.alto = 1; const { m, pr } = this.camara(e); this.vp = por(pr, inversa(m)); const [u, v] = this.pantalla(x, y, z); this.ancho = a; this.alto = b; this.vp = vp; return [u, v]; }
 	/** Dónde cae en la pantalla un punto del mundo: de 0 a 1, y si está delante. */
 	pantalla(x: number, y: number, z: number): [number, number, boolean] {
 		const m = this.vp, w = m[3] * x + m[7] * y + m[11] * z + m[15];

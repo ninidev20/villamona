@@ -154,12 +154,12 @@ Va antes que lo que queda de la etapa 7. Cada punto sale en su propia versión.
 **Hecho**
 - La cama no esconde la cabeza (0.8.3). Nadie queda bajo el piso ni dentro de otro (0.8.4).
 - Lo que tapa al personaje se aclara entero, para que no parezca que flota. La pesca enseña cada paso con dibujos y dice por qué se fue el pez. En la tienda se compra una sola cosa, y antes de pagar varias se ve la lista. Salir de un trabajo a la mitad paga lo hecho (0.8.5).
+- **Mapa** (0.8.6): cada barrio visto desde arriba, dónde estás tú, dónde andan tus amigos y los vecinos, y quién tiene algo para ti. Un toque y vas. Se abre con su botón o con la M.
 
 **Sigue, en este orden**
-1. **Mapa**: un botón que enseña las zonas, dónde estás tú, dónde están tus amigos y qué vecinos tienen un encargo.
-2. **Pueblito de amigos**: las casas de quienes están conectados quedan en un mismo vecindario. Se ven por fuera y cualquiera del grupo entra a la de cualquiera; cada quien sigue siendo dueño de la suya y puede cerrarla.
-3. **Entrar a todas las casas**: por tandas. Las de los vecinos con su propio interior y algo que hacer, las que están en venta para verlas antes de comprar, y los locales. Lo que aún no abre se nota cerrado.
-4. **Más zonas para pasear**, empezando por una playa.
+1. **Pueblito de amigos**: las casas de quienes están conectados quedan en un mismo vecindario. Se ven por fuera y cualquiera del grupo entra a la de cualquiera; cada quien sigue siendo dueño de la suya y puede cerrarla.
+2. **Entrar a todas las casas**: por tandas. Las de los vecinos con su propio interior y algo que hacer, las que están en venta para verlas antes de comprar, y los locales. Lo que aún no abre se nota cerrado.
+3. **Más zonas para pasear**, empezando por una playa.
 
 ## Etapa 8. Que se sienta terminado
 **Entra**

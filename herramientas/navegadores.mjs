@@ -29,6 +29,11 @@ try {
 			await p.evaluate(() => villa.ofrecer('raspados')); await boton(p, 'Empezar').click({ timeout: 20000 }); await p.waitForTimeout(800); await boton(p, 'Dejar el turno').click(); await p.getByText('Aún no has ganado monedas').waitFor(); await boton(p, 'Seguir').click();
 			await p.evaluate(() => { villa.trabajo.suma = 1; }); await boton(p, 'Dejar el turno').click(); await cabe(p, `${n} salir del turno`); await foto(p, `${n}-salir`); await p.getByRole('button', { name: /^Salir y cobrar \d+$/ }).click(); await p.getByText('Cobraste lo que hiciste').waitFor(); const d = await p.evaluate(() => villa.p.dinero); if (!(d > 475)) mal.push(`${n} turno a la mitad: no pagó`); await boton(p, 'Volver al barrio').click();
 		}
+		// El mapa: se abre con su botón, enseña cada barrio y un toque lleva hasta allá.
+		if (await p.evaluate(() => 'villa' in window)) {
+			await p.evaluate(() => { villa.p.guia = 4; villa.fiesta = null; }); await boton(p, 'Abrir el mapa').click(); await p.locator('.plano img').waitFor({ timeout: 30000 }); await cabe(p, `${n} mapa`); await foto(p, `${n}-mapa`); await p.locator('nav').getByRole('button', { name: /^Cerro/ }).click(); await p.locator('.plano img').waitFor({ timeout: 30000 }); await foto(p, `${n}-mapa-cerro`);
+			await p.locator('.fila').getByRole('button', { name: 'Mirador' }).click(); await p.waitForFunction(() => villa.lugar === 'cerro' && villa.yo.y > 1.9 && !villa.panel, null, { timeout: 20000 }).catch(() => mal.push(`${n} mapa: no llegó al mirador`));
+		}
 		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${colores} colores en pantalla`); await p.context().close();
 	}
 	if (sola !== 'sola') {
