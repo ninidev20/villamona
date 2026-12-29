@@ -14,18 +14,20 @@ const abre = async (o = {}, nombre = '', donde = url) => {
 const foto = (p, n) => p.screenshot({ path: `${sal}/${cual}-${n}.png` }), boton = (p, n) => p.getByRole('button', { name: n, exact: true }).first();
 /** Nada puede salirse de la pantalla. */
 const cabe = async (p, d) => { const l = await p.evaluate(() => [...document.querySelectorAll('button, h2, input')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 1 && !e.closest('.rueda, .tira') && (r.right > innerWidth + 1 || r.left < -1 || r.bottom > innerHeight + 1 || r.top < -1); }).map((e) => e.textContent.trim().slice(0, 24))); if (l.length) mal.push(`${d}: se sale ${l.join(', ')}`); };
+/** La foto tiene que traer un barrio dibujado, no una pantalla lisa. */
+const pintado = async (p, d) => { const f = (await p.screenshot()).toString('base64'), n = await p.evaluate(async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 64, 64); const q = x.getImageData(0, 0, 64, 64).data, s = new Set(); for (let k = 0; k < q.length; k += 4) s.add((q[k] >> 4) * 256 + (q[k + 1] >> 4) * 16 + (q[k + 2] >> 4)); return s.size; }, f); if (n < 60) mal.push(`${d}: casi no hay dibujo, ${n} colores`); return n; };
 try {
 	// Alguien que llega por primera vez, en computadora y en teléfono.
 	for (const [n, o] of [['compu', {}], ['tele', { viewport: { width: 390, height: 780 }, hasTouch: true, ...(cual === 'firefox' ? {} : { isMobile: true }) }], ['chico', { viewport: { width: 320, height: 568 }, hasTouch: true }]]) {
 		const p = await abre(o); await foto(p, `${n}-titulo`); await cabe(p, `${n} título`); await p.locator('.jugar').click(); await p.locator('#nombre').fill('Rosa'); await p.waitForTimeout(700); await foto(p, `${n}-crear`); await cabe(p, `${n} crear`);
-		await boton(p, 'Mudarme').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await p.waitForTimeout(900); await foto(p, `${n}-casa`); await cabe(p, `${n} casa`); await boton(p, 'Decorar').click(); await p.waitForTimeout(1200); await foto(p, `${n}-decorar`); await cabe(p, `${n} decorar`);
-		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas`); await p.context().close();
+		await boton(p, 'Mudarme').click(); await boton(p, 'Decorar').waitFor({ timeout: 20000 }); await p.waitForTimeout(900); const colores = await pintado(p, `${n} casa`); await foto(p, `${n}-casa`); await cabe(p, `${n} casa`); await boton(p, 'Decorar').click(); await p.waitForTimeout(1200); await foto(p, `${n}-decorar`); await cabe(p, `${n} decorar`);
+		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${colores} colores en pantalla`); await p.context().close();
 	}
 	if (sola !== 'sola') {
 		// Dos personas que no se conocen, en la plaza.
 		const a = await abre({}, 'Lola'), c = await abre({}, 'Beto'); for (const p of [a, c]) await p.getByRole('button', { name: 'Con gente al azar' }).click();
 		const gente = async (p) => { await p.getByRole('button', { name: /amigos|gente/i }).last().click(); await p.getByText(/Hay \d+ de/).waitFor({ timeout: 40000 }); return (await p.getByText(/Hay \d+ de/).textContent()).trim(); };
-		await a.waitForTimeout(6000); cuenta(`plaza: ${await gente(a)}`); await gente(c); await foto(a, 'plaza-lista'); await boton(a, 'Cerrar').click(); await a.waitForTimeout(1500); await foto(a, 'plaza'); for (const p of [a, c]) await p.context().close();
+		await a.waitForTimeout(6000); cuenta(`plaza: ${await gente(a)}`); await gente(c); await foto(a, 'plaza-lista'); await boton(a, 'Cerrar').click(); await a.waitForTimeout(1500); await pintado(a, 'plaza'); await foto(a, 'plaza'); for (const p of [a, c]) await p.context().close();
 		// Un amigo que entra con el enlace de la casa.
 		const d = await abre({}, 'Lola'); await d.getByRole('button', { name: 'Con amigos' }).click(); if (await boton(d, 'Abrir mi casa').isVisible().catch(() => false) || !(await d.locator('.codigo').isVisible().catch(() => false))) { await boton(d, 'Abrir mi casa').waitFor({ timeout: 15000 }); await boton(d, 'Abrir mi casa').click(); }
 		const codigo = (await d.locator('.codigo').textContent({ timeout: 20000 })).trim(), v = await abre({}, 'Beto', `${url}#casa-${codigo}`); await v.locator('.jugar').click(); await d.locator('li', { hasText: 'Beto' }).waitFor({ timeout: 45000 }); await v.waitForTimeout(2500); await foto(v, 'visita'); await foto(d, 'casa-abierta'); cuenta('casa: Beto entró con el enlace y Lola lo ve en su lista');
