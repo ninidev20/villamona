@@ -44,7 +44,7 @@ export class Raspados extends Base {
 			const dx = mx - a.x, dz = mz - a.z, d = Math.hypot(dx, dz), v = c.estado === 'viene' ? 2.6 : 2.2;
 			if (d > 0.05) { const p = Math.min(d, v * dt); a.x += (dx / d) * p; a.z += (dz / d) * p; a.marcha = hacia(a.marcha, 1, 10, dt); a.meta = Math.atan2(dx, dz); if (a.gesto) a.hacer(''); }
 			else { a.marcha = hacia(a.marcha, 0, 12, dt); a.meta = 0; if (k === 0 && c.estado === 'viene') { c.estado = 'espera'; c.t = 0; this.pide = c.pide; this.paciencia = 1; a.habla = 0.7; this.j.sonido.son('habla', this.r()); } }
-			if (c.estado === 'espera') { c.paciencia = Math.max(0, c.paciencia - dt / this.c.paciencia); this.paciencia = c.paciencia; if (c.paciencia <= 0) { c.estado = 'molesto'; c.t = 0.4; this.idos++; this.racha = 0; this.dice('Mejor vuelvo otro día.', false); this.j.sonido.son('no'); this.limpiar(); } }
+			if (c.estado === 'espera') { c.paciencia = Math.max(0, c.paciencia - dt / this.c.paciencia); this.paciencia = c.paciencia; if (c.paciencia <= 0) { c.estado = 'molesto'; c.t = 0.4; this.idos++; this.racha = 0; this.dice('Esperé mucho. Mejor vuelvo otro día.', false); this.j.sonido.son('no'); this.limpiar(); } }
 			// Detrás del puesto hay una tarima: así se les ve la cara.
 			a.y = hacia(a.y, Math.abs(a.x - X - 0.35) < 2.15 ? TARIMA : 0, 14, dt); a.paso(dt, this.t + k);
 		});

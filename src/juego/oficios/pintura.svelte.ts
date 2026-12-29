@@ -14,7 +14,7 @@ export class Pintura extends Base {
 	private usados: string[] = []; private perfectos = 0;
 	constructor(j: Juego, nivel: number, r?: () => number) { super(j, nivel, r); this.nuevo(); }
 	get puntaje() { return Math.min(1, this.suma / LIENZOS); }
-	get cuenta() { return [`${this.perfectos} de ${LIENZOS} ${this.perfectos === 1 ? 'cuadro igualito' : 'cuadros igualitos'}`, 'Abril ya los colgó en su sala']; }
+	get cuenta() { return [`${this.perfectos} de ${LIENZOS} ${this.perfectos === 1 ? 'cuadro igualito' : 'cuadros igualitos'}`, ...(this.hechos ? ['Abril ya los colgó en su sala'] : [])]; }
 	get lienzo() { return Math.min(LIENZOS, this.hechos + (this.fase === 'final' ? 0 : 1)); }
 	private nuevo() { this.e = encargar(this.nivel, this.r, this.usados); this.usados.push(this.e.cuadro.id); this.puesto = this.e.cuadro.zonas.map((_, z) => (this.e.faltan.includes(z) ? null : this.e.colores[z])); this.color = this.e.paleta[0]; this.repaso = false; this.zona = -1; this.fase = 'mira'; this.resta = CURVA_P[this.nivel - 1].ver; }
 	get pintadas() { return this.e.faltan.filter((z) => this.puesto[z] !== null).length; }

@@ -9,6 +9,8 @@ export const P = (p: number, k = 1): Color => ({ p, k });
 /** Números por vértice: x y z, nx ny nz, r g b, tinta, hueso, brillo, losa, densidad, u v. Con densidad 0 manda u v. */
 export const PASO = 16;
 
+/** De un punto a otro, con su grueso. */
+export type Capsula = readonly [x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, r: number];
 export class Forma {
 	v: number[] = [];
 	i: number[] = [];
@@ -17,6 +19,11 @@ export class Forma {
 	private brillo = 0;
 	private losa: number = T.liso;
 	private den = 32;
+	/** Cosas que se desvanecen enteras cuando tapan a quien juega: cada una, hecha de cápsulas. */
+	sueltos: Capsula[][] = [];
+	/** De qué cosa suelta es cada vértice; 0 es de ninguna. */
+	de: number[] = [];
+	private suya = 0;
 
 	en(x: number, y: number, z: number, rx: number, ry: number, rz: number, f: () => void) {
 		const a = giroXYZ(x, y, z, rx, ry, rz), b = this.m[this.m.length - 1];
@@ -24,6 +31,8 @@ export class Forma {
 		f();
 		this.m.pop();
 	}
+	/** Un árbol, un poste o un arco: si tapa, se aclara completo y nunca queda cortado por la mitad. */
+	suelto(c: Capsula[], f: () => void) { const a = this.suya; if (!a && this.sueltos.length < 127) this.suya = this.sueltos.push(c); f(); this.suya = a; }
 	con(hueso: number, f: () => void) { const a = this.hueso; this.hueso = hueso; f(); this.hueso = a; }
 	luce(b: number, f: () => void) { const a = this.brillo; this.brillo = b; f(); this.brillo = a; }
 	/** Todo lo de adentro lleva esta losa. */
@@ -34,7 +43,7 @@ export class Forma {
 		if (m) [x, y, z, nx, ny, nz] = [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[2] * x + m[6] * y + m[10] * z + m[14], m[0] * nx + m[4] * ny + m[8] * nz, m[1] * nx + m[5] * ny + m[9] * nz, m[2] * nx + m[6] * ny + m[10] * nz];
 		const l = Math.hypot(nx, ny, nz) || 1, n = typeof c === 'number';
 		const k = n ? 1 : c.k;
-		this.v.push(x, y, z, nx / l, ny / l, nz / l, n ? ((c >> 16) & 255) / 255 : k, n ? ((c >> 8) & 255) / 255 : k, n ? (c & 255) / 255 : k, n ? 0 : c.p, this.hueso, this.brillo, this.losa, this.den, u, v);
+		this.v.push(x, y, z, nx / l, ny / l, nz / l, n ? ((c >> 16) & 255) / 255 : k, n ? ((c >> 8) & 255) / 255 : k, n ? (c & 255) / 255 : k, n ? 0 : c.p, this.hueso, this.brillo, this.losa, this.den, u, v); this.de.push(this.suya);
 		return this.v.length / PASO - 1;
 	}
 	/** Caja de cantos vivos: pocos triángulos, para listones y paredes. */
