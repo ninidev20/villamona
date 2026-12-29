@@ -1,6 +1,6 @@
 # Publicar Villamona en ninidev20.dev/villamona
 
-NiniDev20 dio el visto bueno a publicarla en pruebas, completa y gratis, con las salas encendidas. El cobro es la etapa 10.
+Se publica la demo, gratis y con las salas encendidas. El juego completo se ve con candado y «Muy pronto»; el cobro es lo que falta de la etapa 10.
 
 ## Qué se publica
 - La página del juego y tres clases de Durable Object: `Casa` (amigos), `Plaza` (gente al azar) y `Puerta` (dice a qué plaza entrar). Todo en un solo Worker, `villamona`, descrito en `cloudflare.config.ts`.
@@ -23,10 +23,16 @@ NiniDev20 dio el visto bueno a publicarla en pruebas, completa y gratis, con las
 ## Revisar
 `https://ninidev20.dev/villamona/revisar.html` prueba las salas en vivo con dos visitantes de mentira, en un código al azar, y dice qué falla. Sirve también para quien reporte que no puede jugar con amigos.
 
+## Enlaces de prueba del juego completo
+Para que alguien pruebe el completo sin abrirlo a todo el mundo: `https://ninidev20.dev/villamona/#llave-…`. Se abre una vez en cada navegador y desde ahí queda completo, con la misma partida.
+- La llave no va en el repositorio: solo su huella SHA-256, en `HUELLA` de `src/juego/completa.ts`. Es al azar y de 28 letras, así que no se puede adivinar.
+- Para cambiarla, se inventa otra, se pone su huella y se publica. Los enlaces viejos dejan de servir, y a quien los usó le queda la demo con su partida intacta.
+- En la propia máquina basta con `http://localhost:…/?completa`.
+
 ## Apagar
 - Solo lo en línea: quitar `VITE_SALAS` de `vite.config.ts` y publicar otra vez. El juego sigue entero para jugar solo.
 - Todo: desconectar las rutas del Worker en Cloudflare.
 
 ## Lo que hay que saber antes
-- Mientras no exista la compra (etapa 10), lo publicado sería el juego completo y gratis, en pruebas.
+- `VITE_DEMO` en `vite.config.ts` es lo que vuelve demo a lo publicado. `bun run build`, sin él, arma el juego completo en un archivo.
 - Las salas usan Durable Objects, que se cobran por uso en el plan de la cuenta. El juego casi no habla cuando nadie se mueve, y una plaza dormida no gasta.
