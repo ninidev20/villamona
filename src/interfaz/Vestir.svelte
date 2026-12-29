@@ -20,6 +20,9 @@
 	const a = $derived((j.prueba ?? j.p.aspecto) as Aspecto);
 	const pon = (q: Partial<Aspecto>, alegre = false) => { const n = { ...($state.snapshot(a) as Aspecto), ...q }; if (crear) j.p.aspecto = n; j.probar(n, alegre); };
 	const parte = $derived(hoja in OPCIONAL ? (hoja as Parte) : null), puesta = $derived(parte ? a.puesto[parte] : undefined), prenda = $derived(puesta ? PRENDA.get(puesta.id) : undefined);
+	/** Los lentes se pintan por el marco o por el cristal; al abrirlos toca el cristal, que es lo que más se ve. */
+	const anteojos = $derived(parte === 'lentes' && !!puesta && puesta.id !== 'parche');
+	$effect(() => { que = hoja === 'lentes' ? 'b' : 'a'; });
 	const lista = $derived(parte ? PRENDAS.filter((q) => q.parte === parte && (tienda || (crear ? q.gratis : tieneRopa(j.p, q.id)))) : []);
 	const visten = (id: string | null) => { const p = { ...($state.snapshot(a.puesto) as Aspecto['puesto']) }; if (!parte) return; if (id === null) delete p[parte]; else { const v = p[parte], q = poner(id); p[parte] = v?.id === id ? v : q; } pon({ puesto: p }, true); };
 	const tinte = (q: object) => { if (!parte || !puesta) return; pon({ puesto: { ...($state.snapshot(a.puesto) as Aspecto['puesto']), [parte]: { ...($state.snapshot(puesta) as object), ...q } as never } }); };
@@ -77,8 +80,8 @@
 		{:else if parte}
 			{#if puesta && prenda}
 				<div class="tinta">
-					<div class="fila"><button class="boton chico" class:puesto={que === 'a'} onclick={() => (que = 'a')}>Color</button><button class="boton chico" class:puesto={que === 'b'} onclick={() => (que = 'b')}>Detalles</button>{#if prenda.tela}<button class="boton chico" class:puesto={que === 'd'} onclick={() => (que = 'd')}>Diseño</button>{/if}</div>
-					{#if que === 'd'}<Disenos l={DISENOS} v={puesta.d} a={puesta.a} b={puesta.b} pon={(d) => tinte({ d })} />{:else}<Colores l={TELAS} v={que === 'a' ? puesta.a : puesta.b} nombre={que === 'a' ? 'Color' : 'Detalles'} pon={(c) => tinte({ [que]: c })} />{/if}
+					<div class="fila"><button class="boton chico" class:puesto={que === 'a'} aria-pressed={que === 'a'} onclick={() => (que = 'a')}>{anteojos ? 'Marco' : 'Color'}</button><button class="boton chico" class:puesto={que === 'b'} aria-pressed={que === 'b'} onclick={() => (que = 'b')}>{anteojos ? 'Cristal' : 'Detalles'}</button>{#if prenda.tela}<button class="boton chico" class:puesto={que === 'd'} onclick={() => (que = 'd')}>Diseño</button>{/if}</div>
+					{#if que === 'd'}<Disenos l={DISENOS} v={puesta.d} a={puesta.a} b={puesta.b} pon={(d) => tinte({ d })} />{:else}<Colores l={TELAS} v={que === 'a' ? puesta.a : puesta.b} nombre={que === 'a' ? (anteojos ? 'Marco' : 'Color') : anteojos ? 'Cristal' : 'Detalles'} pon={(c) => tinte({ [que]: c })} />{/if}
 				</div>
 			{/if}
 			<div class="rejilla">

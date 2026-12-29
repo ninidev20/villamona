@@ -57,7 +57,7 @@ function bajoLaRuta(): Plugin {
 	};
 }
 /** ¿Lo publicado es la demo? Se enciende cuando quien ya juega el completo tenga su acceso. */
-const DEMO_EN_VIVO = false;
+const DEMO_EN_VIVO = true;
 /** ¿Se publica la página de venta? Se enciende cuando el autor lo diga. */
 const VENTA_EN_VIVO = false;
 // `bun run build` deja dist/index.html, sin nada en línea. `bun run build:cf` arma lo que iría en ninidev20.dev/villamona.

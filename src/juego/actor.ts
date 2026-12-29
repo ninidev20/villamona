@@ -16,10 +16,14 @@ export class Vestidor {
 		let m = this.mallas.get(k);
 		if (m) { this.mallas.delete(k); this.mallas.set(k, m); return m; }
 		m = this.pintor.malla(persona(a)); this.mallas.set(k, m);
-		// Las que hace rato no se usan se sueltan.
-		if (this.mallas.size > 60) { const [v, q] = this.mallas.entries().next().value!; this.mallas.delete(v); this.pintor.soltar(q); }
+		// Las que hace rato no se usan se sueltan. Las que alguien lleva puestas, nunca: sin su malla, esa persona
+		// se dibujaría con lo último que quedó en la tarjeta de video, como el pasto o los faroles del barrio.
+		if (this.mallas.size > 60) for (const [v, q] of this.mallas) { if (q === m || this.puesta(q)) continue; this.mallas.delete(v); this.pintor.soltar(q); break; }
 		return m;
 	}
+	/** Quienes están en el juego ahora. */
+	readonly gente = new Set<Actor>();
+	private puesta(m: Malla) { for (const a of this.gente) if (a.figura.malla === m) return true; return false; }
 	capa() { return this.capas.pop() ?? 0; }
 	devolver(c: number) { this.capas.push(c); }
 }
@@ -42,7 +46,7 @@ export class Actor {
 	constructor(private v: Vestidor, public aspecto: Aspecto, public nombre = '') {
 		this.capa = v.capa();
 		this.figura = { malla: v.malla(aspecto), huesos: huesosNuevos(), tintas: tintasDe(aspecto), cara: this.capa };
-		this.vestir(aspecto);
+		v.gente.add(this); this.vestir(aspecto);
 	}
 	vestir(a: Aspecto) {
 		this.aspecto = a; this.moldear(); this.figura.tintas = tintasDe(a);
@@ -69,5 +73,5 @@ export class Actor {
 		if (d > 3) { this.x = x; this.z = z; } else { this.x = hacia(this.x, x, 9, dt); this.z = hacia(this.z, z, 9, dt); }
 		this.y = hacia(this.y, y, 12, dt); this.meta = giro;
 	}
-	irse() { this.v.devolver(this.capa); }
+	irse() { this.v.gente.delete(this); this.v.devolver(this.capa); }
 }

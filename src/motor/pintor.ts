@@ -10,7 +10,7 @@ export const TINTAS = 18;
 /** Lado de las fotos colgadas y cuántas caben a la vez. */
 export const FOTO = 96;
 export const FOTOS = 14;
-export interface Malla { va: WebGLVertexArrayObject; v: WebGLBuffer; i: WebGLBuffer; n: number; trozos: Trozo[] | null; caja: [number, number, number, number, number, number]; /** Lo que se desvanece entero, y cuánto va desvanecido. */ sueltos: Capsula[][]; ido: Float32Array }
+export interface Malla { va: WebGLVertexArrayObject; v: WebGLBuffer; i: WebGLBuffer; n: number; /** Ya se soltó: no se puede dibujar. */ muerta?: boolean; trozos: Trozo[] | null; caja: [number, number, number, number, number, number]; /** Lo que se desvanece entero, y cuánto va desvanecido. */ sueltos: Capsula[][]; ido: Float32Array }
 /** Un color que se puede cambiar: principal, segundo, diseño (−1 deja el de la pieza) y píxeles por metro. */
 export interface Tinta { a: number; b: number; losa: number; den: number }
 export interface Figura {
@@ -88,13 +88,19 @@ float sombra(){
 	vec2 e=smoothstep(.0,.06,q.xy)*smoothstep(.0,.06,1.-q.xy);return mix(1.,s*.25,e.x*e.y);
 }
 void main(){
-	if(uVer>.5){
+	// Lo que tapa a quien juega se va del todo: si queda a medias, la copa de un árbol pone un velo verde sobre el piso.
+	// Del tronco para abajo queda una sombra de lo que hay, para no chocar con algo invisible. El piso nunca se aclara.
+	if(uVer>.5&&!(vM.y>.97&&vP.y<uMi.y-.6)){
 		vec3 e=uMi-uOjo,q=vP-uOjo;float L=length(e),t=dot(q,e)/L,k=0.;
-		if(vI>=0.)k=max(vI*.9,smoothstep(1.3,.5,t));else if(t<L-.55)k=smoothstep(.95,.35,length(q-e*t/L)/(.35+t*.12))+smoothstep(1.7,.7,t);
-		vec2 w=floor(gl_FragCoord.xy),h=floor(w*.5);float m=fract(h.x*.5+h.y*h.y*.75)*.25+fract(w.x*.5+w.y*w.y*.75);if(k*.82>m+.03)discard;
+		if(vI>=0.)k=max(vI,1.-smoothstep(.5,1.3,t));else if(t<L-.55)k=2.-smoothstep(.35,.95,length(q-e*t/L)/(.35+t*.12))-smoothstep(.7,1.7,t);
+		k=min(k,1.)*(vE.x==${NOMBRES.indexOf('grama')}.?1.04:mix(.82,1.04,smoothstep(0.,.5,vP.y-uMi.y)));
+		vec2 w=floor(gl_FragCoord.xy),h=floor(w*.5);float m=fract(h.x*.5+h.y*h.y*.75)*.25+fract(w.x*.5+w.y*w.y*.75);if(k>m+.03)discard;
 	}
 	vec3 a=vA;float br=vE.z;
-	if(vE.x>253.5&&vE.x<254.5){
+	if(vE.x>252.5&&vE.x<253.5){
+		// Cristal de color: un punto sí y otro no, para que se vean los ojos.
+		vec2 w=floor(gl_FragCoord.xy);if(fract((w.x+w.y)*.5)<.25)discard;a=vA;
+	}else if(vE.x>253.5&&vE.x<254.5){
 		vec2 q=vT*${FOTO}.,z=floor(q+.5);q=z+clamp((q-z)/max(fwidth(q),1e-4),-.5,.5);a=texture(uFo,vec3(q/${FOTO}.,uCara)).rgb;
 	}else if(vE.x>199.){
 		vec2 q=vT*${LADO}.,z=floor(q+.5);q=z+clamp((q-z)/max(fwidth(q),1e-4),-.5,.5);
@@ -152,7 +158,7 @@ precision highp float;layout(location=0) in vec3 aP;layout(location=1) in vec3 a
 const FS_Q = `#version 300 es
 precision highp float;precision highp sampler2DArray;in vec3 vT;in vec4 vC;out vec4 o;uniform sampler2DArray uLo;
 void main(){
-	if(vT.z<0.){vec2 q=abs(vT.xy-.5)*2.;float d=length(max(q-.45,0.))/.55;o=vec4(vC.rgb,vC.a*smoothstep(1.,.1,d));return;}
+	if(vT.z<0.){vec2 q=abs(vT.xy-.5)*2.;float d=length(max(q-.45,0.))/.55;o=vec4(vC.rgb,vC.a*(1.-smoothstep(.1,1.,d)));return;}
 	if(vT.z>500.){o=vC;return;}
 	vec4 t=texture(uLo,vT);if(t.g<.5)discard;o=vec4(vC.rgb*t.r*1.99,vC.a);
 }`;
@@ -255,10 +261,12 @@ export class Pintor {
 	/** Las mallas grandes se dibujan por trozos: solo los que caen en la vista `vp`. */
 	private traza(q: Figura, vp: Float32Array) {
 		const gl = this.gl, t = q.malla.trozos, h = q.huesos;
+		// Una malla que ya se soltó no se puede enlazar: saldría la anterior en su lugar.
+		if (q.malla.muerta) return;
 		// Lo que está entero fuera de la vista no se dibuja. De un personaje, que tiene muchos huesos, se mira el espacio que puede ocupar.
 		if (!t && (h.length === 16 ? !seVe(por(vp, h), q.malla.caja) : !seVe(vp, [h[12] - 2, h[13] - 1, h[14] - 2, h[12] + 2, h[13] + 2.8, h[14] + 2]))) return;
 		gl.bindVertexArray(q.malla.va); if (!t) { gl.drawElements(gl.TRIANGLES, q.malla.n, gl.UNSIGNED_INT, 0); return; } for (const [de, n] of tramos(t, por(vp, h.length === 16 ? h : h.subarray(0, 16)))) gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, de * 4); }
-	soltar(m: Malla) { const gl = this.gl; gl.deleteVertexArray(m.va); gl.deleteBuffer(m.v); gl.deleteBuffer(m.i); }
+	soltar(m: Malla) { const gl = this.gl; m.muerta = true; gl.deleteVertexArray(m.va); gl.deleteBuffer(m.v); gl.deleteBuffer(m.i); }
 
 	private aire(p: Prog, e: Escena) {
 		const gl = this.gl, a = e.aire, l = new Float32Array(32), c = new Float32Array(24);

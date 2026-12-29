@@ -3,6 +3,8 @@
 	import { HAY_IDIOMAS, INGLES, otroIdioma } from '../idioma';
 	import { NOMBRE, VERSION } from '../nombre';
 	import { cambiarTecla, nombreTecla, sirveTecla, TECLAS, teclaDe } from '../nucleo/teclas';
+	import { ENTRAR } from '../juego/cuenta';
+	import Cuenta from './Cuenta.svelte';
 	import Icono from './Icono.svelte';
 	let { j }: { j: Juego } = $props();
 	let cambia = $state('');
@@ -17,6 +19,7 @@
 <div class="telon"><section class="cuadro" aria-label="Ajustes">
 	<header><h2>Ajustes</h2><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>
 	<div class="rueda cuerpo">
+		{#if j.sesion}<div class="fila cuenta"><Cuenta {j} /><span>{j.sesion === 'sin' ? 'Tu partida te sigue a cualquier aparato.' : 'Tu partida se guarda en tu cuenta.'}</span></div>{/if}
 		<label>Sonidos<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.sonido} oninput={(e) => vol('sonido', +e.currentTarget.value)} /></label>
 		<label>Música<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.musica} oninput={(e) => vol('musica', +e.currentTarget.value)} /></label>
 		<h3>Gráficos</h3><div class="fila">{#each [['auto', 'Automático'], ['alta', 'Más bonito'], ['baja', 'Más liviano']] as const as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.calidad === k} onclick={() => j.ponerCalidad(k)}>{n}</button>{/each}</div>
@@ -32,7 +35,7 @@
 		{#if j.sinGuardar}<p class="ojo">Este navegador no está dejando guardar. Puede ser una ventana privada o falta de espacio. Copia tu partida antes de cerrar.</p>{/if}
 		{#if j.enNube === 'lista' || j.enNube === 'subiendo'}<p class="nota">Se guarda sola aquí y en tu cuenta{j.cuentaDe ? ` (${j.cuentaDe})` : ''}. Entra con ella en otro aparato y sigues donde ibas.</p>
 		{:else if j.enNube === 'falla'}<p class="nota">Se guarda en este aparato. Tu cuenta no contesta ahora; se intenta otra vez sola.</p>
-		{:else if j.enNube === 'sin'}<p class="nota">Se guarda sola en este aparato. <a href="/cuenta">Entra a tu cuenta</a> para seguirla en cualquier otro.</p>
+		{:else if j.enNube === 'sin'}<p class="nota">Se guarda sola en este aparato. <a href={ENTRAR}>Entra a tu cuenta</a> para seguirla en cualquier otro.</p>
 		{:else}<p class="nota">Se guarda sola en este aparato. Para llevarla a otro, cópiala y pégala allá.</p>{/if}
 		<div class="fila"><button class="boton chico" onclick={copiar}><Icono n="copiar" t={20} />Copiar mi partida</button></div>{#if copiado}<p class="nota">{copiado}</p>{/if}{#if verCodigo}<textarea readonly rows="3" value={verCodigo} onfocus={(e) => e.currentTarget.select()}></textarea>{/if}
 		<div class="fila pegar"><input id="pegar" type="text" placeholder="Pega aquí una partida" bind:value={pega} /><button class="boton chico" disabled={pega.length < 40} onclick={() => { if (j.pegarPartida(pega)) { pega = ''; j.cerrar(); j.decir('Partida cargada'); } else copiado = 'Ese texto no es una partida.'; }}>Cargar</button></div>
@@ -45,6 +48,7 @@
 	.telon { position: absolute; inset: 0; background: rgb(51 33 79 / 0.45); display: flex; align-items: center; justify-content: center; padding: 12px; } section { max-height: 100%; width: min(500px, 100%); display: flex; flex-direction: column; padding: 14px; }
 	header { display: flex; align-items: center; } h2 { font-size: 36px; flex: 1; } h3 { font-size: 25px; margin: 14px 0 4px; } .cuerpo { padding-right: 8px; min-height: 0; }
 	label { display: grid; grid-template-columns: 90px 1fr; align-items: center; min-height: 44px; font-weight: 800; } input[type='range'] { width: 100%; accent-color: var(--mar2); height: 40px; touch-action: none; }
+	.cuenta { flex-wrap: nowrap; align-items: center; font-size: 15px; line-height: 1.2; margin-bottom: 6px; }
 	.ojo { background: #ffe1d6; padding: 8px 10px; font-weight: 800; margin: 0 0 8px; } .nota a { color: inherit; font-weight: 800; }
 	summary { min-height: 44px; display: flex; align-items: center; font-weight: 800; cursor: pointer; } details p { margin: 0 0 8px; }
 	ul { list-style: none; margin: 6px 0; padding: 0; display: grid; gap: 2px; } li { display: flex; align-items: center; gap: 8px; } li span { flex: 1; } li .boton { min-width: 52px; }
