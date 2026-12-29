@@ -266,10 +266,10 @@ export class Pintor {
 		return { m, pr };
 	}
 	private antes = 0;
-	/** Cada árbol o poste entre la cámara y quien juega se va aclarando entero, y vuelve de a poquito. */
+	/** Cada árbol o poste entre la cámara y quien juega se va aclarando entero, igual que el que queda pegado a la cámara, y vuelve de a poquito. */
 	private aclara(q: Figura, e: Escena) {
 		const h = q.huesos, k = 1 - Math.exp(-9 * topar(e.t - this.antes, 0, 0.1)), o = e.ojo, dx = e.mira[0] - o[0], dy = e.mira[1] - o[1], dz = e.mira[2] - o[2], l = Math.hypot(dx, dy, dz) || 1, c = Math.max(0, l - 0.3) / l, fin = [o[0] + dx * c, o[1] + dy * c, o[2] + dz * c];
-		q.malla.sueltos.forEach((s, i) => { const tapa = s.some(([a, b, d, x, y, z, r]) => entre(o, fin, [a + h[12], b + h[13], d + h[14]], [x + h[12], y + h[13], z + h[14]]) < r + 0.3); q.malla.ido[i] += ((tapa ? 1 : 0) - q.malla.ido[i]) * k; });
+		q.malla.sueltos.forEach((s, i) => { const tapa = s.some(([a, b, d, x, y, z, r]) => { const p: [number, number, number] = [a + h[12], b + h[13], d + h[14]], u: [number, number, number] = [x + h[12], y + h[13], z + h[14]]; return entre(o, fin, p, u) < r + 0.3 || entre(o, o, p, u) < r + 0.8; }); q.malla.ido[i] += ((tapa ? 1 : 0) - q.malla.ido[i]) * k; });
 	}
 	/** `solo`: nada más las figuras, sin cielo ni chispas, con el fondo transparente. */
 	cuadro(e: Escena, destino: WebGLFramebuffer | null = null, solo = !!destino) {
