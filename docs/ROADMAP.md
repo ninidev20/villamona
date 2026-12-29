@@ -230,7 +230,7 @@ Se adelantó para que en ninidev20.dev se juegue la demo antes de anunciar el ju
 - **Nadie pierde nada.** La partida es la misma en la demo y en el completo. Quien ya tenía cosas del completo las sigue usando; la demo solo cierra lo que falta por conseguir. A esa persona se le avisa una vez.
 - **Con amigos se juega entero** en la demo: es lo que más ganas da de seguir. El centro se abre solo mientras se está en la plaza con gente al azar.
 - **Qué entra** lo decide `src/nucleo/demo.ts`, y una prueba revisa que todo encargo de la demo se pueda cumplir sin salir de ella.
-- **Quién tiene el completo** lo decide `src/juego/completa.ts`: hoy, un enlace de prueba (`docs/PUBLICAR.md`); mañana, la compra. El candado es de cortesía, porque el código es libre y corre en el aparato de cada quien.
+- **Quién tiene el completo** lo decide `src/juego/completa.ts`: le pregunta a la cuenta de ninidev20.dev (`docs/PUBLICAR.md`), hoy por invitación y mañana por compra. El candado es de cortesía, porque el código es libre y corre en el aparato de cada quien.
 
 ## Etapa 11. A la venta
 **Entra**
