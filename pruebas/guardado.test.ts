@@ -45,6 +45,7 @@ describe('la partida no se pierde', () => {
 		const s = servidor(), a = aparato(s); juega(a, 'Lola', 640); aparato(s, a.c); a.c.m.set(LLAVE, '{"nombre":"Lo'); const b = aparato(s, a.c); expect(b.p.nombre).toBe('Lola'); expect(b.p.dinero).toBe(640); b.c.lleno = true; b.g.guardar(); b.g.guardar(); expect(b.fallo).toBe(1);
 		const z = new Guardado({ saca: () => ({}), pone: () => {}, estado: () => {}, pregunta: () => {}, falla: () => {} }, null, s.nube); expect(z.leer()).toBeNull(); expect(z.guardar()).toBe(false);
 	});
+	test('una partida incompleta, pero con nombre, también se abre', () => { const s = servidor(), a = aparato(s); a.c.m.set(LLAVE, '{"nombre":"Lola","guia":4}'); expect(aparato(s, a.c).p.nombre).toBe('Lola'); });
 	test('con dos pestañas, la vieja no pisa a la que se está usando', () => {
 		const s = servidor(), a = aparato(s); juega(a, 'Lola', 100); const b = aparato(s, a.c); juega(b, 'Lola', 900); a.g.otra(); juega(a, 'Lola', 100); expect(JSON.parse(a.c.m.get(LLAVE)!).dinero).toBe(900); expect(a.g.alDia()).toBe(true); expect(a.p.dinero).toBe(900); expect(a.g.alDia()).toBe(false);
 	});

@@ -19,8 +19,8 @@ const TOPE = 380_000;
 type Suelta = { nombre?: unknown; casa?: { fotos?: unknown }; otras?: { fotos?: unknown }[] };
 /** Lo que se sube. Las fotos pesan: si no caben, se quedan solo en este aparato. */
 export function paraSubir(p: object): object { const q = { ...p, fecha: Date.now() }; if (JSON.stringify(q).length <= TOPE) return q; const c = q as Suelta; return { ...q, casa: { ...c.casa, fotos: {} }, otras: (c.otras ?? []).map((o) => ({ ...o, fotos: {} })) }; }
-const sirve = (t: string | null): unknown => { try { const q = JSON.parse(t ?? 'null') as Suelta | null; return q && typeof q === 'object' && q.casa ? q : null; } catch { return null; } };
 export const tieneNombre = (q: unknown) => !!q && typeof (q as Suelta).nombre === 'string' && (q as Suelta).nombre !== '';
+const sirve = (t: string | null): unknown => { try { const q = JSON.parse(t ?? 'null') as Suelta | null; return q && typeof q === 'object' && (q.casa || tieneNombre(q)) ? q : null; } catch { return null; } };
 /** Lo que el guardado necesita del juego. */
 export interface Dueno { saca(): object; pone(q: unknown): void; estado(e: EstadoNube): void; pregunta(aqui: unknown, alla: unknown | null): void; falla(): void }
 export type EstadoNube = '' | 'sin' | 'lista' | 'subiendo' | 'falla';
