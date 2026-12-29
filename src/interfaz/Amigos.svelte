@@ -6,7 +6,7 @@
 	import Icono from './Icono.svelte';
 	let { j }: { j: Juego } = $props();
 	let codigo = $state(''), copiado = $state(false), echa = $state(''); const via = hayCanal();
-	const LUGAR: Record<string, string> = { calle: 'en la calle', centro: 'en el centro', cerro: 'en el cerro', pueblito: 'en el pueblito', casa: 'en la casa', fuera: 'ocupado con algo' };
+	const LUGAR: Record<string, string> = { calle: 'en la calle', centro: 'en el centro', cerro: 'en el cerro', playa: 'en la playa', pueblito: 'en el pueblito', casa: 'en la casa', fuera: 'ocupado con algo' };
 	const donde = (g: { id: string; lugar: string }) => LUGAR[g.lugar] && !j.enGrupo ? LUGAR[g.lugar] : j.dondeAnda(g.id).replace(/^E/, 'e') || LUGAR[g.lugar] || '';
 	const enlace = $derived(j.sala ? enlaceDe(j.sala.codigo) : ''), porEnlace = via !== 'claude';
 	async function copiar() { try { await navigator.clipboard.writeText(porEnlace ? enlace : j.sala!.codigo); copiado = true; setTimeout(() => (copiado = false), 2500); } catch { copiado = false; } }

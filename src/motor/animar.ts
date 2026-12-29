@@ -58,6 +58,8 @@ export function posar(p: Pose, r: Float32Array) {
 	if (g === 'penosa') { mI = [-0.035, -0.01, 0.15]; mD = [0.035, -0.01, 0.15]; pI = [-0.045, M.pie, 0.03]; pD = [0.045, M.pie, 0.03]; incX = 0.06; cabX = 0.12; cabZ = 0.14; }
 	if (g === 'heroe') { mI = [-0.13, 0.0, 0.03]; cI = [-1, 0.1, -0.35]; mD = [0.2, 0.46, 0.1]; cD = [1, -0.2, 0]; pI = [-0.1, M.pie, -0.03]; pD = [0.1, M.pie, 0.06]; cabX = -0.16; tor = -0.15; }
 	if (g === 'piso') { cy = 0.085; pI = [-0.09, 0.05, 0.27]; pD = [0.09, 0.05, 0.27]; rod = [0, 1, 0.2]; mI = [-0.17, -0.06, -0.09]; mD = [0.17, -0.06, -0.09]; incX = -0.12; cabX = 0.06; cabZ = 0.08; }
+	// Con el agua al pecho se nada: brazadas y patadas.
+	if (p.y < -1.1 && !g && !p.monta) { const q = p.t * 2.4 + f * 0.5, w = 0.4 + k * 0.6; mI = [-0.2 - Math.max(0, s(q)) * 0.07, 0.12 + c(q) * 0.05, 0.12 + s(q) * 0.13 * w]; mD = [0.2 + Math.max(0, s(q + 1.6)) * 0.07, 0.12 + c(q + 1.6) * 0.05, 0.12 + s(q + 1.6) * 0.13 * w]; incX = 0.16 * k; cy += s(p.t * 1.9) * 0.03; cabX = -0.14 * k; }
 	// Montado: la cadera en el asiento, los pies en su sitio y las manos al manubrio.
 	if (p.monta) {
 		salto = 0; vuelta = 0; const libre = g === '';

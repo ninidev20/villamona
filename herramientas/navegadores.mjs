@@ -38,6 +38,8 @@ try {
 			await listo(); await p.evaluate(() => { villa.p.hora = 11; villa.ir('refugio'); }); await en('refugio'); await foto(p, `${n}-refugio`); await p.evaluate(() => villa.salir()); await en('cerro');
 			await p.evaluate(() => villa.ir('centro', false, [0, 1.3])); await en('centro'); await p.getByRole('button', { name: /Entrar al edificio/ }).click({ timeout: 20000 }); await p.waitForTimeout(500); await cabe(p, `${n} edificio`); await foto(p, `${n}-edificio`); await boton(p, 'Subir a la casa de Nube').click(); await en('piso:nube'); await foto(p, `${n}-nube`);
 			await p.evaluate(() => { villa.cosas().find((c) => c.texto === 'Probar un sabor').hace(); }); const c = await p.evaluate(() => [Object.keys(villa.p.conoce).join(), villa.visitas.size]); if (c[0] !== 'refugio,piso:nube') mal.push(`${n} puertas: conoce ${c[0]}`); await p.evaluate(() => villa.salir()); await en('centro');
+			// La playa: se hace el castillo, se nada y se sube a la dona.
+			await p.evaluate(() => villa.ir('playa')); await en('playa'); await foto(p, `${n}-playa`); const o = await p.evaluate(() => { const d = villa.p.dinero, hace = (id) => villa.cosas().find((q) => q.id === id).hace(); for (let k = 0; k < 4; k++) hace('castillo'); hace('co:0'); hace('dona'); return [villa.p.orilla.castillo, villa.p.orilla.cogidas.length, villa.p.dinero > d + 20, Object.keys(villa.p.orilla.conchas).length]; }); if (o.join() !== '4,1,true,1') mal.push(`${n} playa: quedó ${o}`); await p.waitForTimeout(900); await foto(p, `${n}-dona`);
 		}
 		cuenta(`${n}: abrió en ${p.tardo} ms y se jugó a solas, con ${colores} colores en pantalla`); await p.context().close();
 	}

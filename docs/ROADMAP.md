@@ -168,9 +168,16 @@ Va antes que lo que queda de la etapa 7. Cada punto sale en su propia versión.
   - De noche cada vecino está en su casa, y ahí se le puede hablar igual. En la demo, donde no abre el otro barrio, se quedan en su sitio.
   - Conocer un sitio paga 15 monedas una vez, y lo primero que se hace cada día en uno suma amistad. El diario cuenta cuántos llevas.
   - Las puertas están en `src/nucleo/adentro.ts` y lo de adentro en `src/nucleo/interiores.ts`, que llega aparte. No queda ninguna puerta a la que se llegue y no abra.
+- **La playa** (0.12.0): un barrio más, al final de la calle del mar, con agua para meterse.
+  - Se camina por la arena y se nada: el agua sube y baja, salpica y moja hasta el pecho. En vehículo no se entra: al tocar el agua te bajas.
+  - Cada día el mar deja ocho cosas en la arena, de siete clases, con sus monedas; el diario cuenta cuántas clases llevas. El castillo de arena se hace en cuatro pasos y paga 20 monedas al día.
+  - Una pelota que se patea, un flotador en forma de dona, tumbonas, hamaca, agua de pipa, la torre del salvavidas y el faro, que se visita por dentro y de noche barre la bahía con su luz.
+  - Don Chelo, Coral y Abril pasan por ahí a sus horas.
+  - El plano está en `src/motor/plano5.ts`, el molde en `src/motor/playa.ts` y lo que se mueve en `src/juego/orilla.ts`; todo llega aparte, después de abrir.
+  - La pelota y el castillo son de cada quien: tus amigos te ven en la playa, pero cada uno tiene los suyos.
 
 **Sigue, en este orden**
-1. **Más zonas para pasear**, empezando por una playa.
+1. **Más zonas para pasear**, después de la playa.
 
 ## Etapa 8. Que se sienta terminado
 **Entra**

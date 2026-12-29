@@ -10,8 +10,8 @@ const S = 0.4, B = 0.33;
 export const RATOS: Record<string, Rato[]> = {
 	maruja: [[18.5, 22.5, 'calle', -2.2, 6.95, 0, 'Descansando en la plaza', 'sentado', B], [22.5, 6, 'piso:maruja', -2.6, -2.5, 0, 'En su casa, con las matas', 'sentado', 0.42]],
 	fito: [[12, 13.5, 'centro', -10.3, 2.03, 0, 'Almorzando en el café', 'sentado', S], [18.5, 22, 'centro', 0.2, 10.05, 0, 'Viendo pasar la moda en el parque', 'sentado', B], [22, 6.5, 'piso:fito', -2.86, -2.55, 0, 'En su casa, planeando mañana', 'sentado', 0.42]],
-	abril: [[16.5, 18.8, 'calle', -5.6, 10.6, 0, 'Pintando el atardecer'], [18.8, 22, 'centro', 5.9, 12.5, -1.57, 'Copiando los colores de la laguna'], [22, 6.5, 'piso:abril', -2.6, -1.75, Math.PI, 'En su casa, pintando de noche']],
-	chelo: [[4, 8, 'calle', -9.1, 17.4, 0, 'Oyendo el mar en el muelle'], [13.5, 15, 'centro', -8.7, 2.03, 0, 'Tomando café de Berta', 'sentado', S], [21, 4, 'piso:chelo', -2.6, -2.5, 0, 'En su casa, oyendo la concha', 'sentado', 0.38]],
+	abril: [[9, 11, 'playa', -1.8, 9.2, 0, 'Pintando el mar de verdad'], [16.5, 18.8, 'calle', -5.6, 10.6, 0, 'Pintando el atardecer'], [18.8, 22, 'centro', 5.9, 12.5, -1.57, 'Copiando los colores de la laguna'], [22, 6.5, 'piso:abril', -2.6, -1.75, Math.PI, 'En su casa, pintando de noche']],
+	chelo: [[9.5, 11.5, 'playa', 8.0, 8.4, 0, 'Dando consejos de marea en la playa'], [4, 8, 'calle', -9.1, 17.4, 0, 'Oyendo el mar en el muelle'], [13.5, 15, 'centro', -8.7, 2.03, 0, 'Tomando café de Berta', 'sentado', S], [21, 4, 'piso:chelo', -2.6, -2.5, 0, 'En su casa, oyendo la concha', 'sentado', 0.38]],
 	nube: [[19, 22, 'centro', 0.6, 13.2, 1.2, 'Mirando la laguna'], [22, 6, 'piso:nube', 1.9, -0.3, 0.4, 'En su casa, guardando sabores']],
 	berta: [[15, 16.5, 'calle', 5.2, 7.9, -2.4, 'Buscando ideas en la fuente'], [20, 22.5, 'calle', 3.4, 8.25, Math.PI, 'Oyendo la fuente', 'sentado', B], [22.5, 5.5, 'piso:berta', -2.86, -2.55, 0, 'En su casa, leyendo recetas', 'sentado', 0.4], [5.5, 8, 'cafe', 0.2, -2.5, 0, 'Horneando el pan de las seis']],
 	gael: [[12, 13.5, 'calle', 10.0, 4.95, 0.9, 'Comiendo raspado'], [18, 21, 'centro', -11.9, 1.48, 0, 'Tomando café con hielo', 'sentado', S], [21, 7, 'taller', -1.6, -1.6, 0, 'En su taller, soñando con ruedas']],
@@ -19,7 +19,7 @@ export const RATOS: Record<string, Rato[]> = {
 	tono: [[18, 21, 'centro', -2.6, 14.6, 0, 'Ensayando en la glorieta'], [21, 6, 'piso:tono', -2.86, -2.55, 0, 'En su casa, ensayando bajito', 'sentado', 0.4]],
 	iris: [[7, 9, 'cerro', 0.2, 11.55, 0, 'Desayunando con un pato', 'sentado', B], [17, 18.8, 'centro', 3.0, 9.6, 0, 'Dándole pan a los patos de la laguna'], [21, 7, 'refugio', -2.8, -0.9, 0, 'Durmiendo a los animales, uno por uno']],
 	simon: [[11.5, 13, 'calle', 9.0, 4.3, 1.9, 'Bajó por un raspado'], [19, 23, 'cerro', 7.55, -5.45, -Math.PI / 2 - 0.4, 'Contando ventanas junto al fuego', 'sentado', 0.34], [23, 6, 'carpa', 1.1, 0.2, 0, 'En su carpa, contando grillos']],
-	coral: [[14, 15.5, 'calle', -7.0, 12.4, 0, 'Grabando las olas'], [18, 20, 'centro', -5.6, 13.2, 1.2, 'Oyendo ensayar a Toño'], [22, 6, 'piso:coral', -2.98, -2.5, 0, 'En su casa, escogiendo la canción de mañana', 'sentado', 0.42]]
+	coral: [[10, 12, 'playa', -6.4, 8.6, 0.3, 'Tomándose una pipa en la playa'], [14, 15.5, 'calle', -7.0, 12.4, 0, 'Grabando las olas'], [18, 20, 'centro', -5.6, 13.2, 1.2, 'Oyendo ensayar a Toño'], [22, 6, 'piso:coral', -2.98, -2.5, 0, 'En su casa, escogiendo la canción de mañana', 'sentado', 0.42]]
 };
 /** Los ratos en que alguien está en su casa o en su local, por dentro. */
 export const ESPERA_ADENTRO = Object.entries(RATOS).flatMap(([id, l]) => l.filter((r) => ENTRADA.has(r[2])).map((r) => ({ id, lugar: r[2], x: r[3], z: r[4], gesto: r[7] })));
