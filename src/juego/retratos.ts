@@ -9,6 +9,8 @@ import { MUEBLE } from '../nucleo/muebles';
 import type { Casa, Objeto, Vivienda } from '../nucleo/casa';
 import { PRENDA, type Aspecto, type Parte } from '../nucleo/ropa';
 import { huesosNuevos, posar } from '../motor/animar';
+import { mascota, MOLDES, posarMascota, tintasDeMascota, type GestoMascota } from '../motor/mascotas';
+import { cuentaMascota, type Mascota } from '../nucleo/mascotas';
 import { caras, tintasDe } from '../motor/persona';
 import type { Vestidor } from './actor';
 
@@ -67,6 +69,8 @@ export class Retratos {
 		});
 	}
 	peinado(id: string, quien: Aspecto) { return this.pedir(`h|${id}|${quien.tinte}|${quien.tinte2}|${quien.modo}|${quien.piel}|${caraDeQuien(quien)}`, () => this.persona({ ...quien, pelo: id, puesto: { arriba: { id: 'camiseta', a: 0xfff6e6, b: 0xe9e2f2, d: 'liso' } } }, [0, 0.86, -0.04], 2.15, 0.5, 0.1)); }
+	/** Una mascota con lo que lleva puesto. */
+	mascota(m: Mascota, gesto: GestoMascota = '', giro = 0.55) { return this.pedir(`a|${cuentaMascota(m)}|${gesto}|${giro}`, () => { const h = huesosNuevos(), q = MOLDES[m.especie], malla = this.pintor.malla(mascota(m)); posarMascota(m.especie, { x: 0, y: 0, z: 0, giro: 0, marcha: 0, fase: 0, gesto, tg: 0, t: 0 }, h); const u = this.foto([{ malla, huesos: h, tintas: tintasDeMascota(m) }], [0, (q.alto + q.cab[0] + q.corona[0]) * 0.52 + 0.02, 0.05], 1.55, giro, 0.2); this.pintor.soltar(malla); return u; }); }
 	cara(q: Aspecto) { return this.pedir(`c|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.8, 0], 1.75, 0.25, 0.06)); }
 	entero(q: Aspecto) { return this.pedir(`e|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.58, 0], 2.75, 0.3, 0.08)); }
 }

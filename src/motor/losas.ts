@@ -4,7 +4,7 @@ export const LADO = 32;
 export const NOMBRES = [
 	'liso', 'tejido', 'rayas', 'rayasH', 'puntos', 'cuadros', 'flores', 'corazones', 'estrellas', 'zigzag', 'hojas', 'olas',
 	'madera', 'tablas', 'tablon', 'ladrillo', 'zinc', 'grama', 'arena', 'adoquin', 'baldosa', 'damero', 'espiga', 'mimbre', 'peluche',
-	'pared', 'listones', 'rombos', 'libros', 'pantalla', 'cuadroA', 'cuadroB', 'cuadroC', 'reloj', 'frutas', 'vidrio', 'teja', 'metal', 'piel', 'pelo', 'agua', 'corcho', 'pCorazon', 'pEstrella', 'pNota', 'pMoneda', 'pBrillo', 'pHoja', 'pZeta', 'pMano'
+	'pared', 'listones', 'rombos', 'libros', 'pantalla', 'cuadroA', 'cuadroB', 'cuadroC', 'reloj', 'frutas', 'vidrio', 'teja', 'metal', 'piel', 'pelo', 'agua', 'corcho', 'pCorazon', 'pEstrella', 'pNota', 'pMoneda', 'pBrillo', 'pHoja', 'pZeta', 'pMano', 'manchas', 'atigrado'
 ] as const;
 export type Losa = (typeof NOMBRES)[number];
 export const T = Object.fromEntries(NOMBRES.map((n, i) => [n, i])) as Record<Losa, number>;
@@ -73,6 +73,8 @@ function pinta(n: Losa, r: () => number): Px {
 		case 'pelo': return (x, y) => N0(128 + (Math.floor(x + Math.sin(y * 0.3) * 1.2) % 6 === 0 ? -14 : Math.floor(x + Math.sin(y * 0.3) * 1.2) % 6 === 3 ? 7 : 0));
 		case 'agua': return (x, y) => [128, v(x >> 2, y) > 0.86 ? 255 : 0];
 		case 'corcho': return (x, y) => N0(128 + (v(x, y) - 0.5) * 40);
+		case 'manchas': return (x, y) => { const M = [[7, 6, 6.2, 4.6], [22, 14, 7.4, 5.4], [9, 24, 5, 5.6], [27, 28, 3.4, 3]], w = (a: number) => (((a + 16) % 32) + 32) % 32 - 16; return [128 + (v(x, y) > 0.9 ? -4 : 0), M.some(([a, b, c, d]) => Math.hypot(w(x - a) / c, w(y - b) / d) + Math.sin(x * 0.9 + y * 0.6) * 0.09 < 1) ? 255 : 0]; };
+		case 'atigrado': return (x, y) => { const q = (y + Math.round(Math.sin(x * 0.42) * 1.8)) % 8; return [128 + (v(x, y) > 0.9 ? -4 : 0), q >= 0 && q < 2 && (x + (y >> 3) * 11) % 32 < 23 ? 255 : 0]; };
 		// Cuadros: el primer color es el fondo y el segundo, la figura.
 		case 'cuadroA': return cuadro((x, y) => { const s = Math.hypot(x - 21, y - 11) < 5.5; if (s) return [140, 255]; if (y > 25 - Math.abs(x - 9) * 0.7 && y < 27) return N0(74); if (y > 26) return [y % 3 === 0 ? 150 : 96, 90]; return N0(y < 8 ? 150 : y < 16 ? 136 : 122); });
 		case 'cuadroB': return cuadro((x, y) => { const p = Math.hypot(x - 15.5, y - 13), a = Math.atan2(y - 13, x - 15.5); if (p < 3) return N0(78); if (p < 6.5 + Math.cos(a * 6) * 2.6) return [p > 6.5 ? 116 : 134, 255]; if (Math.abs(x - 15.5) < 1.2 && y > 18) return N0(76); if (y > 21 && y < 26 && Math.abs(x - 15.5) < 7 - Math.abs(y - 23) * 1.6) return N0(84); return N0(140); });

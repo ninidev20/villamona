@@ -6,7 +6,8 @@ import type { Barrio } from '../nucleo/casa';
 import type { FiestaId } from '../nucleo/calendario';
 const CR = 0xfff6e6, DO = 0xffcf5a, OS = 0x3a2c48, MA = 0xb97a45, RO = 0xef3f6b, TAU = Math.PI * 2;
 /** Dónde se arma el baile en cada barrio, y lo grande que se pone: x, z y radio que estorba. */
-export const BAILE: Record<Barrio, { x: number; z: number; grande: [number, number, number] }> = { calle: { x: -5.6, z: 3.1, grande: [-5.05, 0.95, 0.8] }, centro: { x: 0.2, z: 5.2, grande: [2.3, 1.55, 0.95] } };
+/** Las fiestas se hacen en la calle o en el centro; el cerro queda tranquilo. */
+export const BAILE: Partial<Record<Barrio, { x: number; z: number; grande: [number, number, number] }>> = { calle: { x: -5.6, z: 3.1, grande: [-5.05, 0.95, 0.8] }, centro: { x: 0.2, z: 5.2, grande: [2.3, 1.55, 0.95] } };
 type V = [number, number, number];
 /** Una cuerda que cuelga entre dos puntos, y qué lleva en cada paso. */
 function cuerda(f: Forma, a: V, b: V, baja: number, n: number, pon: (p: V, k: number, g: number) => void) {
@@ -20,7 +21,7 @@ export function decorado(id: FiestaId, b: Barrio, col: number[]): Forma {
 	const cuelga = (p: V, k: number, g: number) => { const c = col[k % col.length]; if (id === 'patria') { if (k % 2) farolDePapel(f, p[0], p[1] - 0.26, p[2], 0.17, c, k % 4 === 1); else banderin(f, p, g, c, false); } else if (id === 'luces') f.luce(0.75, () => f.bola(p[0], p[1] - 0.07, p[2], 0.062, c, 1.2, 1, 8)); else banderin(f, p, g, c, id === 'carnaval'); };
 	for (const [k, x] of xs.entries()) for (const z of [z0 - 0.35, z1 + 0.12]) { f.en(x, 0, z, 0, 0, 0, () => poste(x, z)); if (id === 'carnaval') f.luce(0.1, () => { for (let e = 0; e < 3; e++) f.bola(x + Math.cos(e * 2.1) * 0.14, 3.02 + (e % 2) * 0.12, z + Math.sin(e * 2.1) * 0.14, 0.15, col[(k + e) % col.length], 1.15, 1, 10); }); else if (id === 'mar') aroSalvavidas(f, x, 2.65, z); else if (luz) f.luce(0.6, () => estrella(f, x, 3.02, z, 0.16, 0.06, DO)); }
 	for (let k = 0; k < xs.length; k++) { cuerda(f, [xs[k], 2.85, z0 - 0.35], [xs[k], 2.85, z1 + 0.12], 0.3, luz ? 9 : 10, cuelga); if (k) for (const z of [z0 - 0.35, z1 + 0.12]) { const l = xs[k] - xs[k - 1]; cuerda(f, [xs[k - 1], 2.85, z], [xs[k], 2.85, z], 0.12 * l * 0.6, Math.round(l / 0.42), cuelga); } }
-	const [gx, gz] = BAILE[b].grande; f.en(gx, 0, gz, 0, 0, 0, () => {
+	const [gx, gz] = BAILE[b]!.grande; f.en(gx, 0, gz, 0, 0, 0, () => {
 		if (id === 'carnaval') { // Un par de máscaras gigantes en una tarima.
 			f.tela(T.listones, 32, () => f.torno([[0.95, 0], [0.95, 0.26], [0, 0.26]], col[3], 26)); for (let k = 0; k < 16; k++) { const g = (k / 16) * TAU; f.luce(0.5, () => f.bola(Math.cos(g) * 0.95, 0.24, Math.sin(g) * 0.95, 0.055, DO, 1, 1, 7)); }
 			for (const [s, c, d] of [[-1, col[1], col[0]], [1, col[2], col[4]]] as const) f.en(s * 0.45, 1.25, 0, 0, s * 0.3, s * 0.14, () => { f.palo([0, -1, 0], [0, -0.3, 0], 0.05, CR, 8); f.bola(0, 0, 0, 0.5, c, 1.12, 0.4, 22); for (const e of [-1, 1]) { for (let k = 0; k < 6; k++) { const g = (k / 5) * Math.PI; f.bola(e * 0.2 + Math.cos(g) * 0.09, 0.08 + Math.sin(g) * 0.11, 0.185, 0.036, OS, 1, 0.5, 7); } f.bola(e * 0.3, -0.1, 0.15, 0.09, 0xff7fa4, 0.7, 0.35, 10); } for (let e = 0; e < 7; e++) { const g = Math.PI + ((e + 0.5) / 7) * Math.PI; f.bola(Math.cos(g) * 0.2, -0.13 + Math.sin(g) * 0.13, 0.2, 0.035, OS, 1, 0.5, 7); } for (let e = 0; e < 7; e++) f.en(Math.cos(0.5 + e * 0.36) * 0.5, Math.sin(0.5 + e * 0.36) * 0.54, -0.02, -Math.PI / 2, 0, 0, () => f.en(0, 0, 0, 0, Math.PI / 2 - (0.5 + e * 0.36) + Math.PI / 2, 0, () => f.hoja(0.42, 0.16, col[e % col.length], 0.1))); });
