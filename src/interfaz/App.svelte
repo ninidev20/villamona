@@ -64,7 +64,7 @@
 	{/if}
 	{#if libre || j.panel === 'persona'}<Persona {j} />{/if}
 	<Fiesta {j} />
-	{#if aviso}<div class="aviso" role="status">{aviso}</div>{/if}
+	{#if aviso}<div class="aviso" class:alto={!!j.panel} role="status">{aviso}</div>{/if}
 {/if}
 <div class="negro" class:si={j.negro}></div>
 <style>
@@ -87,6 +87,7 @@
 	.burbuja { position: absolute; transform: translate(-50%, -100%); background: #fff; padding: 2px 9px 3px; font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 0 0 2px var(--linea); pointer-events: none; } .llama { background: var(--mango); font: 400 34px/0.9 Jersey, monospace; padding: 2px 12px 5px; }
 	.palanca { position: absolute; width: 104px; height: 104px; left: calc(86px + var(--i)); top: calc(100% - 94px - var(--b)); transform: translate(-50%, -50%); border-radius: 50%; background: rgb(255 247 230 / 0.28); box-shadow: 0 0 0 3px rgb(51 33 79 / 0.4); opacity: 0.75; pointer-events: none; } .palanca i { position: absolute; inset: 27px; border-radius: 50%; background: var(--papel); box-shadow: 0 0 0 3px var(--linea); } .viva { opacity: 1; }
 	.aviso { position: absolute; left: 50%; top: calc(140px + var(--a)); transform: translateX(-50%); background: var(--tinta); color: #fff; font: 400 25px/1.05 Jersey, monospace; padding: 9px 18px 12px; width: max-content; max-width: calc(100vw - 30px); text-align: center; pointer-events: none; animation: baja 0.25s; z-index: 5; } @keyframes baja { from { transform: translate(-50%, -20px); opacity: 0; } }
+	.aviso.alto { top: calc(8px + var(--a)); }
 	.negro { position: absolute; inset: 0; background: var(--tinta); opacity: 0; pointer-events: none; transition: opacity 0.2s; } .negro.si { opacity: 1; }
 	.falla { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; } .falla div { padding: 20px; }
 	@media (orientation: portrait) { .modos { justify-content: center; } .titulo { left: 0; right: 0; top: calc(6vh + var(--a)); transform: none; text-align: center; max-width: none; padding: 0 10px; } h1 { font-size: min(25vw, 150px); } .titulo p { margin: 24px 0 14px; } .jugar { margin: 0; } .tarea { top: calc(74px + var(--a)); } .aviso { top: calc(140px + var(--a)); } }

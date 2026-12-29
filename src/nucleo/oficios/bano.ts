@@ -4,8 +4,8 @@ import { barajar, uno } from './comun';
 export const TURNO_B = 85;
 /** Por nivel: manchas de menos y de más, cada cuánto se sacude, cuántos adornos para escoger y meta. */
 export const CURVA_B = [
-	{ manchas: [3, 3], sacude: 9, elige: 3, meta: 4 }, { manchas: [3, 4], sacude: 7.5, elige: 3, meta: 4.2 }, { manchas: [4, 5], sacude: 6.5, elige: 4, meta: 4.2 },
-	{ manchas: [4, 6], sacude: 5.5, elige: 4, meta: 4.4 }, { manchas: [5, 6], sacude: 4.6, elige: 5, meta: 4.8 }
+	{ manchas: [3, 3], sacude: 9, elige: 3, meta: 7.4 }, { manchas: [3, 4], sacude: 7.5, elige: 3, meta: 6.8 }, { manchas: [4, 5], sacude: 6.5, elige: 4, meta: 5.8 },
+	{ manchas: [4, 6], sacude: 5.5, elige: 4, meta: 5.1 }, { manchas: [5, 6], sacude: 4.6, elige: 5, meta: 4.5 }
 ] as const;
 export const SITIOS_MANCHA = 7;
 export interface Cliente { m: Mascota; /** En qué sitios del cuerpo tiene lodo. */ manchas: number[]; /** Cómo la quieren: el adorno que va. */ quiere: string; elige: string[] }
