@@ -181,7 +181,7 @@ Va antes que lo que queda de la etapa 7. Cada punto sale en su propia versión.
 ## Etapa 8. Que se sienta terminado
 **Entra**
 - Principio guiado que enseña jugando, sin muros de texto. **Ya está (0.15.0):** una flecha lleva al ropero, a decorar, a la puerta y al vecino que esté más cerca, y acompaña los dos primeros encargos. Tocarla es decir «llévame». Una partida nueva, jugada sola siguiendo la flecha, llegó a su primer encargo en 49 segundos.
-- Opciones completas: volumen por separado, tamaño de letra, menos movimiento, colores que se distinguen sin depender del color, zurdos y teclas que se cambian. **Ya está (0.15.0)** la letra en tres tamaños, menos movimiento, la palanca a la derecha y catorce teclas que se cambian. Falta revisar los trabajos que piden distinguir colores.
+- Opciones completas: volumen por separado, tamaño de letra, menos movimiento, colores que se distinguen sin depender del color, zurdos y teclas que se cambian. **Ya está (0.15.0)** la letra en tres tamaños, menos movimiento, la palanca a la derecha y catorce teclas que se cambian. También se puede pedir que cada color lleve su nombre, en la ropa, la casa y el trabajo de pintura.
 - Música propia para cada barrio y hora, y sonido para cada cosa que se toca. **Ya está (0.15.0):** siete canciones cortas (calle, centro, cerro, playa, casa, noche y fiesta), y ningún botón queda mudo. Falta oírlas en un aparato de verdad.
 - Rendimiento: 60 cuadros por segundo en computadora y 30 o más en un teléfono modesto.
 - Guardado a prueba de fallos: copia de respaldo, aviso si el navegador no deja guardar y partida que se lleva a otro aparato. **Ya está (0.14.0):**
