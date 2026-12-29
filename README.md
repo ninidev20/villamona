@@ -7,6 +7,7 @@ bun install
 bun run dev      # jugar en la propia máquina
 bun run test     # reglas del juego
 bun run build    # deja todo en dist/index.html y revisa el peso
+bun run nube     # arma lo que iría en la web y prueba las salas en el motor de Cloudflare
 ```
 
 ## Dónde está cada cosa
@@ -14,7 +15,7 @@ bun run build    # deja todo en dist/index.html y revisa el peso
 - `src/motor`: el dibujo en WebGL 2, sin librerías. Cada mueble, prenda y casa se moldea con código, y las texturas son losas de 32 × 32.
 - `src/juego`: junta las reglas con el dibujo, la cámara, los controles, el sonido y los amigos.
 - `src/interfaz`: los menús, en Svelte 5.
-- `servidor/sala.ts`: el Worker con Durable Object que junta a los amigos. **No está encendido.** `bun run sala` levanta lo mismo en la propia máquina; el juego lo usa si se compila con `VITE_SALAS=http://localhost:8787`.
+- `servidor`: las salas. `reglas.ts` dice quién entra, qué se reparte y a quién se saca; `sala.ts` es el Worker con Durable Objects, y `local.ts` levanta lo mismo en la propia máquina con `bun run sala`. **No está encendido.** El juego lo usa si se compila con `VITE_SALAS=http://localhost:8787`. Cómo se publica: `docs/PUBLICAR.md`.
 - `herramientas/ver.py`: abre el juego en WebKit y toma fotos.
 - `docs/ROADMAP.md`: qué tendrá el juego terminado y en qué orden.
 
