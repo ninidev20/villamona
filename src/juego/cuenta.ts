@@ -9,6 +9,8 @@ export async function leerQuien(r: unknown): Promise<Quien | null | undefined> {
 }
 /** Si Villamona se puede comprar hoy, y por cuánto. Lo decide el catálogo de la cuenta: aquí no hay precio ni interruptor. */
 export function leerVenta(r: unknown): string | null { const v = (r as { ventas?: Record<string, { precio?: unknown; pronto?: unknown } | undefined> } | null | undefined)?.ventas?.villamona; return v && v.pronto === false && typeof v.precio === 'string' && v.precio ? v.precio.slice(0, 20) : null; }
+/** Dónde se entra a la cuenta. Al terminar, vuelve a este juego. */
+export const ENTRAR = '/cuenta?volver=villamona';
 let una: Promise<unknown> | undefined;
 /** Se pregunta una sola vez por visita, y nadie espera la respuesta para jugar. */
 const cuenta = () => (una ??= (async () => { if (!import.meta.env?.VITE_SALAS && !import.meta.env?.VITE_DEMO) return undefined; try { const r = await fetch('/cuenta/api/yo', { signal: AbortSignal.timeout(8000) }); return r.ok ? await r.json() : undefined; } catch { return undefined; } })());

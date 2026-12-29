@@ -100,6 +100,8 @@ export function pierna(f: Forma, cual: Pierna, parte: 'muslo' | 'canilla', s: nu
 	if (cana && !ANCHOS.has(cual)) { const g2 = cual === 'mallas' ? 0.9 : 1, t = cana - M.pierna - M.pie - 0.012; f.torno([[0, 0.03], [0.064 * g2, 0.012], [0.062 * g2, Math.max(t + 0.02, -0.03)], [0.053, t], [0.03, t]], c, 12); return; }
 	const b = cual === 'doblado' || cual === 'capri' || cual === 'montuno' ? -0.085 : cual === 'mallas' ? -M.pierna + 0.012 : -M.pierna + 0.005, w = cual === 'ancho' ? 0.1 : cual === 'capri' ? 0.074 : cual === 'montuno' ? 0.08 : cual === 'campana' ? 0.108 : cual === 'mallas' ? 0.05 : 0.066 * g;
 	f.torno([[0, 0.03], [0.064 * g, 0.012], [(cual === 'campana' ? 0.061 : 0.066) * g, -0.05], [w, b], [0.04, b]], c, 12);
+	// La basta del pantalón va en el segundo color.
+	if ((cual === 'largo' || cual === 'ancho') && typeof d !== 'number' && d.p === 6) f.torno([[w * 0.8, b + 0.02], [w + 0.004, b + 0.017], [w + 0.005, b + 0.001], [w * 0.8, b - 0.001]], d, 14, false);
 	if (cual === 'doblado') f.torno([[0.062, b + 0.018], [0.076, b + 0.014], [0.077, b - 0.014], [0.058, b - 0.014]], d, 14, false);
 	if (cual === 'capri') { f.torno([[0.062, b + 0.012], [0.077, b + 0.008], [0.077, b - 0.004], [0.06, b - 0.005]], d, 14, false); f.bola(s * 0.076, b + 0.024, 0, 0.009, d, 1, 1, 7); }
 	if (cual === 'montuno') { f.torno([[0.066, b + 0.022], [0.083, b + 0.018], [0.083, b + 0.006], [0.064, b + 0.004]], d, 14, false); for (let k = 0; k < 14; k++) { const g = (k / 14) * Math.PI * 2; f.palo([Math.cos(g) * 0.075, b + 0.006, Math.sin(g) * 0.075], [Math.cos(g) * 0.079, b - 0.026, Math.sin(g) * 0.079], 0.0055, k % 2 ? c : d, 4); } }
@@ -141,7 +143,7 @@ export function torso(f: Forma, id: string, carga: boolean) {
 		case 'polo': cuelloVuelto(f, TB); f.caja(0, 0.205, 0.092, 0.034, 0.085, 0.014, TB, 0.004); for (const y of [0.185, 0.215]) f.bola(0, y, 0.101, 0.007, P(3, 0.8), 1, 0.5, 6); f.bola(0.055, 0.17, pecho(0.055, 0.17), 0.012, TB, 1, 0.4, 7); break;
 		case 'blusa': case 'vestido': case 'vestidoL': f.torno([[0.075, 0.245], [0.135, 0.208], [0.15, 0.185], [0.14, 0.183], [0.07, 0.235]], TB, 20, true, 1, 0.86); break;
 		case 'princesa': f.torno([[0.075, 0.245], [0.13, 0.21], [0.146, 0.186], [0.136, 0.184], [0.07, 0.235]], TB, 20, true, 1, 0.86); f.bola(0, 0.17, 0.112, 0.02, ORO, 1.1, 0.6, 9); for (const s of S) for (let q = 1; q < 4; q++) f.bola(s * q * 0.026, 0.17 + q * 0.009, pecho(q * 0.026, 0.17, 1.06), 0.008, ORO, 1, 0.6, 6); break;
-		case 'sueter': f.torno([[0.05, 0.245], [0.074, 0.25], [0.076, 0.285], [0.056, 0.295]], P(3, 0.92), 14, true, 1, 0.92); f.torno([[0.12, -0.05], [0.137, -0.045], [0.138, -0.015], [0.128, -0.005]], P(3, 0.9), 18, true, 1, 0.84); break;
+		case 'sueter': f.torno([[0.05, 0.245], [0.074, 0.25], [0.076, 0.285], [0.056, 0.295]], TB, 14, true, 1, 0.92); f.torno([[0.12, -0.05], [0.137, -0.045], [0.138, -0.015], [0.128, -0.005]], P(3, 0.9), 18, true, 1, 0.84); break;
 		case 'capucha': case 'rompeviento': {
 			const r = id === 'rompeviento', h = r ? TB : TA;
 			f.torno([[0.12, -0.055], [0.142, -0.045], [0.142, -0.01], [0.128, 0]], r ? TB : P(3, 0.88), 18, true, 1, 0.84);
@@ -183,7 +185,7 @@ export function manga(f: Forma, id: string, parte: 'brazo' | 'antebrazo') {
 	}
 	if (c.manga === 'larga') {
 		f.torno([[0, 0.03], [0.05 * g, 0.005], [0.05 * g, -0.05], [0.052 * g, -M.antebrazo + 0.018], [0.036, -M.antebrazo + 0.016]], col, 12);
-		const puno: Color = id === 'sueter' ? P(3, 0.9) : id === 'abrigoL' || id === 'saco' ? P(3, 0.82) : id === 'osito' || id === 'dino' ? TA : id === 'medico' || id === 'mezclilla' ? P(3, 0.86) : c.doble ? P(4, 0.88) : TB;
+		const puno: Color = id === 'abrigoL' || id === 'saco' ? P(3, 0.82) : id === 'osito' || id === 'dino' ? TA : id === 'medico' || id === 'mezclilla' ? P(3, 0.86) : c.doble ? P(4, 0.88) : TB;
 		f.torno([[0.05 * g, -0.085], [0.057 * g, -0.09], [0.055 * g, -0.112], [0.038, -0.112]], puno, 12); if (id === 'osito') f.bola(0, -M.antebrazo - 0.03, 0.022, 0.022, TB, 1, 0.5, 8);
 	}
 	if (c.manga === 'campana') { f.torno([[0, 0.045], [0.066, 0.012], [0.08, -0.05], [0.092, -M.antebrazo + 0.024], [0.08, -M.antebrazo + 0.02], [0.04, -0.05]], col, 14); f.torno([[0.084, -0.082], [0.095, -0.088], [0.096, -0.104], [0.08, -0.103]], TB, 14, false); }
@@ -199,7 +201,7 @@ export function zapato(f: Forma, id: string, s: number, tapa = false) {
 		case 'cutarras': suela(ZB, 0.018); pie(); for (const z of [0.022, 0.058]) f.en(0, y + 0.012, z, Math.PI / 2, 0, 0, () => f.torno([[0.047, -0.011], [0.053, -0.009], [0.053, 0.009], [0.047, 0.011]], ZA, 14, false, 1, 1.12, 0.5, 0.5)); f.torno([[0.046, y + 0.056], [0.052, y + 0.06], [0.052, y + 0.076], [0.046, y + 0.08]], ZA, 12, false); f.bola(s * 0.052, y + 0.068, 0.0, 0.011, ORO, 1, 1, 7); break;
 		case 'zapatillas': suela(ZB, 0.014); tobillo(); f.cojin(0, y + 0.034, 0.028, 0.1, 0.055, 0.155, ZA, 0.027, 3); for (const k of S) f.bola(k * 0.018, y + 0.066, 0.075, 0.016, ZB, 0.8, 0.7, 7); break;
 		case 'pantuflas': suela(P(7, 0.85), 0.018, 0.118, 0.176); tobillo(); f.tela(T.peluche, 64, () => { f.cojin(0, y + 0.046, 0.03, 0.12, 0.075, 0.18, ZA, 0.036, 3); for (const k of S) f.en(k * 0.024, y + 0.088, 0.062, 0.75, 0, -k * 0.2, () => { f.bola(0, 0.02, 0, 0.018, ZA, 1.9, 0.6, 9); f.bola(0, 0.02, 0.006, 0.011, ZB, 2, 0.6, 7); }); }); for (const k of S) f.bola(k * 0.024, y + 0.058, 0.117, 0.007, 0x2a2440, 1, 0.6, 6); f.bola(0, y + 0.046, 0.121, 0.008, ZB, 0.8, 0.7, 6); break;
-		case 'mocasines': suela(P(7, 0.6), 0.018, 0.108, 0.17); tobillo(); f.cojin(0, y + 0.038, 0.028, 0.102, 0.056, 0.16, ZA, 0.027, 3); f.cojin(0, y + 0.055, 0.075, 0.07, 0.032, 0.05, P(7, 0.86), 0.014, 2); f.caja(0, y + 0.069, 0.052, 0.076, 0.012, 0.022, P(7, 0.72), 0.004); f.caja(0, y + 0.077, 0.052, 0.026, 0.008, 0.012, ZB, 0.003); break;
+		case 'mocasines': suela(P(7, 0.6), 0.018, 0.108, 0.17); tobillo(); f.cojin(0, y + 0.038, 0.028, 0.102, 0.056, 0.16, ZA, 0.027, 3); f.cojin(0, y + 0.055, 0.075, 0.07, 0.032, 0.05, P(7, 0.86), 0.014, 2); f.caja(0, y + 0.069, 0.052, 0.076, 0.012, 0.022, P(7, 0.72), 0.004); f.caja(0, y + 0.078, 0.052, 0.04, 0.012, 0.018, ZB, 0.004); break;
 		case 'medias': if (tapa) tobillo(); else { f.torno([[0.044, y + 0.04], [0.053, y + 0.07], [0.057, y + 0.13], [0.057, y + 0.17], [0.04, y + 0.17]], ZB, 12); for (const t of [0.142, 0.158]) f.torno([[0.05, y + t - 0.005], [0.0595, y + t - 0.004], [0.0595, y + t + 0.004], [0.05, y + t + 0.005]], ZA, 12, false); } suela(P(7, 0.7), 0.02, 0.108, 0.168); f.cojin(0, y + 0.038, 0.028, 0.102, 0.054, 0.158, ZA, 0.027, 3); f.caja(0, y + 0.066, 0.036, 0.088, 0.018, 0.02, ZA, 0.006); f.bola(s * 0.042, y + 0.07, 0.036, 0.01, ORO, 1, 1, 7); break;
 		case 'botas': case 'lluvia': case 'vaqueras': {
 			const t = id === 'lluvia' ? 0.165 : id === 'vaqueras' ? 0.17 : 0.135, v = id === 'vaqueras';
@@ -224,7 +226,7 @@ export function sombrero(f: Forma, id: string, pelo: string) {
 	sombrero2(f, id, pelo, y, alto);
 	switch (id) {
 		case 'gorra': f.torno([[0.315, y + 0.095], [0.318, y + 0.13], [0.29, y + 0.22], [0.2, y + 0.29], [0, y + 0.31]], CA, 22, true, 1, 0.94); f.en(0, y + 0.115, 0.2, 0.18, 0, 0, () => f.cojin(0, 0, 0.09, 0.42, 0.03, 0.28, CB, 0.014, 2)); f.bola(0, y + 0.31, 0, 0.03, CB, 0.6, 1, 8); break;
-		case 'panuelo': f.torno([[0.3, y + 0.095], [0.318, y + 0.12], [0.3, y + 0.21], [0.21, y + 0.28], [0, y + 0.3]], CA, 22, true, 1, 0.94); f.torno([[0.3, y + 0.088], [0.322, y + 0.096], [0.321, y + 0.12], [0.3, y + 0.124]], P(9, 0.86), 22, false, 1, 0.94); f.bola(0, y + 0.09, -0.3, 0.04, P(9, 0.86), 1, 0.8, 9); for (const s of S) f.en(s * 0.05, y + 0.02, -0.33, -0.2, 0, s * 0.45, () => f.cojin(0, 0, 0, 0.07, 0.15, 0.025, CA, 0.011, 2)); break;
+		case 'panuelo': f.torno([[0.3, y + 0.095], [0.318, y + 0.12], [0.3, y + 0.21], [0.21, y + 0.28], [0, y + 0.3]], CA, 22, true, 1, 0.94); f.torno([[0.3, y + 0.088], [0.322, y + 0.096], [0.321, y + 0.12], [0.3, y + 0.124]], CB, 22, false, 1, 0.94); f.bola(0, y + 0.09, -0.3, 0.04, P(9, 0.86), 1, 0.8, 9); for (const s of S) f.en(s * 0.05, y + 0.02, -0.33, -0.2, 0, s * 0.45, () => f.cojin(0, 0, 0, 0.07, 0.15, 0.025, CA, 0.011, 2)); break;
 		case 'pescador': f.torno([[0.3, y + 0.125], [0.31, y + 0.14], [0.285, y + 0.27], [0.25, y + 0.3], [0, y + 0.31]], CA, 22, true, 1, 0.94); f.torno([[0.3, y + 0.15], [0.345, y + 0.115], [0.41, y + 0.055], [0.4, y + 0.045], [0.3, y + 0.115]], CA, 24, true, 1, 0.95); f.torno([[0.306, y + 0.14], [0.318, y + 0.144], [0.312, y + 0.178], [0.3, y + 0.18]], CB, 22, true, 1, 0.94); f.torno([[0.4, y + 0.064], [0.414, y + 0.055], [0.411, y + 0.042], [0.396, y + 0.042]], CB, 24, true, 1, 0.95); break;
 		case 'paja': f.tela(T.mimbre, 64, () => { f.torno([[0.26, y + 0.16], [0.36, y + 0.13], [0.5, y + 0.1], [0.5, y + 0.085], [0.3, y + 0.11]], CA, 26, true, 1, 0.98); f.torno([[0.305, y + 0.13], [0.295, y + 0.24], [0.24, y + 0.32], [0, y + 0.34]], CA, 24, true, 1, 0.95); }); f.torno([[0.303, y + 0.135], [0.314, y + 0.14], [0.31, y + 0.195], [0.296, y + 0.2]], CB, 24, true, 1, 0.95); break;
 		case 'pintao':
@@ -244,6 +246,8 @@ export function sombrero(f: Forma, id: string, pelo: string) {
 		case 'audifonos': f.en(0, 0, -0.01, 0, 0, 0, () => { const e = pelo === 'afro' ? 1.36 : 1, p = (k: number) => { const g = (k / 10) * Math.PI; return [Math.cos(g) * 0.325 * (e > 1 ? 1.2 : 1), y - 0.02 + Math.sin(g) * 0.33 * e, 0]; }; for (let k = 0; k < 10; k++) f.palo(p(k), p(k + 1), 0.022, CA, 7); for (const s of S) { f.bola(s * 0.31, y - 0.03, 0, 0.09, CB, 1.1, 1, 12, -1, 1, 0.55); f.bola(s * 0.345, y - 0.03, 0, 0.055, CA, 1, 1, 10, -1, 1, 0.5); } }); break;
 	}
 }
+/** La losa de los cristales que dejan ver los ojos. */
+const CRISTAL = 253;
 export function gafas(f: Forma, id: string) {
 	if (!id) return;
 	const y = K.y - 0.042; if (gafas2(f, id)) return;
@@ -252,11 +256,12 @@ export function gafas(f: Forma, id: string) {
 		for (const s of S) { f.palo([s * 0.17, y + 0.012, frente(0.17, y) + 0.004], [s * 0.285, y + 0.012, 0.0], 0.022, 0x2a2440, 7); } f.palo([0.305, y - 0.12, 0.09], [0.315, y + 0.34, -0.02], 0.022, LA, 9); f.bola(0.315, y + 0.34, -0.02, 0.026, LB, 1, 1, 9); f.palo([0.305, y - 0.12, 0.09], [0.21, y - 0.15, 0.21], 0.018, LA, 8); return;
 	}
 	for (const s of S) f.en(s * 0.1, y, frente(0.1, y) + 0.012, 0, s * 0.16, 0, () => {
-		if (id === 'redondos') { f.en(0, 0, 0, Math.PI / 2, 0, 0, () => f.torno([[0.058, 0], [0.074, 0.004], [0.074, 0.016], [0.058, 0.018]], LA, 16)); }
-		else if (id === 'corazon') { for (const k of S) f.bola(k * 0.034, 0.018, 0, 0.046, LA, 1, 0.28, 10); f.en(0, -0.02, 0, 0, 0, Math.PI / 4, () => f.cojin(0, 0, 0, 0.082, 0.082, 0.026, LA, 0.012, 2)); f.bola(-0.03, 0.034, 0.012, 0.014, LB, 1, 0.4, 6); }
-		else if (id === 'estrella') { for (let k = 0; k < 5; k++) { const g = Math.PI / 2 + (k / 5) * Math.PI * 2; f.en(Math.cos(g) * 0.036, Math.sin(g) * 0.036, 0, 0, 0, g - Math.PI / 2, () => f.caja(0, 0.012, 0, 0.056, 0.062, 0.022, LA, 0.006, [0.14, 1])); } f.bola(0, 0, 0.002, 0.044, LA, 1, 0.3, 10); f.bola(-0.018, 0.02, 0.014, 0.012, LB, 1, 0.4, 6); }
+		// Cada par tiene su marco (LA) y su cristal (LB): los dos se pueden pintar y los dos se ven.
+		if (id === 'redondos') { f.en(0, 0, 0, Math.PI / 2, 0, 0, () => { f.torno([[0.058, 0], [0.074, 0.004], [0.074, 0.016], [0.058, 0.018]], LA, 16); f.tela(CRISTAL, 32, () => f.torno([[0.062, 0.01], [0, 0.012]], LB, 16, false)); }); }
+		else if (id === 'corazon') { const co = (k: number, z: number, c: Color) => f.en(0, 0, z, 0, 0, 0, () => { for (const q of S) f.bola(q * 0.034 * k, 0.018 * k, 0, 0.046 * k, c, 1, 0.28, 10); f.en(0, -0.02 * k, 0, 0, 0, Math.PI / 4, () => f.cojin(0, 0, 0, 0.082 * k, 0.082 * k, 0.026, c, 0.012 * k, 2)); }); co(1.06, 0, LA); co(0.7, 0.008, LB); f.bola(-0.026, 0.026, 0.019, 0.008, CR, 1, 0.4, 6); }
+		else if (id === 'estrella') { const es = (k: number, z: number, c: Color) => f.en(0, 0, z, 0, 0, 0, () => { for (let e = 0; e < 5; e++) { const g = Math.PI / 2 + (e / 5) * Math.PI * 2; f.en(Math.cos(g) * 0.036 * k, Math.sin(g) * 0.036 * k, 0, 0, 0, g - Math.PI / 2, () => f.caja(0, 0.012 * k, 0, 0.056 * k, 0.062 * k, 0.022, c, 0.006 * k, [0.14, 1])); } f.bola(0, 0, 0.002, 0.044 * k, c, 1, 0.3, 10); }); es(1.06, 0, LA); es(0.62, 0.008, LB); f.bola(-0.012, 0.014, 0.021, 0.007, CR, 1, 0.4, 6); }
 		else if (id === 'gato') { f.en(0, 0, 0, 0, 0, s * 0.16, () => { f.cojin(0, 0, 0, 0.15, 0.088, 0.026, LA, 0.03, 3); f.cojin(0, -0.004, 0.006, 0.108, 0.052, 0.024, LB, 0.018, 2); f.en(s * 0.075, 0.04, 0, 0, 0, s * -0.75, () => f.caja(0, 0.012, 0, 0.036, 0.054, 0.024, LA, 0.008, [0.2, 1])); }); }
-		else { f.cojin(0, 0, 0, 0.158, 0.1, 0.03, LA, 0.014, 2); f.caja(-0.03, 0.022, 0.016, 0.05, 0.016, 0.004, LB, 0.001); }
+		else { f.cojin(0, 0, 0, 0.158, 0.1, 0.03, LA, 0.014, 2); f.cojin(0, -0.002, 0.006, 0.128, 0.072, 0.026, LB, 0.01, 2); f.caja(-0.03, 0.018, 0.019, 0.04, 0.012, 0.004, CR, 0.001); }
 	});
 	f.palo([-0.03, y + 0.015, frente(0, y) + 0.014], [0.03, y + 0.015, frente(0, y) + 0.014], 0.009, LA, 6);
 	for (const s of S) f.palo([s * 0.17, y + 0.01, frente(0.17, y) + 0.008], [s * 0.272, y + 0.01, 0.0], 0.009, LA, 6);

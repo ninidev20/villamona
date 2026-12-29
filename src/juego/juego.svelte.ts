@@ -256,7 +256,7 @@ export class Juego {
 		setTimeout(() => { if (this.vivo) void this.traerOficios(); }, 1500);
 		addEventListener('resize', () => { this.porMedir = true; });
 		// Un enlace de invitación pegado con el juego ya abierto.
-		void this.verCuenta(); void quienSoy().then((q) => { this.cuentaDe = q?.nombre ?? ''; return this.guardado.conectar(q); }); addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
+		void this.verCuenta(); void quienSoy().then((q) => { this.cuentaDe = q?.nombre ?? ''; this.sesion = q ? 'con' : q === null ? 'sin' : ''; return this.guardado.conectar(q); }); addEventListener('hashchange', () => { const c = location.hash.match(/casa-([a-z0-9]{8})/)?.[1]; if (!c || c === this.sala?.codigo) return; if (this.pantalla === 'jugando') { this.salirDeSala(); void this.entrarASala(c); } else this.invitacion = c; });
 		document.addEventListener('visibilitychange', () => { this.sonido.callar(document.hidden); clearTimeout(this.ausente); if (document.hidden) { this.guardar(); this.guardado.ya(); if (this.sala?.plaza) this.ausente = setTimeout(() => { if (this.sala?.plaza) { this.salirDeSala(); this.decir('Saliste de la plaza por estar un rato sin jugar'); } }, 90000); } });
 		addEventListener('pagehide', () => this.guardar());
 		window.addEventListener('storage', (e) => { if (e.key === LLAVE && e.newValue) { this.hayOtra = true; this.toco = false; this.guardado.otra(); } });
@@ -273,7 +273,7 @@ export class Juego {
 	/** Con el juego abierto en dos pestañas, solo guarda la que se está usando. */
 	private hayOtra = false; private toco = true;
 	/** Cómo va la partida en la cuenta de ninidev20.dev, y de quién es la cuenta. */
-	enNube = $state<EstadoNube>(''); cuentaDe = $state(''); sinGuardar = $state(false);
+	enNube = $state<EstadoNube>(''); cuentaDe = $state(''); /** Si entró a su cuenta. Vacío: aquí no hay cuenta, o todavía no se sabe. */ sesion = $state<'' | 'con' | 'sin'>(''); sinGuardar = $state(false);
 	/** Dos partidas distintas, la de aquí y la de la cuenta: se escoge una. Sin `alla`, la de aquí es de otra cuenta. */
 	dos = $state<{ aqui: Resumen; alla: Resumen | null } | null>(null);
 	guardar() { this.guardarEn = 0; if (this.hayOtra && !this.toco) return; this.toco = false; this.guardado.guardar(); }
@@ -535,9 +535,11 @@ export class Juego {
 		if (this.lugar === 'muebleria') { for (const o of TIENDAS.muebleria.objetos) if (!MUEBLE.get(o.id)!.fijo) c(`t:${o.n}`, `Ver ${MUEBLE.get(o.id)!.nombre}`, o.x, alturaDe(o, TIENDAS.muebleria) + MUEBLE.get(o.id)!.h / 2, o.z, 0.35 + Math.max(MUEBLE.get(o.id)!.w, MUEBLE.get(o.id)!.d) / 2, () => { this.enTienda = o.id; this.panel = 'muebleria'; }); return l; }
 		for (const o of this.hogar.objetos) {
 			const m = MUEBLE.get(o.id)!, y = alturaDe(o, this.hogar), r = 0.45 + Math.max(m.w, m.d) / 2, g = (o.g * Math.PI) / 4, giro = (x: number, z: number): [number, number] => [o.x + x * Math.cos(g) + z * Math.sin(g), o.z - x * Math.sin(g) + z * Math.cos(g)];
+			// Lo grande se usa desde cualquier orilla: cuenta su punto más cercano, no el centro. Si no, una cama ancha pierde contra lo que tenga al lado.
+			const dx = this.yo.x - o.x, dz = this.yo.z - o.z, [px, pz] = m.va === 'pared' ? [o.x, o.z] : giro(topar(dx * Math.cos(g) - dz * Math.sin(g), -m.w / 2, m.w / 2), topar(dx * Math.sin(g) + dz * Math.cos(g), -m.d / 2, m.d / 2));
 			if (m.usa === 'ropero' || m.usa === 'espejo') c(`o:${o.n}`, 'Vestirme', o.x, m.h * 0.6, o.z, r, () => this.vestir('vestir'));
 			else if (m.asientos) m.asientos.forEach(([ax, az, ay, ag], i) => { const [x, z] = giro(ax, az); if (!this.sentadoAhi(x, z)) c(`o:${o.n}:${i}`, 'Sentarme', x, ay + 0.2, z, 0.75, () => this.sentarse(x, ay - 0.0, z, g + ag)); });
-			else if (m.cama && !this.deVisitaFuera) { const [x, z] = giro(0, m.almohada ?? -0.53); c(`o:${o.n}`, 'Dormir hasta mañana', o.x, 0.5, o.z, r + 0.1, () => { this.sentarse(x, m.cama!, z, g, true); setTimeout(() => { this.negro = true; setTimeout(() => { if (this.p.hora > 7.2) this.p.dia++; this.p.hora = 7.2; this.negro = false; for (const q of this.vecinos.values()) { q.p = this.puesto(q); this.asentar(q); } this.amanece(); }, 700); }, 900); }); }
+			else if (m.cama && !this.deVisitaFuera) { const [x, z] = giro(0, m.almohada ?? -0.53); c(`o:${o.n}`, 'Dormir hasta mañana', px, 0.5, pz, 0.8, () => { this.sentarse(x, m.cama!, z, g, true); setTimeout(() => { this.negro = true; setTimeout(() => { if (this.p.hora > 7.2) this.p.dia++; this.p.hora = 7.2; this.negro = false; for (const q of this.vecinos.values()) { q.p = this.puesto(q); this.asentar(q); } this.amanece(); }, 700); }, 900); }); }
 			else if (m.luz || m.usa) c(`o:${o.n}`, o.on ? 'Apagar' : 'Encender', o.x, y + m.h * 0.6, o.z, r + 0.15, () => { if (this.puedoDecorar) { this.cambiar({ t: 'pon', o: { ...$state.snapshot(o), on: !o.on } }, false); this.sonido.son('toque'); } });
 		}
 		return l;
@@ -1366,7 +1368,7 @@ export class Juego {
 	/** La cobija sobre quien duerme, del color de su cama. */
 	private bultos: Malla[] = [];
 	private arropar(a: Actor, figuras: Figura[]) {
-		const casa = this.casaAqui, o = casa.objetos.find((q) => MUEBLE.get(q.id)!.cama !== undefined && Math.hypot(q.x - a.x, q.z - a.z) < 1); if (!o) return;
+		const casa = this.casaAqui, lejos = (q: Objeto) => Math.hypot(q.x - a.x, q.z - a.z), o = casa.objetos.filter((q) => MUEBLE.get(q.id)!.cama !== undefined && lejos(q) < 1).sort((p, q) => lejos(p) - lejos(q))[0]; if (!o) return;
 		if (!this.bultos.length) this.bultos = [this.pintor.malla(bulto(1)), this.pintor.malla(bulto(2))];
 		const h = giroXYZ(a.x, a.y, a.z, 0, a.giro, 0), k = 1 + Math.sin(this.t * 1.9) * 0.025; for (const i of [4, 5, 6]) h[i] *= k;
 		figuras.push({ malla: this.bultos[o.id === 'camaLuna' || o.id === 'camaCarro' ? 1 : 0], huesos: h, tintas: tintasMueble(o) });

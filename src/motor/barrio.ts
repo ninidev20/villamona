@@ -75,16 +75,18 @@ export function arco(f: Forma, x: number, z: number, t: string, c: Color, atrave
 	f.en(x, 0, z, 0, atravesado ? Math.PI / 2 : 0, 0, () => { for (const s of [-1, 1]) { f.tela(T.adoquin, 32, () => f.caja(0, 0.2, s * 1.9, 0.5, 0.4, 0.5, 0xe9e2f2, 0.03)); f.tela(T.madera, 32, () => f.caja(0, 1.5, s * 1.9, 0.24, 2.3, 0.24, CR, 0.03)); f.bola(0, 2.78, s * 1.9, 0.17, DO, 1, 1, 12); for (let k = 0; k < 6; k++) f.bola(0.12 * (k % 2 ? 1 : -1), 0.5 + k * 0.1, s * 1.9 + 0.14 * ((k % 3) - 1), 0.12, [HO, HO2, 0xff7fa4][k % 3], 0.8, 1, 8); } f.tela(T.madera, 32, () => f.cojin(0, 2.5, 0, 0.16, 0.62, 4.3, CR, 0.05, 2)); for (const s of [1, -1]) f.en(s * 0.1, 0, 0, 0, (s * Math.PI) / 2, 0, () => letrero(f, t, 0, 2.34, 0, 0.066, c)); });
 }); }
 export function barrio(): Forma {
-	const f = new Forma();
+	const f = new Forma(), borde = (x: number) => 10.3 + Math.sin(x * 0.9) * 0.16;
 	// ── Piso ──
 	const losa = (x0: number, z0: number, x1: number, z1: number, y: number, c: Color) => { const i = f.v.length / 16; for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]) f.vert(x, y, z, 0, 1, 0, c); f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); };
-	f.tela(T.grama, 16, () => { losa(-46, -40, 46, 0.2, -0.012, 0x8fd46a); losa(-46, 4.38, 46, 10.42, -0.012, 0x8fd46a); losa(-46, 0.2, -14.6, 4.7, -0.012, 0x8fd46a); losa(14.6, 0.2, 46, 4.7, -0.012, 0x8fd46a); });
+	f.tela(T.grama, 16, () => { losa(-46, -40, 46, 0.2, -0.012, 0x8fd46a); losa(-46, 4.38, 46, 10, -0.012, 0x8fd46a); losa(-46, 0.2, -14.6, 4.7, -0.012, 0x8fd46a); losa(14.6, 0.2, 46, 4.7, -0.012, 0x8fd46a); });
 	f.tela(T.adoquin, 32, () => { losa(-14.6, 0.2, 14.6, 1.72, 0.01, 0xf3dcc0); });
 	f.tela(T.espiga, 24, () => { losa(-14.6, 1.8, 14.6, 4.4, 0, 0xe7a184); });
 	f.caja(0, 0.02, 1.76, 29.2, 0.07, 0.1, CR, 0.015); f.caja(0, 0.02, 4.45, 29.2, 0.07, 0.1, CR, 0.015);
 	f.tela(T.adoquin, 32, () => { losa(-0.8, 4.5, 0.8, 10.4, 0.004, 0xf3dcc0); f.en(3.4, 0, 6.2, 0, 0, 0, () => f.torno([[2.5, 0.006], [0, 0.008]], 0xf3dcc0, 40, false)); f.en(3.4, 0, 6.2, 0, 0, 0, () => f.torno([[2.62, 0], [2.6, 0.03], [2.5, 0.03]], CR, 40, false)); losa(-9.9, 4.5, -8.3, 12.4, 0.004, 0xf3dcc0); });
 	// Playa: baja en franjas hasta el mar, con la orilla ondulada.
-	f.tela(T.arena, 24, () => { const N = 60, zs = [10.3, 11.5, 12.8, 14, 15.1]; for (let a = 0; a < N; a++) for (let b = 0; b < zs.length - 1; b++) { const X = (k: number) => -46 + (k / N) * 92, Z = (k: number, x: number) => zs[k] + (k === 0 ? Math.sin(x * 0.9) * 0.16 : k === zs.length - 1 ? Math.sin(x * 0.55) * 0.35 + Math.sin(x * 1.3) * 0.12 : 0), Y = (z: number) => (z > 10.2 ? -(z - 10.2) * 0.13 : -0.004), i = f.v.length / 16; for (const [k, q] of [[a, b], [a, b + 1], [a + 1, b + 1], [a + 1, b]]) { const x = X(k), z = Z(q, x); f.vert(x, Y(z), z, 0, 1, 0.1, q >= 3 ? 0xe2c08a : 0xffe6ad); } f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); } });
+	// El pasto llega justo hasta donde empieza la arena: si pasa por encima, salen rayas verdes.
+	f.tela(T.grama, 16, () => { for (let a = 0; a < 60; a++) { const X = (k: number) => -46 + (k / 60) * 92, i = f.v.length / 16; for (const [x, z] of [[X(a), 10], [X(a), borde(X(a)) + 0.02], [X(a + 1), borde(X(a + 1)) + 0.02], [X(a + 1), 10]]) f.vert(x, -0.012, z, 0, 1, 0, 0x8fd46a); f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); } });
+	f.tela(T.arena, 24, () => { const N = 60, zs = [10.3, 11.5, 12.8, 14, 15.1]; for (let a = 0; a < N; a++) for (let b = 0; b < zs.length - 1; b++) { const X = (k: number) => -46 + (k / N) * 92, Z = (k: number, x: number) => (k === 0 ? borde(x) : zs[k]) + (k === 0 ? 0 : k === zs.length - 1 ? Math.sin(x * 0.55) * 0.35 + Math.sin(x * 1.3) * 0.12 : 0), Y = (z: number) => (z > 10.2 ? -(z - 10.2) * 0.13 : -0.004), i = f.v.length / 16; for (const [k, q] of [[a, b], [a, b + 1], [a + 1, b + 1], [a + 1, b]]) { const x = X(k), z = Z(q, x); f.vert(x, Y(z), z, 0, 1, 0.1, q >= 3 ? 0xe2c08a : 0xffe6ad); } f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); } });
 	// ── Tiendas ──
 	const ropa: Traje = { pared: 0xffa7bd, techo: 0x8a5fd0, puerta: 0xfff6e6, borde: CR, persiana: 0x8a5fd0 }, muebles: Traje = { pared: 0x8fdcd0, techo: 0xef7b45, puerta: 0xfff6e6, borde: CR, persiana: 0xef7b45 };
 	casita(f, -8.5, 5.8, 2.5, ropa, false); casita(f, 8.5, 5.8, 2.5, muebles, false);

@@ -54,6 +54,7 @@ export class Bicho {
 		let t = l.reduce((n, e) => n + e.p, 0) * Math.random(); for (const e of l) { t -= e.p; if (t <= 0) return e.q; } return null;
 	}
 	paso(dt: number, t: number) {
+		if (this.figura.malla.muerta) this.figura.malla = this.mallas.de(this.m);
 		this.tg += dt; const v = this.rapidez; this.marcha = hacia(this.marcha, v > 0.05 ? Math.min(1, 0.45 + v / 5) : 0, 12, dt); this.fase += dt * (4 + v * 5.2) * (this.marcha > 0.03 ? 1 : 0); if (this.gesto === 'feliz' && this.tg > 1.9) this.hacer('');
 		this.giro += giroCorto(this.meta - this.giro) * (1 - Math.exp(-11 * dt)); posarMascota(this.m.especie, { x: this.x, y: this.y, z: this.z, giro: this.giro, marcha: this.marcha, fase: this.fase, gesto: this.gesto, tg: this.tg, t: t + this.m.n * 1.7 }, this.figura.huesos);
 	}

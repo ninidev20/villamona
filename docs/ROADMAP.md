@@ -235,7 +235,7 @@ Pedida el 29 dic 2026 y adelantada. La primera parte ya está hecha (versión 0.
 **Espera permiso:** cobrar de verdad.
 
 ### La demo (0.9.0)
-Se adelantó para que en ninidev20.dev se juegue la demo antes de anunciar el juego. Decisiones de diseño:
+Se adelantó para que en ninidev20.dev se juegue la demo antes de anunciar el juego. **Encendida desde la 0.19.0**, cuando las cuentas invitadas ya reciben el completo. Decisiones de diseño:
 - **Lo que falta se ve.** Los barrios, casas, muebles, ropa y trabajos del completo salen con candado y «Muy pronto». La ropa del completo se puede probar, solo no se compra.
 - **Nadie pierde nada.** La partida es la misma en la demo y en el completo. Quien ya tenía cosas del completo las sigue usando; la demo solo cierra lo que falta por conseguir. A esa persona se le avisa una vez.
 - **Con amigos se juega entero** en la demo: es lo que más ganas da de seguir. El centro se abre solo mientras se está en la plaza con gente al azar.
@@ -251,6 +251,14 @@ Se adelantó para que en ninidev20.dev se juegue la demo antes de anunciar el ju
 
 **Está lista cuando** no queda ningún error que pierda una partida o impida avanzar.
 **Espera permiso:** publicarlo.
+
+---
+
+## Lo que enseñó jugarlo de verdad
+- **Una malla en uso nunca se suelta (0.19.0).** El ropero guardaba 60 moldes y soltaba el más viejo, aunque un vecino lo llevara puesto. En WebGL, enlazar algo borrado deja lo anterior: el vecino se dibujaba con pedazos del barrio (el pasto encima del piso, faroles que caminaban). `pruebas/moldes.test.ts` lo cuida.
+- **Lo que tapa a quien juega se va del todo.** A medias, la copa de un árbol pone un velo verde sobre el piso.
+- **Todo color que se escoge se tiene que ver.** `pruebas/colores.test.ts` mide los dos colores de cada prenda.
+- **Los muebles grandes se usan desde cualquier orilla**, no por la distancia a su centro.
 
 ---
 

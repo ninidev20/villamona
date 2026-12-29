@@ -2,7 +2,7 @@
 	// Lo que trae el juego completo. Se abre al tocar cualquier candado de la demo, y dice «Muy pronto» hasta que
 	// la cuenta de ninidev20.dev lo ponga a la venta: entonces sale el precio y el botón, que lleva a pagar allá.
 	import { onMount } from 'svelte';
-	import { precioHoy } from '../juego/cuenta';
+	import { ENTRAR, precioHoy } from '../juego/cuenta';
 	import type { Juego } from '../juego/juego.svelte';
 	import { casaInicial, TIPOS } from '../nucleo/casa';
 	import { COLECCIONES, VENTA } from '../nucleo/muebles';
@@ -27,7 +27,7 @@
 		<div class="casas" aria-hidden="true">{#each ['altos', 'cabana', 'bote'] as const as t (t)}<div><Retrato pide={() => j.retratos.casa(t, { ...casaInicial('', t).fachada })} /></div>{/each}</div>
 		<ul>{#each TRAE as [i, t, d] (t)}<li><Icono n={i} t={24} a="#ffb52e" /><p><b>{t}</b><small>{d}</small></p></li>{/each}</ul>
 	</div>
-	<p class="nota">{j.guardaMas ? 'Lo que ya ganaste sigue siendo tuyo y lo puedes usar. Lo que falta se abre con el juego completo.' : 'Sigues con tu misma partida, tu casa y tus monedas.'} {precio ? 'Es un solo pago.' : ''} ¿Te invitaron a probarlo? <a href="/cuenta">Entra a tu cuenta</a>.</p>
+	<p class="nota">{j.guardaMas ? 'Lo que ya ganaste sigue siendo tuyo y lo puedes usar. Lo que falta se abre con el juego completo.' : 'Sigues con tu misma partida, tu casa y tus monedas.'} {precio ? 'Es un solo pago.' : ''} ¿Te invitaron a probarlo? <a href={ENTRAR}>Entra a tu cuenta</a>.</p>
 	<footer><button class="boton" class:va={!precio} onclick={() => j.cerrar()}>Seguir jugando</button>{#if precio}<a class="boton va" href="/cuenta?comprar=villamona">Comprar</a>{/if}</footer>
 </section></div>
 <style>
