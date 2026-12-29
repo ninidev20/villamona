@@ -12,7 +12,7 @@ export function pueblito(): Forma {
 	const f = new Forma();
 	const losa = (x0: number, z0: number, x1: number, z1: number, y: number, c: Color) => { const i = f.v.length / 16; for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x1, z0]]) f.vert(x, y, z, 0, 1, 0, c); f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); };
 	const disco = (x: number, z: number, r: number, y: number, c: Color, n = 44) => f.en(x, 0, z, 0, 0, 0, () => f.torno([[r, y], [0, y + 0.002]], c, n, false));
-	f.tela(T.grama, 16, () => losa(-60, -46, 60, 60, -0.014, 0x8fd46a));
+	f.tela(T.grama, 16, () => losa(-60, -46, 60, 60, -0.05, 0x8fd46a));
 	// ── Caminos: una vuelta que pasa por todas las puertas y cuatro que llegan al árbol ──
 	f.tela(T.espiga, 24, () => { losa(-18.4, 1.7, 18.4, 4.3, 0, 0xe7a184); losa(-18.4, 4.3, -15.8, 20.6, 0, 0xe7a184); losa(15.8, 4.3, 18.4, 20.6, 0, 0xe7a184); });
 	f.tela(T.adoquin, 32, () => { losa(-0.95, 4.3, 0.95, 24, 0.004, 0xf3dcc0); losa(-15.8, 10.5, 15.8, 12.3, 0.003, 0xf3dcc0); disco(ARBOL4.x, ARBOL4.z, 4.2, 0.008, 0xf3dcc0); });
