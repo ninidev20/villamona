@@ -89,11 +89,11 @@ float sombra(){
 }
 void main(){
 	// Lo que tapa a quien juega se va del todo: si queda a medias, la copa de un árbol pone un velo verde sobre el piso.
-	// Del tronco para abajo queda una sombra de lo que hay, para no chocar con algo invisible. El piso nunca se aclara.
+	// Del tronco para abajo queda una sombra de lo que hay, para no chocar con algo invisible, menos si está pegado a la cámara: ahí taparía todo. El piso nunca se aclara.
 	if(uVer>.5&&!(vM.y>.97&&vP.y<uMi.y-.6)){
 		vec3 e=uMi-uOjo,q=vP-uOjo;float L=length(e),t=dot(q,e)/L,k=0.;
 		if(vI>=0.)k=max(vI,1.-smoothstep(.5,1.3,t));else if(t<L-.55)k=2.-smoothstep(.35,.95,length(q-e*t/L)/(.35+t*.12))-smoothstep(.7,1.7,t);
-		k=min(k,1.)*(vE.x==${NOMBRES.indexOf('grama')}.?1.04:mix(.82,1.04,smoothstep(0.,.5,vP.y-uMi.y)));
+		k=min(k,1.)*(vE.x==${NOMBRES.indexOf('grama')}.?1.04:mix(.82,1.04,max(smoothstep(0.,.5,vP.y-uMi.y),1.-smoothstep(1.,1.7,t))));
 		vec2 w=floor(gl_FragCoord.xy),h=floor(w*.5);float m=fract(h.x*.5+h.y*h.y*.75)*.25+fract(w.x*.5+w.y*w.y*.75);if(k>m+.03)discard;
 	}
 	vec3 a=vA;float br=vE.z;
