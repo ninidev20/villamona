@@ -36,6 +36,11 @@ try {
 			await p.evaluate(() => villa.ofrecer('raspados')); await boton(p, 'Empezar').click({ timeout: 20000 }); await p.waitForTimeout(800); await boton(p, 'Dejar el turno').click(); await p.getByText('Aún no has ganado monedas').waitFor(); await boton(p, 'Seguir').click();
 			await p.evaluate(() => { villa.trabajo.suma = 1; }); await boton(p, 'Dejar el turno').click(); await cabe(p, `${n} salir del turno`); await foto(p, `${n}-salir`); await p.getByRole('button', { name: /^Salir y cobrar \d+$/ }).click(); await p.getByText('Cobraste lo que hiciste').waitFor(); const d = await p.evaluate(() => villa.p.dinero); if (!(d > 475)) mal.push(`${n} turno a la mitad: no pagó`); await boton(p, 'Volver al barrio').click();
 		}
+		// Un conjunto entero: se prueba con un toque, dice cuánto cuesta y se compra de una vez. Lo que ya es suyo no se cobra.
+		if (await p.evaluate(() => 'villa' in window)) {
+			await p.evaluate(() => { villa.p.regalos = { n: 1, dia: HOY }; villa.fiesta = null; if (villa.panel) villa.cerrar(); villa.p.dinero = 400; villa.p.ropa = villa.p.ropa.filter((id) => !['overol', 'lluvia', 'paja'].includes(id)).concat('paja'); villa.vestir('tienda'); }); await p.locator('.casilla', { hasText: 'Día de huerta' }).click(); await p.waitForTimeout(500); await cabe(p, `${n} conjuntos`); await foto(p, `${n}-conjuntos`);
+			await p.getByRole('button', { name: /^Completar Día de huerta/ }).click(); await boton(p, 'Listo').click(); const q = await p.evaluate(() => [villa.p.dinero, villa.p.aspecto.puesto.arriba.id, villa.p.aspecto.puesto.zapatos.id, villa.p.aspecto.puesto.cabeza?.id]); if (q.join() !== '160,overol,lluvia,paja') mal.push(`${n} conjuntos: quedó ${q}`);
+		}
 		// El mapa: se abre con su botón, enseña cada barrio y un toque lleva hasta allá.
 		if (await p.evaluate(() => 'villa' in window)) {
 			// Letra más grande: nada se sale. En computadora, además, una tecla se cambia y hace lo mismo.
@@ -72,7 +77,7 @@ try {
 		};
 		// Un mueble de la casa.
 		await boton(p, 'Decorar').click(); await p.waitForTimeout(1500); const l = await p.evaluate(() => { const l = []; for (const q of villa.p.casa.objetos) { const [x, y] = villa.pintor.pantalla(q.x, 0.25, q.z), s = [x * innerWidth, y * innerHeight]; if (q.en === undefined && !q.y && document.elementFromPoint(...s)?.nodeName === 'CANVAS' && villa.agarrar(...s)) { const n = villa.agarre?.n; villa.soltarMueble(); if (n === q.n) l.push({ n, s, en: [q.x, q.z] }); } } return l; });
-		let movio = false; for (const m of l.slice(0, 5)) { if (movio) break; await lleva(m.s, [m.s[0] + (m.s[0] > (dedo ? 195 : 640) ? -70 : 70), m.s[1] + 30]); movio = await p.evaluate(({ n, en }) => { const q = villa.p.casa.objetos.find((e) => e.n === n); return !!q && Math.hypot(q.x - en[0], q.z - en[1]) > 0.1; }, m); } if (!movio) mal.push(`${n}: ningún mueble se movió, de ${l.length}`);
+		let movio = false; /* Si de un lado topa con otra cosa, se prueba para el otro. */ for (const [m, h] of [1, -1].flatMap((h) => l.slice(0, 5).map((m) => [m, h]))) { if (movio) break; await lleva(m.s, [m.s[0] + (m.s[0] > (dedo ? 195 : 640) ? -70 : 70) * h, m.s[1] + 30 * h]); movio = await p.evaluate(({ n, en }) => { const q = villa.p.casa.objetos.find((e) => e.n === n); return !!q && Math.hypot(q.x - en[0], q.z - en[1]) > 0.1; }, m); } if (!movio) mal.push(`${n}: ningún mueble se movió, de ${l.length}`);
 		// La mudanza: una caja al camión. Y en los demás trabajos nadie le roba el arrastre al juego.
 		for (const id of ['mudanza', 'raspados', 'pesca', 'estilo', 'pintura', 'cafe', 'reparto', 'bano']) {
 			await p.evaluate((id) => { if (villa.turno) villa.dejarTurno(); villa.cerrar(); villa.turno = null; villa.ofrecer(id); }, id); await boton(p, 'Empezar').click({ timeout: 20000 }); await p.waitForFunction(() => villa.turno?.fase === 'juego' && villa.trabajo, null, { timeout: 20000 }); if (id === 'mudanza') await p.waitForFunction(() => villa.trabajo.fase === 'juega' && villa.trabajo.te > 1.5, null, { timeout: 30000 }); await p.waitForTimeout(900);

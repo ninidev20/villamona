@@ -40,6 +40,7 @@ import { ANCHO, aparta, type Bulto } from './apartar';
 import { deEntrada, revisarCuenta } from './completa';
 import { nube, quienSoy } from './cuenta';
 import { Guardado, type EstadoNube } from './guardado';
+import { comprarConjunto, conConjunto, cuestaDe, faltaDe, type Conjunto } from '../nucleo/conjuntos';
 import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../nucleo/demo';
 import { Actor, Vestidor } from './actor';
 import { aireDe, nublar } from './aire';
@@ -738,6 +739,15 @@ export class Juego {
 	}
 	/** Se quita algo que se estaba probando: vuelve lo que llevaba antes. */
 	quitarPrueba(id: string) { if (this.prueba) this.probar(sinEso($state.snapshot(this.prueba) as Aspecto, $state.snapshot(this.p.aspecto) as Aspecto, id), false); }
+	/** Se pone un conjunto entero para verlo; lo de abajo sigue siendo lo suyo si el conjunto no lo trae. */
+	probarConjunto(q: Conjunto) { const u = $state.snapshot(this.p.aspecto) as Aspecto; this.probar(conConjunto(this.prueba ? { ...($state.snapshot(this.prueba) as Aspecto), puesto: u.puesto } : u, q)); }
+	/** Compra de una vez lo que falta del conjunto, y se queda puesto. */
+	comprarElConjunto(q: Conjunto): boolean {
+		if (!faltaDe(this.p, q).every((id) => this.vendeRopa(id))) { this.verCompleta(`El conjunto ${q.nombre} viene en el juego completo.`); return false; }
+		const n = cuestaDe(this.p, q); if (!comprarConjunto(this.p, q)) { if (n) { this.sonido.son('no'); this.decir(`Te faltan ${n - this.p.dinero} monedas`); } return false; }
+		if (this.prueba) { const v = $state.snapshot(this.prueba) as Aspecto; this.p.aspecto = this.porPagar.length ? q.lleva.reduce((u, e) => conLoSuyo(u, v, e.id), $state.snapshot(this.p.aspecto) as Aspecto) : v; }
+		this.sonido.son('moneda'); this.premio++; this.guardarPronto(); return true;
+	}
 	get cuesta(): number { return this.porPagar.filter((id) => this.vendeRopa(id)).reduce((n, id) => n + precioDe(id), 0); }
 	comprarPuesto(): boolean { if (this.cuesta > this.p.dinero) { this.sonido.son('no'); this.decir(`Te faltan ${this.cuesta - this.p.dinero} monedas`); return false; } for (const id of this.porPagar.filter((q) => this.vendeRopa(q))) comprarRopa(this.p, id); this.sonido.son('moneda'); this.premio++; this.guardarPronto(); return true; }
 	salirDeVestir(quedarse: boolean) {
@@ -1418,8 +1428,9 @@ export class Juego {
 	private probador(dt: number, horizontal: boolean, lado: number) {
 		const y = this.yo, g: [number, number, number, number, number] = [y.x, y.y, y.z, y.giro, y.marcha]; y.x = y.y = y.z = 0; y.y = 0.155; y.marcha = 0; y.giro = y.meta = this.giroModelo; y.paso(0, this.t);
 		const crear = this.pantalla === 'crear', zona = this.zona, C: Record<string, [number, number]> = { todo: [0.6, 3.15], cabeza: [0.98, 1.95], abajo: [0.42, 2.1] }, [alto, lejos] = C[zona];
-		this.verY = hacia(this.verY, alto, 9, dt); this.verD = hacia(this.verD, lejos * (horizontal ? Math.max(1, 0.95 / ((this.ancho * (1 + lado * 2)) / this.alto)) : 1.42), 9, dt);
-		const m: [number, number] = horizontal ? [lado, 0] : [0, 0.235]; this.corre = [hacia(this.corre[0], m[0], 9, dt), hacia(this.corre[1], m[1], 9, dt)];
+		/* De pie, la ventana tapa abajo: el cuerpo entero se encuadra en lo que queda libre, del sombrero a los zapatos. */ const tapa = this.alto <= 700 ? 0.62 : 0.53, entero = !horizontal && zona === 'todo';
+		this.verY = hacia(this.verY, entero ? 0.71 : alto, 9, dt); this.verD = hacia(this.verD, lejos * (horizontal ? Math.max(1, 0.95 / ((this.ancho * (1 + lado * 2)) / this.alto)) : entero ? 0.86 / (1 - tapa) : 1.42), 9, dt);
+		const m: [number, number] = horizontal ? [lado, 0] : [0, entero ? tapa / 2 : 0.235]; this.corre = [hacia(this.corre[0], m[0], 9, dt), hacia(this.corre[1], m[1], 9, dt)];
 		const aire = aireDe(10, true), f = this.panel === 'vestir' && this.vengoDe === 'tienda' ? [1, 0.79, 0.84] : crear ? [1, 0.85, 0.55] : [0.6, 0.88, 0.85]; aire.sol = [0.35, 0.72, 0.6]; aire.solColor = [0.86, 0.8, 0.7];
 		const ta = (this.fTarima ??= { malla: this.mallaDe('tarima'), huesos: uno(), tintas: tintas([undefined, { a: 0xfff6e6, b: 0xffffff, losa: -1, den: 32 }, { a: 0xffb52e, b: 0xffffff, losa: -1, den: 32 }]) });
 		this.manchas.pon([[-0.3, 0.165, -0.26], [-0.3, 0.165, 0.26], [0.3, 0.165, 0.26], [0.3, 0.165, -0.26]], -1, 0.13, 0.07, 0.2, 0.3); this.manchas.pon([[-0.75, -0.02, -0.75], [-0.75, -0.02, 0.75], [0.75, -0.02, 0.75], [0.75, -0.02, -0.75]], -1, 0.13, 0.07, 0.2, 0.28);
