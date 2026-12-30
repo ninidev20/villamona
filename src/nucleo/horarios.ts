@@ -3,7 +3,7 @@ import type { Barrio } from './casa';
 import { fiestaDe } from './calendario';
 import { VECINO, VECINOS } from './vecinos';
 import { ENTRADA, type Interior } from './adentro';
-export type Sitio = Barrio | 'muebleria' | 'ropa' | 'casa' | Interior;
+export type Sitio = Barrio | 'muebleria' | 'ropa' | 'casa' | 'arriba' | Interior;
 export interface Puesto { /** Cambia cuando toca moverse. */ clave: string; lugar: Sitio; x: number; z: number; giro: number; gesto?: 'sentado' | 'baila'; /** Qué tan alto es el asiento, desde el piso de ahí. */ y?: number; /** Ratos en que se pasea por ahí. */ pasea?: [number, number][]; /** Qué está haciendo, para el diario. */ hace: string }
 type Rato = [de: number, a: number, lugar: Sitio, x: number, z: number, giro: number, hace: string, gesto?: 'sentado' | 'baila', y?: number];
 const S = 0.4, B = 0.33;

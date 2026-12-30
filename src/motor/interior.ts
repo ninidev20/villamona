@@ -34,7 +34,13 @@ function ciudad(s: Sitio): Forma {
 	for (let k = 0; k < 9; k++) f.tela(T.grama, 8, () => f.bola(s.x0 - 12 + k * 5.4, -1.5, s.z0 - 19, 5 + (k % 3), [0x5fae5b, 0x4f9e63, 0x67b75d][k % 3], 0.72, 0.4, 14, 0));
 	return f;
 }
-export function interior(s: Sitio): Pieza[] {
+/** El piso de un cuarto, partido alrededor de un hueco. */
+function sinHueco(a: number, c: number, b: number, d: number, h?: number[]): number[][] {
+	const x0 = Math.max(a, h?.[0] ?? b), z0 = Math.max(c, h?.[1] ?? d), x1 = Math.min(b, h?.[2] ?? b), z1 = Math.min(d, h?.[3] ?? d); if (!h || x0 >= x1 || z0 >= z1) return [[a, c, b, d]];
+	return [[a, c, x0, d], [x1, c, b, d], [x0, c, x1, z0], [x0, z1, x1, d]].filter(([p, u, q, v]) => q - p > 0.001 && v - u > 0.001);
+}
+/** `h` es un hueco en el piso: x0, z0, x1, z1. */
+export function interior(s: Sitio, h?: [number, number, number, number]): Pieza[] {
 	const r: Pieza[] = [], bordes = [s.x0, ...(s.cortes ?? []).map((q) => q[0]), s.x1], tramos = bordes.slice(1).map((b, k): [number, number, number] => [bordes[k], b, k]);
 	const pared = (g: (f: Forma) => void, cuarto: number, nx: number, nz: number) => { const f = new Forma(); g(f); r.push({ forma: f, cuarto, nx, nz, que: 'pared' }); };
 	/** Un paño de pared de `a` a `b` a lo largo de su eje, desde `y0`. La cara de adentro mira a (−nx, −nz). */
@@ -45,11 +51,11 @@ export function interior(s: Sitio): Pieza[] {
 		f.en(x, 0, z, 0, giro, 0, () => { f.tela(T.madera, 32, () => { if (!y0) f.caja(0, 0.07, 0.014, l, 0.14, 0.03, CR, 0.008); f.caja(0, s.alto - 0.04, 0.016, l, 0.08, 0.035, CR, 0.008); }); f.caja(0, s.alto + 0.025, -G / 2, l + (nx ? 0 : 0), 0.05, G + 0.05, CR, 0.012); });
 	};
 	for (const [a, b, k] of tramos) {
-		const f = new Forma(); f.tela(T.tablas, 32, () => { const i = f.v.length / 16; for (const [x, z] of [[a, s.z0], [a, s.z1], [b, s.z1], [b, s.z0]]) f.vert(x, 0, z, 0, 1, 0, P(2)); f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); });
+		const f = new Forma(); f.tela(T.tablas, 32, () => { for (const [p, u, q, v] of sinHueco(a, s.z0, b, s.z1, h)) { const i = f.v.length / 16; for (const [x, z] of [[p, u], [p, v], [q, v], [q, u]]) f.vert(x, 0, z, 0, 1, 0, P(2)); f.i.push(i, i + 1, i + 2, i, i + 2, i + 3); } });
 		// El canto del piso, que se ve desde el frente.
 		f.tabla((a + b) / 2, -0.12, s.z1 + 0.02, b - a + (k === tramos.length - 1 ? 0.1 : 0), 0.24, 0.1, 0xb97a45);
 		r.push({ forma: f, cuarto: k, nx: 0, nz: 0, que: 'piso' });
-		if (s.fuera && k === tramos.length - 1) { pared((g) => cerca(g, a + 0.12, s.z0, b, s.z0), k, 0, -1); pared((g) => cerca(g, a + 0.12, s.z1, b, s.z1), k, 0, 1); pared((g) => cerca(g, b, s.z0, b, s.z1), k, 1, 0); r.push({ forma: jardin(a, b, s), cuarto: k, nx: 0, nz: 0, que: 'media' }); continue; }
+		if (s.fuera && k === tramos.length - 1) { pared((g) => cerca(g, a + 0.12, s.z0, b, s.z0), k, 0, -1); pared((g) => cerca(g, a + 0.12, s.z1, b, s.z1), k, 0, 1); pared((g) => cerca(g, b, s.z0, b, s.z1), k, 1, 0); if (!s.alta) r.push({ forma: jardin(a, b, s), cuarto: k, nx: 0, nz: 0, que: 'media' }); continue; }
 		if (s.ventanal && s.ventanal[0] < b && s.ventanal[1] > a) { const [v0, v1] = s.ventanal; pared((g) => { pano(g, a, v0, 0, 0, -1); pano(g, v1, b, 0, 0, -1); ventanal(g, v0, v1, s); }, k, 0, -1); }
 		else pared((g) => pano(g, a, b, 0, 0, -1), k, 0, -1);
 		pared((g) => {
@@ -61,6 +67,7 @@ export function interior(s: Sitio): Pieza[] {
 	if (!s.fuera) pared((g) => pano(g, s.z0, s.z1, 0, 1, 0), tramos.length - 1, 1, 0);
 	for (const m of mediasParedes(s)) { const f = new Forma(); f.tela(T.listones, 32, () => f.tabla(m.x, 0.42, m.z, 0.1, 0.84, m.d, CR)); f.tela(T.madera, 32, () => { f.cojin(m.x, 0.87, m.z, 0.2, 0.06, m.d + 0.06, P(2), 0.02, 2); f.caja(m.x, 0.62, m.z + m.d / 2, 0.17, 1.24, 0.17, P(2), 0.02); f.bola(m.x, 1.29, m.z + m.d / 2, 0.09, P(2), 1, 1, 10); }); r.push({ forma: f, cuarto: 0, nx: 0, nz: 0, que: 'media' }); }
 	if (s.ventanal) r.push({ forma: ciudad(s), cuarto: 0, nx: 0, nz: 0, que: 'lejos' });
+	if (s.alta) return r;
 	// Tapete de la entrada.
 	const t = new Forma(); t.tela(T.rayas, 24, () => t.caja(s.puerta, 0.01, s.z1 - 0.32, 0.86, 0.02, 0.5, 0x35c3b8, 0.006)); r.push({ forma: t, cuarto: 0, nx: 0, nz: 0, que: 'media' });
 	return r;

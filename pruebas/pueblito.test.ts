@@ -24,7 +24,7 @@ describe('el pueblito', () => {
 	});
 	test('con cualquier casa en cualquier lote, la puerta queda libre y nadie nace dentro de una pared', () => {
 		const P = BARRIOS.pueblito, libre = (x: number, z: number, r = 0.2) => { const L = P.limite; return x > L.x0 + r && x < L.x1 - r && z > L.z0 + r && z < L.z1 - r && !P.cajas.some(([a, b, c, d]) => x > a - r && x < c + r && z > b - r && z < d + r) && !P.redondos.some(([a, b, q]) => Math.hypot(x - a, z - b) < q + r); };
-		for (const t of TIPOS) { poblar(LOTES4.map(() => t)); for (let k = 0; k < LOTES; k++) for (const f of [Math.max(0.6, HUELLA[t][2] * 0.6), 1.95, 2.6]) expect(`${t} ${k} ${f} ${libre(...enLote(k, 0, f))}`).toBe(`${t} ${k} ${f} true`); }
+		for (const t of TIPOS) { poblar(LOTES4.map(() => ({ tipo: t }))); for (let k = 0; k < LOTES; k++) for (const f of [Math.max(0.6, HUELLA[t][2] * 0.6), 1.95, 2.6]) expect(`${t} ${k} ${f} ${libre(...enLote(k, 0, f))}`).toBe(`${t} ${k} ${f} true`); }
 		poblar(LOTES4.map(() => null)); expect(libre(P.pasos[0].llega[0], P.pasos[0].llega[1])).toBe(true); const c = BARRIOS.calle, [x, z] = AL_PUEBLITO.llega; expect(c.cajas.some(([a, b, d, e]) => x > a - 0.2 && x < d + 0.2 && z > b - 0.2 && z < e + 0.2) || c.redondos.some(([a, b, q]) => Math.hypot(x - a, z - b) < q + 0.2)).toBe(false);
 	});
 	test('una invitación se lee del código o del enlace', () => { expect(leerInvitacion(' ABCD2345 ')).toBe('abcd2345'); expect(leerInvitacion('https://ninidev20.dev/villamona/#casa-abcd2345')).toBe('abcd2345'); expect(leerInvitacion('hola')).toBeNull(); });

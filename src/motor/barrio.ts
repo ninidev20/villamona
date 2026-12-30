@@ -150,8 +150,8 @@ export function barrio(): Forma {
 	return f;
 }
 /** La casa de quien juega: sus colores se cambian (tintas 1, 2 y 3). */
-export function miCasa(tipo: Vivienda = 'mar'): Forma {
-	const f = new Forma(), t: Traje = { pared: P(1), techo: P(2), puerta: P(3), borde: CR, persiana: P(3) }, alta = tipo === 'altos';
+export function miCasa(tipo: Vivienda = 'mar', crecio = false): Forma {
+	const f = new Forma(), t: Traje = { pared: P(1), techo: P(2), puerta: P(3), borde: CR, persiana: P(3) }, alta = crecio || tipo === 'altos';
 	casita(f, 0, 5.4, alta ? 4.5 : 2.5, t, true);
 	for (const x of [-1.65, 1.65]) ventana(f, x, 1.62, t);
 	if (alta) { for (const x of [-1.65, 0, 1.65]) ventana(f, x, 3.85, t); f.tela(T.madera, 32, () => f.caja(0, 2.78, 0.02, 5.4, 0.12, 0.08, CR, 0.012)); }

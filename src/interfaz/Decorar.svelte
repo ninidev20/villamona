@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
 	import { MADERAS, TELAS } from '../nucleo/colores';
-	import { PAPELES, PISOS, VIVIENDAS, type Objeto } from '../nucleo/casa';
+	import { ALTOS, PAPELES, PISOS, type Objeto } from '../nucleo/casa';
 	import { CLASES, MUEBLE, type Clase } from '../nucleo/muebles';
 	import { valeUsado } from '../nucleo/partida';
 	import { DISENOS } from '../motor/losas';
@@ -11,9 +11,9 @@
 	import Retrato from './Retrato.svelte';
 	let { j }: { j: Juego } = $props();
 	let hoja: 'guardado' | 'paredes' | 'fuera' = $state('guardado'), clase: Clase | '' = $state(''), cual = $state(0), que: 'a' | 'b' | 'd' = $state('a'), vendo = $state(false), deQue: 'papel' | 'color' | 'color2' | 'piso' | 'tono' = $state('papel'), fu: 'pared' | 'techo' | 'puerta' = $state('pared');
-	const vi = $derived(VIVIENDAS[j.hogar.tipo]), alAire = (k: number) => !!vi.sitio.fuera && k === vi.cuartos.length - 1;
+	const planta = $derived(j.planta), nombres = $derived(j.cuartos), alAire = (k: number) => !!j.dentro.fuera && k === nombres.length - 1, alto = $derived(!j.ajena && !j.hogar.arriba ? ALTOS[j.hogar.tipo] : undefined);
 	const ADENTRO = [['papel', 'Papel tapiz'], ['color', 'Color'], ['color2', 'Dibujo'], ['piso', 'Piso'], ['tono', 'Color del piso']] as const, AFUERA = [['piso', 'Piso'], ['tono', 'Color del piso'], ['color', 'Cerca']] as const, queCambia = $derived(alAire(cual) ? AFUERA : ADENTRO);
-	const o = $derived(j.elegido), m = $derived(o ? MUEBLE.get(o.id)! : null), c = $derived(j.hogar.cuartos[cual] ?? j.hogar.cuartos[0]);
+	const o = $derived(j.elegido), m = $derived(o ? MUEBLE.get(o.id)! : null), c = $derived(planta.cuartos[cual] ?? planta.cuartos[0]);
 	const grupos = $derived.by(() => { const g = new Map<string, { o: Objeto; n: number }>(); for (const q of j.hogar.almacen) { if (clase && MUEBLE.get(q.id)!.clase !== clase) continue; const k = `${q.id}|${q.a}|${q.b}|${q.d}|${q.f ?? ''}`, v = g.get(k); if (v) v.n++; else g.set(k, { o: q, n: 1 }); } return [...g.values()]; });
 	const clases = $derived(CLASES.filter((q) => j.hogar.almacen.some((e) => MUEBLE.get(e.id)!.clase === q.id)));
 	$effect(() => { if (que === 'd' && !m?.tela) que = 'a'; });
@@ -25,7 +25,7 @@
 	<div class="alado" style:left="{x}px" style:top="{y}px">
 		{#if m?.va !== 'pared'}<button class="boton icono mar" aria-label="Girar" title="Girar (R)" onclick={() => j.girar()}><Icono n="girar" t={26} /></button>{/if}
 		<button class="boton icono" class:puesto={j.pintando} aria-label="Pintar" title="Pintar (P)" onclick={() => (j.pintando = !j.pintando)}><Icono n="brocha" t={26} /></button>
-		<button class="boton icono peligro" aria-label="Quitar y guardar" title="Guardar (Supr)" onclick={() => j.guardarMueble()}><Icono n="caja" t={26} /></button>
+		{#if o.id !== 'gradas'}<button class="boton icono peligro" aria-label="Quitar y guardar" title="Guardar (Supr)" onclick={() => j.guardarMueble()}><Icono n="caja" t={26} /></button>{/if}
 		<button class="boton icono va" aria-label="Así queda" onclick={() => { j.sel = null; j.pintando = false; }}><Icono n="visto" t={24} /></button>
 	</div>
 {/if}
@@ -34,6 +34,7 @@
 	<button class="boton chico" class:puesto={j.libre} aria-pressed={j.libre} title="Mover sin rejilla y encimar cosas" onclick={() => (j.libre = !j.libre)}><Icono n="libre" t={20} />Libre</button>
 	<button class="boton icono" aria-label="Acercar" onclick={() => j.acercar(0.82)}><b>+</b></button>
 	<button class="boton icono" aria-label="Alejar" onclick={() => j.acercar(1.22)}><b>−</b></button>
+	{#if j.hogar.arriba}<button class="boton chico" onclick={() => { j.otroPiso(); cual = 0; }}><Icono n="casa" t={20} a="#ffbf3c" />{j.piso ? 'Ir abajo' : 'Ir arriba'}</button>{/if}
 </div>
 <section class="panel cuadro" aria-label="Decorar">
 	{#if o && m && j.pintando}
@@ -52,7 +53,7 @@
 					{#if !j.ajena}<div class="fila pie"><button class="boton chico" class:puesto={vendo} aria-pressed={vendo} onclick={() => (vendo = !vendo)}>Vender o botar guardados</button></div>{/if}
 				{:else}<p class="nota">{j.ajena ? 'Aquí no queda nada guardado. Puedes mover, girar y pintar lo que ya está puesto.' : 'No te queda nada guardado. En la mueblería hay más, y lo que quites de la casa vuelve aquí.'}</p>{/if}
 			{:else if hoja === 'paredes'}
-				<div class="tira">{#each vi.cuartos as n, k (n)}<button class="boton chico" class:puesto={cual === k} onclick={() => { cual = k; if (alAire(k) && (deQue === 'papel' || deQue === 'color2')) deQue = 'piso'; }}>{n}</button>{/each}</div>
+				<div class="tira">{#each nombres as n, k (n)}<button class="boton chico" class:puesto={cual === k} onclick={() => { cual = k; if (alAire(k) && (deQue === 'papel' || deQue === 'color2')) deQue = 'piso'; }}>{n}</button>{/each}</div>
 				<div class="tira filtros">{#each queCambia as [k, n] (k)}<button class:puesto={deQue === k} onclick={() => (deQue = k)}>{n}</button>{/each}</div>
 				{#if deQue === 'papel'}<Disenos suelto l={PAPELES} v={c.papel} a={c.pared} b={c.pared2} pon={(d) => j.pintarCuarto(cual, { papel: d })} />
 				{:else if deQue === 'piso'}<Disenos suelto l={PISOS} v={c.piso} a={c.tono} b={0xfff6e6} pon={(d) => j.pintarCuarto(cual, { piso: d })} />
@@ -60,6 +61,7 @@
 				{:else if deQue === 'color2'}<Colores suelto l={TELAS} v={c.pared2} nombre="Dibujo" pon={(q) => j.pintarCuarto(cual, { pared2: q })} />
 				{:else}<Colores suelto l={PAL} v={c.tono} nombre="Piso" pon={(q) => j.pintarCuarto(cual, { tono: q })} />{/if}
 			{:else}
+				{#if alto}<div class="fila"><button class="boton va" onclick={() => void j.construirAltos()}><Icono n="casa" t={22} a="#ffd98a" />{#if alto.precio}Hacerle segundo piso: {alto.precio}{:else}Abrir el segundo piso{/if}</button></div>{/if}
 				<p class="nota">Así se ve tu casa desde la calle.</p>
 				<div class="fila"><button class="boton chico" class:puesto={fu === 'pared'} onclick={() => (fu = 'pared')}>Paredes</button><button class="boton chico" class:puesto={fu === 'techo'} onclick={() => (fu = 'techo')}>Techo</button><button class="boton chico" class:puesto={fu === 'puerta'} onclick={() => (fu = 'puerta')}>Puerta</button></div>
 				<Colores suelto l={TELAS} v={j.hogar.fachada[fu]} nombre="Fachada" pon={(q) => j.pintarFachada({ [fu]: q })} />

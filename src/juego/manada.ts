@@ -11,7 +11,7 @@ import { ANCHO, aparta, type Bulto } from './apartar';
 import { camino, type Libre } from './caminos';
 export class Bicho {
 	x = 0; y = 0; z = 0; giro = 0; meta = 0; marcha = 0; fase = Math.random() * 6; gesto: GestoMascota = ''; tg = 0; ruta: [number, number][] = [];
-	espera = 1 + Math.random() * 3; figura: Figura; private forma = ''; private tinte = ''; private revisa = 0; rapidez = 0;
+	espera = 1 + Math.random() * 3; figura: Figura; /** En qué piso de la casa anda, y si va camino a cambiar. */ piso: 0 | 1 = 0; cambia = false; private forma = ''; private tinte = ''; private revisa = 0; rapidez = 0;
 	/** Encima de qué mueble está, a qué altura y dónde se baja. */
 	arriba: { n: number; y: number; baja: [number, number] } | null = null;
 	/** A qué mueble va. */
@@ -19,7 +19,7 @@ export class Bicho {
 	constructor(private mallas: Mallas, public m: Mascota) { this.figura = { malla: mallas.de(m), huesos: huesosNuevos(), tintas: tintasDeMascota(m) }; this.vestir(m); }
 	vestir(m: Mascota) { this.m = m; const f = firmaForma(m), t = `${m.a}|${m.b}|${m.d}|${VAS.map((v) => { const p = m.lleva[v.id]; return p ? `${p.a},${p.b}` : ''; })}`; if (f !== this.forma) { this.forma = f; this.figura.malla = this.mallas.de(m); this.tinte = ''; } if (t !== this.tinte) { this.tinte = t; this.figura.tintas = tintasDeMascota(m); } }
 	hacer(g: GestoMascota) { if (g !== this.gesto) { this.gesto = g; this.tg = 0; } }
-	poner(x: number, z: number, giro: number, y = 0) { this.x = x; this.z = z; this.y = y; this.giro = this.meta = giro; this.ruta = []; this.arriba = null; this.quiere = null; this.marcha = 0; this.hacer(''); }
+	poner(x: number, z: number, giro: number, y = 0) { this.x = x; this.z = z; this.y = y; this.giro = this.meta = giro; this.ruta = []; this.arriba = null; this.quiere = null; this.cambia = false; this.marcha = 0; this.hacer(''); }
 	irA(x: number, z: number, v: number, dt: number) { return this.andar(x, z, v, dt); }
 	private andar(x: number, z: number, v: number, dt: number) { const dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz); if (d < 0.02) return d; this.meta = Math.atan2(dx, dz); const p = Math.min(d, v * dt); this.x += (dx / d) * p; this.z += (dz / d) * p; this.rapidez = v; return d - p; }
 	/** Detrás de alguien. `gx` es hacia dónde mira. */
@@ -35,18 +35,20 @@ export class Bicho {
 	}
 	private despejado(x: number, z: number, libre: Libre) { const d = Math.hypot(x - this.x, z - this.z), n = Math.ceil(d / 0.2); for (let k = 1; k < n - 1; k++) if (!libre(this.x + ((x - this.x) * k) / n, this.z + ((z - this.z) * k) / n)) return false; return true; }
 	/** En casa: pasea, huele, duerme y se sube a lo que le guste. `ocupado` son los muebles que ya tienen a alguien. */
-	vivir(casa: Casa, dt: number, libre: Libre, alAzar: () => [number, number] | null, ocupado: Set<number>) {
+	vivir(casa: Casa, dt: number, libre: Libre, alAzar: () => [number, number] | null, ocupado: Set<number>, escalera: () => [number, number] | null, suelo: (x: number, z: number) => number) {
 		const V = ESPECIE.get(this.m.especie)!.v * 0.34; this.rapidez = 0;
 		if (this.arriba && !casa.objetos.some((o) => o.n === this.arriba!.n)) this.bajar();
+		if (this.cambia && !this.ruta.length) { this.cambia = false; this.piso = this.piso ? 0 : 1; return; }
 		if (this.ruta.length) { if (this.gesto) this.hacer(''); if (this.andar(this.ruta[0][0], this.ruta[0][1], V, dt) < 0.06) this.ruta.shift(); if (!this.ruta.length && this.quiere) { const q = this.quiere; this.quiere = null; if (casa.objetos.some((o) => o.n === q.n) && !ocupado.has(q.n)) { this.arriba = { n: q.n, y: q.y, baja: [this.x, this.z] }; this.x = q.x; this.z = q.z; this.meta = q.g; this.hacer(Math.random() < 0.7 ? 'dormida' : 'sentada'); this.espera = 14 + Math.random() * 20; } } }
 		else {
 			this.espera -= dt; if (this.espera < 0) {
-				if (this.arriba) this.bajar(); const r = Math.random(); this.espera = 3 + Math.random() * 6;
+				if (this.arriba) this.bajar(); const r = Math.random(), e = Math.random() < 0.14 ? escalera() : null; this.espera = 3 + Math.random() * 6;
+				if (e) { this.ruta = camino(this.x, this.z, e[0], e[1], libre, 2500) ?? []; this.cambia = this.ruta.length > 0; return; }
 				if (r < 0.42) { const q = this.mueble(casa, ocupado); if (q) { const c = camino(this.x, this.z, q.x, q.z, libre, 2500); if (c?.length && Math.hypot(c.at(-1)![0] - q.x, c.at(-1)![1] - q.z) < 1.5) { this.ruta = c; this.quiere = q; } } }
 				else if (r < 0.75) { const q = alAzar(); if (q) this.ruta = camino(this.x, this.z, q[0], q[1], libre, 2500) ?? []; } else this.hacer(r < 0.88 ? 'sentada' : r < 0.95 ? 'huele' : '');
 			}
 		}
-		this.y = hacia(this.y, this.arriba?.y ?? 0, 10, dt);
+		this.y = hacia(this.y, this.arriba?.y ?? suelo(this.x, this.z), 10, dt);
 	}
 	bajar() { if (!this.arriba) return; [this.x, this.z] = this.arriba.baja; this.arriba = null; this.hacer(''); }
 	/** Algo donde echarse: primero lo suyo, luego sofás, camas y alfombras. */
@@ -72,7 +74,7 @@ export class Mallas {
 }
 
 /** Lo que la manada necesita saber del juego. */
-export interface Mundo { lugar: string; ajena: unknown; hogar: Casa; p: { mascotas: Mascota[]; conmigo: number; dia: number }; yo: { x: number; y: number; z: number; giro: number; marcha: number; rapidez: number; monta: string }; dentro: { x0: number; x1: number; z0: number; z1: number }; pisable: (x: number, z: number, r?: number) => boolean; alto: (x: number, z: number) => number; /** Quiénes están aquí, para no meterse entre sus pies. */ gente: Bulto[] }
+export interface Mundo { lugar: string; /** Si estoy en la casa, en qué piso, y por dónde se cambia de piso: la mitad de la escalera y su descanso. */ enCasa: boolean; piso: 0 | 1; escalera: { medio: [number, number]; llega: [number, number] } | null; ajena: unknown; hogar: Casa; p: { mascotas: Mascota[]; conmigo: number; dia: number }; yo: { x: number; y: number; z: number; giro: number; marcha: number; rapidez: number; monta: string }; dentro: { x0: number; x1: number; z0: number; z1: number }; pisable: (x: number, z: number, r?: number) => boolean; alto: (x: number, z: number) => number; /** Quiénes están aquí, para no meterse entre sus pies. */ gente: Bulto[] }
 /** El corral del refugio, en el cerro: x0, x1, z0, z1. */
 const CORRAL = [-6.9, -3.3, -2.0, 1.2];
 export class Manada {
@@ -88,22 +90,24 @@ export class Manada {
 	private libre = (x: number, z: number) => this.j.pisable(x, z, 0.16);
 	private azar = (): [number, number] | null => { const s = this.j.dentro; for (let k = 0; k < 12; k++) { const x = s.x0 + 0.4 + Math.random() * (s.x1 - s.x0 - 0.8), z = s.z0 + 0.4 + Math.random() * (s.z1 - s.z0 - 0.8); if (this.libre(x, z)) return [x, z]; } return null; };
 	/** Las mascotas de quien vive en la casa que se visita. */
-	recibir(l: Mascota[]) { this.viven = l.map((m, k) => { m.n = k; const b = new Bicho(this.mallas, m); const q = this.azar(); if (q) b.poner(q[0], q[1], Math.random() * 6); return b; }); }
+	recibir(l: Mascota[]) { this.viven = l.map((m, k) => { m.n = k; const b = new Bicho(this.mallas, m); b.piso = 0; const q = this.azar(); if (q) b.poner(q[0], q[1], Math.random() * 6); return b; }); }
 	/** Qué trae cada quien; nada si no trae. */
 	trae(id: string, m: Mascota | null, x: number, z: number) { const b = this.ajenas.get(id); if (!m) { this.ajenas.delete(id); return; } if (b) { b.vestir(m); return; } const q = new Bicho(this.mallas, m); q.poner(x, z, 0); this.ajenas.set(id, q); }
 	/** Las que están aquí: la que va contigo, y en tu casa todas. */
-	get aqui(): Bicho[] { const j = this.j, l = [...this.mias.values()].filter((b) => b.m.n === j.p.conmigo || (j.lugar === 'casa' && !j.ajena)); return j.lugar === 'casa' && j.ajena ? [...l, ...this.viven] : j.lugar === 'cerro' ? [...l, ...this.corral] : l; }
+	get aqui(): Bicho[] { const j = this.j, l = [...this.mias.values()].filter((b) => b.m.n === j.p.conmigo || (j.enCasa && !j.ajena && b.piso === j.piso)); return j.enCasa && j.ajena ? [...l, ...this.viven.filter((b) => b.piso === j.piso)] : j.lugar === 'cerro' ? [...l, ...this.corral] : l; }
 	paso(dt: number, t: number, otros: Map<string, { lugar: string; actor: { x: number; y: number; z: number; giro: number; marcha: number; rapidez: number; monta: string } }>, ocupado: Set<number>, montan: (monta: string, a: { x: number; y: number; z: number; giro: number }) => [number, number, number] | null) {
 		const j = this.j;
 		for (const m of j.p.mascotas) { const b = this.mias.get(m.n); if (b) b.vestir(m); else { const q = new Bicho(this.mallas, m); this.mias.set(m.n, q); this.antes = ''; } }
 		for (const n of this.mias.keys()) if (!j.p.mascotas.some((m) => m.n === n)) this.mias.delete(n);
 		const llave = `${j.lugar}|${!!j.ajena}|${j.p.conmigo}`;
-		if (llave !== this.antes) { const mudo = this.donde !== j.lugar; this.antes = llave; this.donde = j.lugar; for (const b of this.mias.values()) { if (b.m.n === j.p.conmigo) { if (mudo || Math.hypot(b.x - j.yo.x, b.z - j.yo.z) > 6) { const [x, z] = detras(j.yo, this.libre); b.poner(x, z, j.yo.giro, j.alto(x, z)); } else b.bajar(); } else if (mudo) { const q = this.azar(); if (q && j.lugar === 'casa') { b.poner(q[0], q[1], Math.random() * 6); b.espera = Math.random() * 2; } } } }
+		if (llave !== this.antes) { const mudo = this.donde !== j.lugar, piso = j.enCasa && (this.donde === 'casa' || this.donde === 'arriba'); this.antes = llave; this.donde = j.lugar; for (const b of this.mias.values()) { if (b.m.n === j.p.conmigo) { if (mudo || Math.hypot(b.x - j.yo.x, b.z - j.yo.z) > 6) { const [x, z] = detras(j.yo, this.libre); b.poner(x, z, j.yo.giro, j.alto(x, z)); } else b.bajar(); } else if (mudo && !piso) { b.piso = j.escalera && Math.random() < 0.4 ? 1 : 0; const q = this.azar(); if (q && j.lugar === 'casa') { b.poner(q[0], q[1], Math.random() * 6); b.espera = Math.random() * 2; } } } }
 		if (j.lugar === 'cerro' && this.dia !== j.p.dia) { this.dia = j.p.dia; this.poblar(); }
-		if (j.lugar === 'casa') for (const b of this.aqui) if (b.arriba) ocupado.add(b.arriba.n);
+		if (j.enCasa) for (const b of this.aqui) if (b.arriba) ocupado.add(b.arriba.n);
+		// Las del otro piso a veces vienen por la escalera.
+		if (j.enCasa && j.escalera) for (const b of j.ajena ? this.viven : this.mias.values()) if (b.piso !== j.piso && b.m.n !== (j.ajena ? -2 : j.p.conmigo) && Math.random() < dt / 30) { b.piso = j.piso; const [x, z] = j.escalera.medio; b.poner(x, z, 0, j.alto(x, z)); b.ruta = [j.escalera.llega]; }
 		for (const b of this.aqui) {
-			if (b.m.n === j.p.conmigo && this.mias.get(b.m.n) === b) this.acompana(b, j.yo, dt, montan);
-			else if (this.corral.includes(b)) this.pastar(b, dt); else { if (b.arriba) ocupado.delete(b.arriba.n); b.vivir(j.hogar, dt, this.libre, this.azar, ocupado); if (b.arriba) ocupado.add(b.arriba.n); }
+			if (b.m.n === j.p.conmigo && this.mias.get(b.m.n) === b) { b.piso = j.piso; this.acompana(b, j.yo, dt, montan); }
+			else if (this.corral.includes(b)) this.pastar(b, dt); else { if (b.arriba) ocupado.delete(b.arriba.n); b.vivir(j.hogar, dt, this.libre, this.azar, ocupado, () => j.escalera?.medio ?? null, j.alto); if (b.arriba) ocupado.add(b.arriba.n); }
 			b.paso(dt, t);
 		}
 		const gente = j.gente, l = this.todas(otros), estorba = new Map(l.map((b) => [b, [b.x, b.z, ANCHO.mascota] as Bulto]));

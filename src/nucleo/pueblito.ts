@@ -2,11 +2,11 @@
 // de dónde sale el grupo lo resuelve `juego/grupo.ts`.
 import { casaInicial, leerCasa, TIPOS, type Casa, type Vivienda } from './casa';
 export const LOTES = 8;
-export interface PorFuera { tipo: Vivienda; fachada: Casa['fachada'] }
+export interface PorFuera { tipo: Vivienda; /** Tiene segundo piso. */ arriba?: boolean; fachada: Casa['fachada'] }
 /** Alguien del grupo, con su casa por fuera. Lo de adentro se pide al tocar la puerta. */
 export interface Vecino { id: string; nombre: string; lote: number; por: PorFuera; /** Cerró la puerta: se ve, pero no se entra. */ cerrada: boolean; /** Deja que las visitas decoren. */ decoran: boolean; /** Cambia cuando cambia lo de adentro. */ huella: number }
 /** Lo que cada quien cuenta de su casa junto con su estado. Sin lote todavía, no dice cuál. */
-export const anuncio = (lote: number, c: Casa, cerrada: boolean, decoran: boolean, h: number) => ({ ...(lote >= 0 ? { lt: lote } : {}), fa: `${c.tipo}|${c.fachada.pared}|${c.fachada.techo}|${c.fachada.puerta}`, ce: cerrada ? 1 : 0, dc: decoran ? 1 : 0, h });
+export const anuncio = (lote: number, c: Casa, cerrada: boolean, decoran: boolean, h: number) => ({ ...(lote >= 0 ? { lt: lote } : {}), fa: `${c.tipo}|${c.fachada.pared}|${c.fachada.techo}|${c.fachada.puerta}`, ...(c.arriba ? { al: 1 } : {}), ce: cerrada ? 1 : 0, dc: decoran ? 1 : 0, h });
 /** Lee una casa por fuera. Lo dañado se cambia por lo de siempre, igual que en una partida. */
 export function leerPorFuera(q: unknown): PorFuera | null {
 	const m = String(q ?? '').match(/^([a-z]{3,8})\|(\d{1,8})\|(\d{1,8})\|(\d{1,8})$/); if (!m || !TIPOS.includes(m[1] as Vivienda)) return null; const tipo = m[1] as Vivienda;
@@ -19,8 +19,8 @@ export class Vecindario {
 	/** Llega o se actualiza alguien. Devuelve si cambió algo de lo que se ve por fuera. */
 	llega(id: string, nombre: string, e: Record<string, unknown>): boolean {
 		const por = leerPorFuera(e.fa), lote = Number(e.lt ?? NaN); if (!por || !Number.isInteger(lote) || lote < 0 || lote >= LOTES) return false;
-		const a = this.otros.get(id), v: Vecino = { id, nombre, lote, por, cerrada: e.ce === 1, decoran: e.dc === 1, huella: Number(e.h) || 0 }; if (!a && this.otros.size >= LOTES - 1) return false;
-		this.otros.set(id, v); return !a || a.lote !== lote || a.por.tipo !== por.tipo;
+		if (e.al === 1) por.arriba = true; const a = this.otros.get(id), v: Vecino = { id, nombre, lote, por, cerrada: e.ce === 1, decoran: e.dc === 1, huella: Number(e.h) || 0 }; if (!a && this.otros.size >= LOTES - 1) return false;
+		this.otros.set(id, v); return !a || a.lote !== lote || a.por.tipo !== por.tipo || a.por.arriba !== por.arriba;
 	}
 	seFue(id: string) { const v = this.otros.get(id); this.otros.delete(id); return v; }
 	/** Escoge un lote libre. El de quien abrió se deja de último, por si se le cortó y vuelve. */
