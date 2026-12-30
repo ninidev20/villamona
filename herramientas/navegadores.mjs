@@ -128,9 +128,13 @@ try {
 	{
 		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola', completa); await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 30000 });
 		const abreMusica = async () => { await boton(p, 'Gestos y frases').click(); await boton(p, 'Música').click(); await p.locator('.disco').first().waitFor(); }, disco = (t) => p.locator('.disco', { hasText: t }), guardado = () => p.evaluate(() => JSON.parse(localStorage.getItem('nini.casas.partida')).ajustes?.disco ?? 'auto'), suena = () => p.evaluate(() => ('villa' in window && villa.sonido.c?.state === 'running' ? villa.sonido.va : null));
+		// En una propuesta, lo publicado todavía es la versión de antes.
+		await boton(p, 'Gestos y frases').click(); await p.waitForTimeout(600); const hay = await boton(p, 'Música').isVisible(); await boton(p, 'Gestos y frases').click();
+		if (!hay && !enCasa) cuenta('música: lo publicado todavía no la trae'); else {
 		await abreMusica(); await disco('A toda vela').click(); await p.waitForTimeout(1200); await foto(p, 'musica'); await cabe(p, 'la música'); const oida = await suena(); if (oida !== null && oida !== 'vela') mal.push(`música: al probar «A toda vela» sonaba ${oida}`); await boton(p, 'Cerrar').click(); await p.waitForTimeout(1200); if ((await guardado()) !== 'auto') mal.push('música: probar una la dejó puesta');
 		await abreMusica(); await disco('Vals de las rosas').click(); await boton(p, 'Dejar esta').click(); await boton(p, 'Cerrar').click(); let q = ''; for (let k = 0; k < 40 && q !== 'vals'; k++) { await p.waitForTimeout(500); q = await guardado(); } if (q !== 'vals') mal.push(`música: quedó guardada ${q}`); const queda = await suena(); if (queda !== null && queda !== 'vals') mal.push(`música: después de dejar el vals sonaba ${queda}`);
-		cuenta(`música: probar, dejar y guardar${oida === null ? '' : ', con el sonido andando'}`); await p.context().close();
+		cuenta(`música: probar, dejar y guardar${oida === null ? '' : ', con el sonido andando'}`); }
+		await p.context().close();
 	}
 	// La peluquería: un peinado que llega aparte se compra, y la boca y las cejas nuevas quedan guardadas.
 	if (enCasa) {
