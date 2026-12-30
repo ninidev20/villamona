@@ -8,7 +8,7 @@ export interface Objeto { n: number; id: string; x: number; z: number; /** Giro 
 export interface Cuarto { pared: number; pared2: number; papel: Losa; piso: Losa; tono: number }
 export interface Casa { dueno: string; /** Qué vivienda es. */ tipo: Vivienda; cuartos: Cuarto[]; /** Los cuartos de arriba. Si no están, la casa es de un piso. */ arriba?: Cuarto[]; fachada: { pared: number; techo: number; puerta: number }; objetos: Objeto[]; /** Lo guardado: muebles comprados que no están puestos. */ almacen: Objeto[]; sigue: number; /** Las fotos de los marcos de esta casa, en JPEG chiquito. */ fotos?: Record<string, string> }
 
-export interface Sitio { x0: number; x1: number; z0: number; z1: number; alto: number; puerta: number; /** Medias paredes: en qué x están y hasta qué z llegan. Cada una separa un cuarto del siguiente. */ cortes?: [number, number][]; /** El último cuarto está al aire libre. */ fuera?: boolean; /** De qué x a qué x la pared de atrás es de vidrio. */ ventanal?: [number, number]; /** Es un segundo piso: no tiene puerta a la calle, y desde su balcón se ven las copas de los árboles. */ alta?: true }
+export interface Sitio { x0: number; x1: number; z0: number; z1: number; alto: number; puerta: number; /** Medias paredes: en qué x están y hasta qué z llegan. Cada una separa un cuarto del siguiente. */ cortes?: [number, number][]; /** El último cuarto está al aire libre. */ fuera?: boolean; /** De qué x a qué x la pared de atrás es de vidrio. */ ventanal?: [number, number]; /** Lo que se ve desde arriba: el mar o, si no se dice, las copas de los árboles. Con ventanal se ve la ciudad. */ vista?: 'mar'; /** Es un altillo: el techo hace pico. */ pico?: true; /** Es un segundo piso: no tiene puerta a la calle, y desde su balcón se ven las copas de los árboles. */ alta?: true }
 export type Vivienda = 'mar' | 'patio' | 'altos' | 'apto' | 'cabana' | 'bote';
 /** Los barrios al aire libre. */
 export type Barrio = 'calle' | 'centro' | 'cerro' | 'playa' | 'granja' | 'pueblito';
@@ -27,7 +27,10 @@ export const CASA = VIVIENDAS.mar.sitio;
 export const ALTOS: Partial<Record<Vivienda, { precio: number; cuartos: string[]; sitio: Sitio }>> = {
 	mar: { precio: 1200, cuartos: ['Estudio', 'Cuarto de arriba', 'Balcón'], sitio: { x0: -5, x1: 5, z0: -3.5, z1: 3.5, alto: 2.35, puerta: 99, cortes: [[-0.6, 0.9], [3, 0.4]], fuera: true, alta: true } },
 	patio: { precio: 1500, cuartos: ['Estudio', 'Cuarto de arriba', 'Balcón'], sitio: { x0: -6.5, x1: 5.4, z0: -3.5, z1: 3.5, alto: 2.35, puerta: 99, cortes: [[-1.4, 0.9], [3.2, 0.4]], fuera: true, alta: true } },
-	altos: { precio: 0, cuartos: ['Sala de arriba', 'Cuarto de arriba', 'Estudio', 'Balcón'], sitio: { x0: -8.5, x1: 7, z0: -4, z1: 4, alto: 2.5, puerta: 99, cortes: [[-3, 0.6], [1.2, 0.9], [4.8, 0.6]], fuera: true, alta: true } }
+	altos: { precio: 0, cuartos: ['Sala de arriba', 'Cuarto de arriba', 'Estudio', 'Balcón'], sitio: { x0: -8.5, x1: 7, z0: -4, z1: 4, alto: 2.5, puerta: 99, cortes: [[-3, 0.6], [1.2, 0.9], [4.8, 0.6]], fuera: true, alta: true } },
+	cabana: { precio: 0, cuartos: ['Altillo', 'Cuarto de arriba', 'Balcón'], sitio: { x0: -7, x1: 5.4, z0: -4, z1: 4, alto: 2.1, puerta: 99, cortes: [[-1.2, 0.9], [3.2, 0.6]], fuera: true, alta: true, pico: true } },
+	apto: { precio: 2500, cuartos: ['Sala alta', 'Cuarto de arriba', 'Terraza'], sitio: { x0: -8.5, x1: 7.5, z0: -4, z1: 4, alto: 2.7, puerta: 99, cortes: [[-0.6, 0.9], [3.6, 0.4]], fuera: true, alta: true, ventanal: [-5.9, -1.2] } },
+	bote: { precio: 2500, cuartos: ['Puente de mando', 'Camarote de arriba', 'Cubierta alta'], sitio: { x0: -8, x1: 5.6, z0: -3.1, z1: 3.1, alto: 2.3, puerta: 99, cortes: [[-2.6, 0.4], [1.4, 0.6]], fuera: true, alta: true, vista: 'mar' } }
 };
 /** Lo que se ve de una casa en uno de sus pisos: las mismas cosas, no copias. */
 export interface Planta extends Casa { piso: 0 | 1; /** La casa entera. */ toda: Casa }
@@ -208,12 +211,15 @@ const PINTURA: Record<Vivienda, { cuartos: Cuarto[]; fachada: Casa['fachada'] }>
 const DE_ARRIBA: Partial<Record<Vivienda, Cuarto[]>> = {
 	mar: [cu(0xffd98a, 0xfff6e6, 'listones', 'tablas', 0xdba869), cu(0xdcc3ff, 0xfff6e6, 'estrellas', 'espiga', 0xf0d3a4), cu(0xfff6e6, 0xfff6e6, 'pared', 'tablas', 0xe0b377)],
 	patio: [cu(0xaee6dc, 0xfff6e6, 'listones', 'tablas', 0xb97a45), cu(0xffc2cf, 0xfff6e6, 'flores', 'espiga', 0xf0d3a4), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xffc9a8)],
-	altos: [cu(0xaddcff, 0xfff6e6, 'pared', 'espiga', 0xdba869), cu(0xffd98a, 0xfff6e6, 'corazones', 'tablas', 0xf0d3a4), cu(0xd8ee9a, 0xfff6e6, 'hojas', 'tablas', 0xb97a45), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xffc9a8)]
+	altos: [cu(0xaddcff, 0xfff6e6, 'pared', 'espiga', 0xdba869), cu(0xffd98a, 0xfff6e6, 'corazones', 'tablas', 0xf0d3a4), cu(0xd8ee9a, 0xfff6e6, 'hojas', 'tablas', 0xb97a45), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xffc9a8)],
+	cabana: [cu(0xe0b377, 0xfff6e6, 'listones', 'tablas', 0x9a5a34), cu(0xffc9a8, 0xfff6e6, 'listones', 'espiga', 0xdba869), cu(0xfff6e6, 0xfff6e6, 'pared', 'tablas', 0xb97a45)],
+	apto: [cu(0xffd98a, 0xfff6e6, 'pared', 'espiga', 0xdba869), cu(0xaee6dc, 0xfff6e6, 'corazones', 'tablas', 0xf0d3a4), cu(0xfff6e6, 0xfff6e6, 'pared', 'baldosa', 0xf2c9a8)],
+	bote: [cu(0xaddcff, 0xfff6e6, 'listones', 'tablas', 0xdba869), cu(0xffe3a6, 0xfff6e6, 'olas', 'tablas', 0xe8c79a), cu(0xfff6e6, 0xfff6e6, 'pared', 'tablas', 0xe0b377)]
 };
 /** Le construye el segundo piso, con la escalera donde se diga. Abajo no se mueve nada. */
 export function construir(casa: Casa, e: Objeto) {
 	const s = ALTOS[casa.tipo]!.sitio, ventana = (x: number, z: number, g: number) => casa.objetos.push({ ...nuevoObjeto(casa, 'ventana'), x, z, y: 1.3, g, p: 1 }); casa.arriba = structuredClone(DE_ARRIBA[casa.tipo]!); casa.objetos.push({ ...e, n: casa.sigue++ });
-	const bordes = [s.x0, ...s.cortes!.map((q) => q[0])]; for (let k = 0; k + 1 < bordes.length; k++) ventana((bordes[k] + bordes[k + 1]) / 2, s.z0, 0); ventana(s.x0, 0.5, 2);
+	const bordes = [s.x0, ...s.cortes!.map((q) => q[0])]; for (let k = 0; k + 1 < bordes.length; k++) if (!s.ventanal || k) ventana((bordes[k] + bordes[k + 1]) / 2, s.z0, 0); ventana(s.x0, 0.5, 2);
 }
 /** Una casa recién entregada: pintada, con sus ventanas y lo demás por estrenar. La primera trae unas cositas. */
 export function casaInicial(dueno: string, tipo: Vivienda = 'mar'): Casa {
