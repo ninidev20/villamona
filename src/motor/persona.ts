@@ -73,8 +73,17 @@ const OJO = [
 	['.###.', '#####', '#ww##', '#w###', '#####', '#ii##', '.iii.'],
 	['#####', '#ww##', '#w###', '#ii#.', '.ii..'],
 	['.....', '#####', '#w###', '##ii#', '.###.'],
-	['..##.', '.####', '#ww##', '#w###', '#ii##', '.iii.']
+	['..##.', '.####', '#ww##', '#w###', '#ii##', '.iii.'],
+	['.###.', '#####', '#ww##', '#w###', '#ii##', '.iii.'],
+	['.###.', '#####', '#ww##', '#ww##', '##ii#', '#iiiw', '#iii#', '.iii.'],
+	['##...', '.###.', '#i#i#', '#w#i#', '#i#i#', '.###.'],
+	['.###.', '##w##', '#www#', '##w##', '#iii#', '.iii.'],
+	['ii.ii', 'iwiii', 'iiiii', '.iii.', '..i..']
 ];
+/** Las cejas, de afuera hacia adentro: qué tan abajo va cada punto. */
+const CEJA: number[][] = [[1, 0, 0, 0], [0, 0, 0, 0], [1, 0, 0, 1], [1, 0, 0, 0], [9, 1, 0, 9], [0, 0, 0, 1], []];
+/** La boca en reposo. # labio, w dientes, k lengua, f el metal de los frenillos. */
+const BOCA = ['.#....#.|..####..', '#......#|.######.', '...##...|...##...', '#..##..#|.##..##.', '#wwwwww#|.#kkkk#.|..####..', '#wfwwfw#|.#wffw#.|..####..', '......#.|..####..', '.#....#.|..####..|....kk..|....kk..'].map((q) => q.split('|'));
 export function caras(a: Aspecto): Uint8Array {
 	const d = new Uint8Array(4 * LADO * LADO * 4), osc = rgb(a.piel).map((v) => Math.round(v * 255)), pinta = (capa: number, x: number, y: number, c: number[] | number) => { if (x < 0 || y < 0 || x >= LADO || y >= LADO) return; const q = typeof c === 'number' ? rgb(c).map((v) => v * 255) : c, i = (capa * LADO * LADO + (LADO - 1 - y) * LADO + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; };
 	// Todo lo transparente toma el color de la piel, para que la orilla no se oscurezca.
@@ -91,16 +100,17 @@ export function caras(a: Aspecto): Uint8Array {
 			if (a.sombra) { const t = g === 1 ? 19 : g === 2 ? 16 : y0 - 1; for (let x = 0; x < 5; x++) p(e(x), t + (x === 0 ? 1 : 0), a.sombra); for (let x = g === 1 ? 0 : 1; x < 5; x++) if (g === 1 || x < 4) p(e(x), t - 1 + (x === 0 ? 1 : 0), mezcla(a.sombra)); }
 			if (g === 1) { for (let x = 0; x < 5; x++) p(e(x), 20 + (x === 0 || x === 4 ? 0 : 1), NEGRO); }
 			else if (g === 2) { for (const [x, y] of [[0, 20], [0, 19], [1, 18], [1, 17], [2, 17], [3, 17], [3, 18], [4, 19], [4, 20]]) p(e(x), y, NEGRO); }
-			else for (const luz of [false, true]) o.forEach((f, y) => [...f].forEach((c, x) => { if (luz) { if (c === 'w') p(x0 + x, y0 + y, 0xffffff); } else if (c !== '.') p(e(x), y0 + y, c === 'i' ? a.ojos : NEGRO); }));
+			else for (const luz of [false, true]) o.forEach((f, y) => [...f].forEach((c, x) => { if (luz) { if (c === 'w') p(x0 + x, y0 + y, 0xffffff); } else if (c !== '.') p(e(x), y0 + y, c === 'i' ? (s && a.ojo2) || a.ojos : NEGRO); }));
+			if (a.mirada === 4) for (const [x, y] of g === 1 ? [[-1, 21], [1, 22], [3, 22], [5, 21]] : g === 2 ? [[-1, 19], [-1, 17]] : [[-1, y0], [-1, y0 + 2], [0, y0 - 1]]) if (g || x) p(e(x), y, NEGRO);
 			// Cejas del color del pelo.
-			const alza = g === 3 ? -1 : 0; for (let x = 0; x < 4; x++) p(e(x + 1), 12 + alza - (g === 2 ? 1 : 0) + (x === 3 ? 0 : 0) + (x === 0 ? 1 : 0), rgb(a.tinte).map((v) => v * 255 * 0.72));
+			const alza = (g === 3 ? 11 : 12) - (g === 2 ? 1 : 0) - (a.mirada === 5 ? 2 : 0), pelo = rgb(a.tinte).map((v) => v * 255 * 0.72); CEJA[a.cejas]?.forEach((b, x) => { if (b < 9) { p(e(x + 1), alza + b, pelo); if (a.cejas === 3) p(e(x + 1), alza + b - 1, pelo); } });
 		}
 		p(15, 23, tono(0.82)); p(16, 23, tono(0.82));
 		carita(a.carita, p);
 		const B = a.labios || 0x8a2f3c;
 		if (g === 3) { for (let y = 26; y < 29; y++) for (let x = 14; x < 18; x++) p(x, y, y === 28 ? 0xff8a90 : B); }
 		else if (g === 2) { for (let x = 12; x < 20; x++) p(x, 26, B); for (let x = 13; x < 19; x++) p(x, 27, x > 14 && x < 17 ? 0xff8a90 : B); for (let x = 14; x < 18; x++) p(x, 28, 0xff8a90); }
-		else { p(13, 26, B); for (let x = 14; x < 18; x++) p(x, 27, B); p(18, 26, B); if (a.labios) { p(15, 26, B); p(16, 26, B); p(15, 28, mezcla(a.labios)); p(16, 28, mezcla(a.labios)); } }
+		else { (BOCA[a.boca] ?? BOCA[0]).forEach((l, y) => [...l].forEach((c, x) => { if (c !== '.') p(12 + x, 26 + y, c === '#' ? B : c === 'w' ? 0xffffff : c === 'f' ? 0x7f8fb8 : 0xff8a90); })); if (a.labios && [0, 1, 7].includes(a.boca)) { p(15, 26, B); p(16, 26, B); if (a.boca < 7) { p(15, 28, mezcla(a.labios)); p(16, 28, mezcla(a.labios)); } } }
 	}
 	return d;
 }
@@ -114,4 +124,14 @@ function carita(c: Aspecto['carita'], p: (x: number, y: number, c: number[] | nu
 	else if (c === 'curita') sello(['..aa..', '.abba.', 'aabbaa', '.abba.', '..aa..'].slice(1, 4), 3, 22, { a: 0xf2c79a, b: 0xfff0dc });
 	else if (c === 'bigotes') { for (const s of [0, 1]) for (const [x, y] of [[2, 23], [3, 23], [4, 23], [5, 24], [2, 26], [3, 26], [4, 25], [5, 25]]) p(s ? 31 - x : x, y, 0x2a1c2e); sello(['aaaa', '.aa.'], 14, 22, { a: 0x2a1c2e }); }
 	else if (c === 'flor') sello(['.a.a.', 'aabaa', '.bbb.', 'aabaa', '.a.a.'], 23, 21, { a: 0xff7fa4, b: 0xffcf5a });
+	else if (c === 'girasol') sello(['.a.a.', 'aabaa', '.bbb.', 'aabaa', '.a.a.'], 3, 21, { a: 0xffc933, b: 0x7d4c33 });
+	else if (c === 'conejito') { sello(['aaaa', '.aa.'], 14, 22, { a: 0xff7fa4 }); for (const s of [0, 1]) for (const [x, y] of [[2, 24], [3, 24], [4, 24], [2, 27], [3, 26], [4, 26]]) p(s ? 31 - x : x, y, 0xfff6e6); }
+	else if (c === 'perrito') { sello(['.aaaa.', 'aaaaaa', '.aaaa.'], 13, 21, { a: 0x3a2024 }); p(14, 21, 0xb7a6b8); for (const [x, y] of [[5, 24], [4, 26], [6, 26]]) { p(x, y, 0x7d4c33); p(31 - x, y, 0x7d4c33); } }
+	else if (c === 'tigre') { sello(['aaaa', '.aa.'], 14, 22, { a: 0x3a2024 }); for (const s of [0, 1]) for (const [x, y] of [[1, 21], [2, 21], [3, 22], [4, 22], [1, 24], [2, 24], [3, 25], [4, 25], [1, 27], [2, 27], [3, 28]]) p(s ? 31 - x : x, y, 0xe8781e); for (const y of [3, 5, 7]) for (let x = 14 + (y - 3) / 4; x < 18 - (y - 3) / 4; x++) p(Math.round(x), y + 1, 0xe8781e); }
+	else if (c === 'payasito') { sello(['.aa.', 'abaa', 'aaaa', '.aa.'], 14, 21, { a: 0xef3f3f, b: 0xffc2cf }); for (const x of [4, 25]) sello(['.a.', 'aaa', '.a.'], x, 23, { a: 0xff7fa4 }); }
+	else if (c === 'mariposa') sello(['aa.aa', 'abkba', '.aka.', 'ab.ba'], 24, 21, { a: 0x57a8f0, b: 0xdcc3ff, k: 0x2a2440 });
+	else if (c === 'arcoiris') sello(['.aaaa.', 'abbbba', 'abccba', 'wc..cw'], 2, 22, { a: 0xef3f6b, b: 0xffcf5a, c: 0x57a8f0, w: 0xffffff });
+	else if (c === 'brillos') for (const s of [0, 1]) for (const [x, y, k] of [[2, 22, 0xffe08a], [4, 23, 0xffffff], [6, 24, 0xffa9d0], [3, 25, 0xaddcff], [8, 23, 0xffffff], [5, 21, 0xffa9d0], [9, 25, 0xffe08a]]) p(s ? 31 - x : x, y, k);
+	else if (c === 'luna') { sello(['.aa.', 'aa..', 'aa..', '.aa.'], 25, 21, { a: 0xffcf5a }); p(28, 22, 0xfff6e6); p(29, 24, 0xfff6e6); }
+	else if (c === 'pintura') for (const s of [0, 1]) for (let x = 2; x < 7; x++) { p(s ? 31 - x : x, 22, 0xef3f6b); p(s ? 31 - x : x, 24, 0x2c62c9); }
 }

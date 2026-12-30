@@ -19,7 +19,7 @@ import type { Vestidor } from './actor';
 const LUZ: Aire = { sol: [0.42, 0.72, 0.55], solColor: [0.85, 0.8, 0.7], arriba: [0.62, 0.62, 0.66], abajo: [0.5, 0.45, 0.44], cielo: [0.6, 0.85, 1], horizonte: [1, 1, 1], niebla: 0, noche: 0 };
 const NADA = new Quads(1);
 export const tintasMueble = (o: Pick<Objeto, 'id' | 'a' | 'b' | 'd'>, cielo = 0xaee4f7) => tintas([undefined, { a: o.a, b: o.b, losa: o.d !== 'liso' ? T[o.d] : -1, den: 32 }, { a: o.b, b: o.a, losa: -1, den: 32 }, { a: cielo, b: 0xffffff, losa: -1, den: 32 }]);
-const caraDeQuien = (q: Aspecto) => [q.ojos, q.mirada, q.labios, q.sombra, q.carita].join();
+const caraDeQuien = (q: Aspecto) => [q.ojos, q.ojo2, q.cejas, q.boca, q.mirada, q.labios, q.sombra, q.carita].join();
 export class Retratos {
 	private hechos = new Map<string, string>();
 	private cola: { k: string; f: () => string; oye: ((u: string) => void)[] }[] = [];
@@ -77,7 +77,7 @@ export class Retratos {
 			return this.persona({ ...quien, pelo: cab ? quien.pelo : 'rapado', tinte: cab ? quien.tinte : quien.piel, modo: cab ? quien.modo : 'uno', puesto }, ...V[p.parte]);
 		});
 	}
-	peinado(id: string, quien: Aspecto) { return this.pedir(`h|${id}|${quien.tinte}|${quien.tinte2}|${quien.modo}|${quien.piel}|${caraDeQuien(quien)}`, () => this.persona({ ...quien, pelo: id, puesto: { arriba: { id: 'camiseta', a: 0xfff6e6, b: 0xe9e2f2, d: 'liso' } } }, [0, 0.86, -0.04], 2.15, 0.5, 0.1)); }
+	peinado(id: string, quien: Aspecto) { return this.espera([`pelo:${id}`], () => this.pedir(`h|${id}|${quien.tinte}|${quien.tinte2}|${quien.modo}|${quien.piel}|${caraDeQuien(quien)}`, () => this.persona({ ...quien, pelo: id, puesto: { arriba: { id: 'camiseta', a: 0xfff6e6, b: 0xe9e2f2, d: 'liso' } } }, [0, 0.86, -0.04], 2.15, 0.5, 0.1))); }
 	/** Una mascota con lo que lleva puesto. */
 	mascota(m: Mascota, gesto: GestoMascota = '', giro = 0.55): Promise<string> { const falta = faltaAdorno(VAS.map((v) => m.lleva[v.id]?.id)) && this.falta(''); if (falta) return falta.then(() => this.mascota(m, gesto, giro)); return this.pedir(`a|${cuentaMascota(m)}|${gesto}|${giro}`, () => { const h = huesosNuevos(), q = MOLDES[m.especie], malla = this.pintor.malla(mascota(m)); posarMascota(m.especie, { x: 0, y: 0, z: 0, giro: 0, marcha: 0, fase: 0, gesto, tg: 0, t: 0 }, h); const u = this.foto([{ malla, huesos: h, tintas: tintasDeMascota(m) }], [0, (q.alto + q.cab[0] + q.corona[0]) * 0.52 + 0.02, 0.05], 1.55, giro, 0.2); this.pintor.soltar(malla); return u; }); }
 	/** Un barrio entero visto desde arriba, para el mapa, y con qué cuentas cae cada punto en la foto. */
@@ -86,6 +86,6 @@ export class Retratos {
 		const e = (f: Figura[]): Escena => ({ ojo, mira: [mx, 0, mz], fov: 0.18, t: 0, figuras: f, luces: [], aire: LUZ, foco: [mx, 0, mz], radio: w * 0.62, mar: false, manchas: NADA, chispas: NADA });
 		return this.pedir(k, () => { const L = 640, q = document.createElement('canvas'); q.width = q.height = L; q.getContext('2d')!.putImageData(new ImageData(this.pintor.retrato(e(figuras()), L), L, L), 0, 0); return q.toDataURL(); }).then((u) => ({ u, donde: (x, y, z) => this.pintor.puntoDe(e([]), x, y, z) }));
 	}
-	cara(q: Aspecto) { return this.espera(PARTES.map((e) => q.puesto[e]?.id), () => this.pedir(`c|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.8, 0], 1.75, 0.25, 0.06))); }
-	entero(q: Aspecto) { return this.espera(PARTES.map((e) => q.puesto[e]?.id), () => this.pedir(`e|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.58, 0], 2.75, 0.3, 0.08))); }
+	cara(q: Aspecto) { return this.espera([`pelo:${q.pelo}`, ...PARTES.map((e) => q.puesto[e]?.id)], () => this.pedir(`c|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.8, 0], 1.75, 0.25, 0.06))); }
+	entero(q: Aspecto) { return this.espera([`pelo:${q.pelo}`, ...PARTES.map((e) => q.puesto[e]?.id)], () => this.pedir(`e|${JSON.stringify(q)}`, () => this.persona(q, [0, 0.58, 0], 2.75, 0.3, 0.08))); }
 }

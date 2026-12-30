@@ -2,7 +2,7 @@
 	import { hayNuevo, NUEVOS, primeroLoNuevo } from '../nucleo/nuevo';
 	import type { Juego } from '../juego/juego.svelte';
 	import { hex, OJOS, PELOS, PIELES, TELAS } from '../nucleo/colores';
-	import { CARITAS, ESTUCHE, LABIOS, MODOS, nombreDe, OPCIONAL, PEINADOS, poner, precioDe, PRENDA, PRENDAS, SOMBRAS, type Aspecto, type Parte } from '../nucleo/ropa';
+	import { BOCAS, CARITAS, CEJAS, ESTUCHE, LABIOS, MIRADAS, MODOS, nombreDe, OPCIONAL, PEINADOS, poner, precioDe, PRENDA, PRENDAS, SOMBRAS, type Aspecto, type Parte } from '../nucleo/ropa';
 	import { conConjunto, CONJUNTOS, cuestaDe, faltaDe, llevaConjunto } from '../nucleo/conjuntos';
 	import { tieneRopa, TOPE_NOMBRE } from '../nucleo/partida';
 	import { DISENOS } from '../motor/losas';
@@ -29,7 +29,7 @@
 	const visten = (id: string | null) => { const p = { ...($state.snapshot(a.puesto) as Aspecto['puesto']) }; if (!parte) return; if (id === null) delete p[parte]; else { const v = p[parte], q = poner(id); p[parte] = v?.id === id ? v : q; } pon({ puesto: p }, true); };
 	const tinte = (q: object) => { if (!parte || !puesta) return; pon({ puesto: { ...($state.snapshot(a.puesto) as Aspecto['puesto']), [parte]: { ...($state.snapshot(puesta) as object), ...q } as never } }); };
 	const falta = $derived(j.porPagar), total = $derived(j.cuesta);
-	const cortes = $derived(PEINADOS.filter((q) => salon || tieneRopa(j.p, `pelo:${q.id}`))), modos = $derived(MODOS.filter((q) => salon || tieneRopa(j.p, `modo:${q.id}`)));
+	const cortes = $derived(primeroLoNuevo(PEINADOS.filter((q) => salon || tieneRopa(j.p, `pelo:${q.id}`)), 'pelo', salon ? j.p.dia : 0)), modos = $derived(MODOS.filter((q) => salon || tieneRopa(j.p, `modo:${q.id}`)));
 	let tono: 1 | 2 = $state(1); $effect(() => { if (a.modo === 'uno') tono = 1; });
 	$effect(() => { if (que === 'd' && !prenda?.tela) que = 'a'; });
 	let ultimo = $state('');
@@ -47,7 +47,6 @@
 	const listo = () => { if (crear) { j.crear(nombre); return; } if (falta.length) return; j.salirDeVestir(true); };
 	/** Para el segundo tinte hay tonos que nadie trae de nacimiento. */
 	const TINTES = [...PELOS.slice(5), 0xef3f6b, 0xff8a5c, 0xffb52e, 0x283a86, 0xa6ece0, 0xdcc3ff, 0x2b2030];
-	const MIRADAS = ['Redondos', 'Tranquilos', 'Dormilones', 'Vivos'];
 </script>
 {#snippet paleta(l: number[], v: number, nombre: string, da: (c: number) => void)}<div class="paleta" role="group" aria-label={nombre}>{#each l as c (c)}<button class="color" class:puesto={c === v} class:sin={!c} style:--c={c ? hex(c) : 'var(--papel)'} aria-label={c ? `${nombre} ${hex(c)}` : `Sin ${nombre.toLowerCase()}`} aria-pressed={c === v} onclick={() => da(c)}>{#if !c}<Icono n="cerrar" t={18} />{/if}</button>{/each}</div>{/snippet}
 <section class="panel cuadro" class:crea={crear} aria-label={crear ? 'Crea a tu personaje' : 'Vestirse'}>
@@ -66,13 +65,17 @@
 			<h3>Piel</h3><Colores l={PIELES} v={a.piel} nombre="Piel" pon={(c) => pon({ piel: c })} />
 			<h3>Ojos</h3><Colores l={OJOS} v={a.ojos} nombre="Ojos" pon={(c) => pon({ ojos: c })} />
 			<div class="fila opciones">{#each MIRADAS as m, k (m)}<button class="boton chico" class:puesto={a.mirada === k} aria-pressed={a.mirada === k} onclick={() => pon({ mirada: k })}>{m}</button>{/each}</div>
+			<div class="fila opciones"><button class="boton chico" class:puesto={!!a.ojo2} aria-pressed={!!a.ojo2} onclick={() => pon({ ojo2: a.ojo2 ? 0 : OJOS.find((c) => c !== a.ojos)! })}>Uno de cada color</button></div>
+			{#if a.ojo2}<Colores l={OJOS} v={a.ojo2} nombre="El otro ojo" pon={(c) => pon({ ojo2: c })} />{/if}
+			<h3>Cejas</h3><div class="fila opciones">{#each CEJAS as m, k (m)}<button class="boton chico" class:puesto={a.cejas === k} aria-pressed={a.cejas === k} onclick={() => pon({ cejas: k })}>{m}</button>{/each}</div>
+			<h3>Boca</h3><div class="fila opciones">{#each BOCAS as m, k (m)}<button class="boton chico" class:puesto={a.boca === k} aria-pressed={a.boca === k} onclick={() => pon({ boca: k })}>{m}</button>{/each}</div>
 			<h3>Cachetes</h3>
 			<div class="fila opciones">{#each ['Sin rubor', 'Poquito', 'Mucho'] as m, k (m)}<button class="boton chico" class:puesto={a.rubor === k} aria-pressed={a.rubor === k} onclick={() => pon({ rubor: k })}>{m}</button>{/each}<button class="boton chico" class:puesto={a.pecas} aria-pressed={a.pecas} onclick={() => pon({ pecas: !a.pecas })}>Pecas</button></div>
 		{:else if hoja === 'pelo'}
 			{#if modos.length > 1}<div class="tira opciones">{#each modos as q (q.id)}<button class="boton chico" class:puesto={a.modo === q.id} aria-pressed={a.modo === q.id} onclick={() => { ultimo = `modo:${q.id}`; pon({ modo: q.id }); if (q.id !== 'uno') tono = 2; }}>{q.nombre}{#if salon && !tieneRopa(j.p, `modo:${q.id}`)}<span class="cuesta">{#if j.vendeRopa(`modo:${q.id}`)}<Icono n="moneda" t={15} />{q.precio}{:else}<Icono n="candado" t={15} />{/if}</span>{/if}</button>{/each}</div>{/if}
 			{#if a.modo !== 'uno'}<div class="fila opciones"><button class="tono" class:puesto={tono === 1} aria-pressed={tono === 1} onclick={() => (tono = 1)}><i style:background={hex(a.tinte)}></i>Primer color</button><button class="tono" class:puesto={tono === 2} aria-pressed={tono === 2} onclick={() => (tono = 2)}><i style:background={hex(a.tinte2)}></i>Segundo color</button></div>{/if}
 			<Colores l={tono === 2 ? TINTES : PELOS} v={tono === 1 ? a.tinte : a.tinte2} nombre={tono === 1 ? 'Color de pelo' : 'Segundo color'} pon={(c) => pon(tono === 1 ? { tinte: c } : { tinte2: c })} />
-			<div class="rejilla">{#each cortes as p (p.id)}{#key `${a.tinte}|${a.tinte2}|${a.modo}|${a.piel}|${a.ojos}|${a.mirada}|${a.labios}|${a.sombra}|${a.carita}`}<button class="casilla" class:puesto={a.pelo === p.id} aria-pressed={a.pelo === p.id} onclick={() => { ultimo = `pelo:${p.id}`; pon({ pelo: p.id }, true); }}><Retrato pide={() => j.retratos.peinado(p.id, $state.snapshot(a) as Aspecto)} /><span>{p.nombre}</span>{#if salon}<em>{#if tieneRopa(j.p, `pelo:${p.id}`)}Es tuyo{:else if !j.vendeRopa(`pelo:${p.id}`)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{p.precio}{/if}</em>{/if}</button>{/key}{/each}</div>
+			<div class="rejilla">{#each cortes as p (p.id)}{#key `${a.tinte}|${a.tinte2}|${a.modo}|${a.piel}|${a.ojos}|${a.ojo2}|${a.cejas}|${a.boca}|${a.mirada}|${a.labios}|${a.sombra}|${a.carita}`}<button class="casilla" class:puesto={a.pelo === p.id} aria-pressed={a.pelo === p.id} onclick={() => { ultimo = `pelo:${p.id}`; pon({ pelo: p.id }, true); }}>{#if salon && hayNuevo(j.p.dia) && NUEVOS.pelo.has(p.id) && !tieneRopa(j.p, `pelo:${p.id}`)}<i class="nuevo">Nuevo</i>{/if}<Retrato pide={() => j.retratos.peinado(p.id, $state.snapshot(a) as Aspecto)} /><span>{p.nombre}</span>{#if salon}<em>{#if tieneRopa(j.p, `pelo:${p.id}`)}Es tuyo{:else if !j.vendeRopa(`pelo:${p.id}`)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{p.precio}{/if}</em>{/if}</button>{/key}{/each}</div>
 			{#if !salon && !crear}<p class="nota">En la peluquería de la calle hay más cortes, tinte de dos colores y maquillaje.</p>{/if}
 		{:else if hoja === 'maquillaje'}
 			{#if !estuche}<p class="nota">{j.vendeRopa('estuche') ? `Pruébalo todo. El estuche cuesta ${ESTUCHE} una sola vez y luego lo usas en tu casa cuando quieras.` : 'Pruébalo todo. El estuche viene en el juego completo.'}</p>{/if}
