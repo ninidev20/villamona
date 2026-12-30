@@ -220,13 +220,15 @@ export class Juego {
 	get aspecto(): Aspecto { return this.prueba ?? this.p.aspecto; }
 	get elegido(): Objeto | null { return this.sel === null ? null : (this.hogar.objetos.find((o) => o.n === this.sel) ?? null); }
 	get puedoDecorar() { return !this.ajena || this.decoran; }
-	get encargo(): Encargo | null { const e = this.p.encargo ? (ENCARGO.get(this.p.encargo.id) ?? null) : null; return e && (this.completa || encargoEnDemo(e)) ? e : null; }
+	/** Ya llegó lo que cuentan los vecinos en sus historias. */
+	cuentos = $state(false);
+	get encargo(): Encargo | null { void this.cuentos; const e = this.p.encargo ? (ENCARGO.get(this.p.encargo.id) ?? null) : null; return e && (this.completa || encargoEnDemo(e)) ? e : null; }
 	get avance(): [number, number] | null { const e = this.encargo; return e ? avance(e.pide, this.p.aspecto, this.p.casa, this.p.encargo!.regadas.length, !!this.montado) : null; }
 	/** Los moldes que llegan después. Quien pide uno antes de tiempo recibe una malla vacía, que se llena sola al llegar. */
 	private mundo: typeof import('../motor/mundo') | null = null;
 	private porMoldear: [Malla, (m: typeof import('../motor/mundo')) => Forma][] = [];
 	private traeM: Promise<boolean> | null = null;
-	traerMundo(): Promise<boolean> { return (this.traeM ??= import('../motor/mundo').then((m) => { this.mundo = m; for (const [q, f] of this.porMoldear) Object.assign(q, this.pintor.malla(f(m))); this.porMoldear = []; this.ropero?.llegoRopa(); return true; }, () => { this.traeM = null; return false; })); }
+	traerMundo(): Promise<boolean> { return (this.traeM ??= import('../motor/mundo').then((m) => { this.mundo = m; for (const [q, f] of this.porMoldear) Object.assign(q, this.pintor.malla(f(m))); this.porMoldear = []; this.ropero?.llegoRopa(); this.manada?.llegaron(); this.cuentos = true; return true; }, () => { this.traeM = null; return false; })); }
 	private moldear(f: (m: typeof import('../motor/mundo')) => Forma): Malla { if (this.mundo) return this.pintor.malla(f(this.mundo)); const n = new Forma(), q = (n.caja(0, 0, 0, 0, 0, 0, 0), this.pintor.malla(n)); this.porMoldear.push([q, f]); void this.traerMundo(); return q; }
 	get mallaDe() { return (id: string) => { let m = this.mallas.get(id); if (!m) { m = hayMolde(id) ? this.pintor.malla(mueble(id)) : this.moldear(() => mueble(id)); this.mallas.set(id, m); } return m; }; }
 
@@ -582,7 +584,7 @@ export class Juego {
 
 	// ── Vecinos y encargos ──
 	hablar(id: string, sinCuento = false) {
-		const v = VECINO.get(id)!, vq = this.vecinos.get(id)!, a = vq.a, e = this.encargo, di = (texto: string, botones: Charla['botones']) => { this.charla = { quien: id, nombre: v.nombre, texto, botones }; this.panel = 'charla'; a.habla = Math.min(2.6, texto.length * 0.035); for (let k = 0; k < 6; k++) setTimeout(() => this.sonido.son('habla', (id.charCodeAt(0) % 5) / 5), k * 85); };
+		const v = VECINO.get(id)!, vq = this.vecinos.get(id)!, a = vq.a, e = this.encargo, di = (dice: string, botones: Charla['botones']) => { const texto = dice || 'Se me fue la idea. Dame un momentito y me preguntas otra vez.'; this.charla = { quien: id, nombre: v.nombre, texto, botones }; this.panel = 'charla'; a.habla = Math.min(2.6, texto.length * 0.035); for (let k = 0; k < 6; k++) setTimeout(() => this.sonido.son('habla', (id.charCodeAt(0) % 5) / 5), k * 85); };
 		this.ruta = []; a.meta = Math.atan2(this.yo.x - a.x, this.yo.z - a.z); this.yo.meta = a.meta + Math.PI; if (a.gesto !== 'sentado') a.hacer('saluda'); vq.espera = 2;
 		if (this.p.saludo[id] !== this.p.dia) { this.p.saludo[id] = this.p.dia; this.querer(id, PUNTOS.visita); }
 		const cerrar = { t: 'Chao', hace: () => this.cerrar() };

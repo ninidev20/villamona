@@ -8,6 +8,7 @@ import '../src/motor/mundo';
 import { ANO, climaDe, fiestaDe, FIESTAS, hayEstrellas, hayMercado, horasDeLluvia, lluvia, proximos } from '../src/nucleo/calendario';
 import type { Barrio } from '../src/nucleo/casa';
 import { capituloDe, capitulosDe, HISTORIAS, PIDE_CAP } from '../src/nucleo/historias';
+import '../src/nucleo/cuentos';
 import { barrioDeFiesta, enHora, GUSTO, HORAS_FIESTA, puestoDe, RATOS, RONDA } from '../src/nucleo/horarios';
 import { logros, total } from '../src/nucleo/logros';
 import { MUEBLE, MUEBLES, RECUERDO, VENTA } from '../src/nucleo/muebles';

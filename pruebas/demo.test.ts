@@ -4,13 +4,14 @@ import { leerQuien, leerVenta } from '../src/juego/cuenta';
 import { BARRIOS } from '../src/juego/barrios';
 import { DEMO, encargoEnDemo, encargosEnDemo, muebleEnDemo, ropaEnDemo } from '../src/nucleo/demo';
 import { HISTORIAS } from '../src/nucleo/historias';
+import '../src/nucleo/cuentos';
 import { VENTA } from '../src/nucleo/muebles';
 import { PEINADOS, PRENDA, PRENDAS } from '../src/nucleo/ropa';
 import { ENCARGOS, VECINO, type Pide } from '../src/nucleo/vecinos';
 describe('la demo', () => {
 	test('trae lo que promete el roadmap', () => {
-		expect(PRENDAS.filter((q) => ropaEnDemo(q.id)).length).toBe(45); expect(PEINADOS.filter((q) => ropaEnDemo(`pelo:${q.id}`)).length).toBe(12); expect(PRENDAS.filter((q) => q.gratis).every((q) => ropaEnDemo(q.id))).toBe(true);
-		expect(VENTA.filter((m) => muebleEnDemo(m) && !m.col).length).toBe(73); expect(VENTA.filter((m) => muebleEnDemo(m) && m.col).every((m) => m.col === 'mar')).toBe(true); expect(ENCARGOS.filter(encargoEnDemo).length).toBe(17);
+		expect(PRENDAS.filter((q) => ropaEnDemo(q.id)).length).toBe(57); expect(PEINADOS.filter((q) => ropaEnDemo(`pelo:${q.id}`)).length).toBe(12); expect(PRENDAS.filter((q) => q.gratis).every((q) => ropaEnDemo(q.id))).toBe(true);
+		expect(VENTA.filter((m) => muebleEnDemo(m) && !m.col).length).toBe(88); expect(VENTA.filter((m) => muebleEnDemo(m) && m.col).every((m) => m.col === 'mar')).toBe(true); expect(ENCARGOS.filter(encargoEnDemo).length).toBe(17);
 		expect(ropaEnDemo('estuche')).toBe(false); expect(ropaEnDemo('modo:puntas')).toBe(false);
 	});
 	test('cada vecino de la calle tiene encargos y un primer capítulo, y todo se puede cumplir sin salir de la demo', () => {

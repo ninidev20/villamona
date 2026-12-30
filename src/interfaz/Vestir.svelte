@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { hayNuevo, NUEVOS, primeroLoNuevo } from '../nucleo/nuevo';
 	import type { Juego } from '../juego/juego.svelte';
 	import { hex, OJOS, PELOS, PIELES, TELAS } from '../nucleo/colores';
 	import { CARITAS, ESTUCHE, LABIOS, MODOS, nombreDe, OPCIONAL, PEINADOS, poner, precioDe, PRENDA, PRENDAS, SOMBRAS, type Aspecto, type Parte } from '../nucleo/ropa';
@@ -24,7 +25,7 @@
 	/** Los lentes se pintan por el marco o por el cristal; al abrirlos toca el cristal, que es lo que más se ve. */
 	const anteojos = $derived(parte === 'lentes' && !!puesta && puesta.id !== 'parche');
 	$effect(() => { que = hoja === 'lentes' ? 'b' : 'a'; });
-	const lista = $derived(parte ? PRENDAS.filter((q) => q.parte === parte && (tienda || (crear ? q.gratis : tieneRopa(j.p, q.id)))) : []);
+	const lista = $derived(parte ? primeroLoNuevo(PRENDAS.filter((q) => q.parte === parte && (tienda || (crear ? q.gratis : tieneRopa(j.p, q.id)))), 'ropa', tienda ? j.p.dia : 0) : []);
 	const visten = (id: string | null) => { const p = { ...($state.snapshot(a.puesto) as Aspecto['puesto']) }; if (!parte) return; if (id === null) delete p[parte]; else { const v = p[parte], q = poner(id); p[parte] = v?.id === id ? v : q; } pon({ puesto: p }, true); };
 	const tinte = (q: object) => { if (!parte || !puesta) return; pon({ puesto: { ...($state.snapshot(a.puesto) as Aspecto['puesto']), [parte]: { ...($state.snapshot(puesta) as object), ...q } as never } }); };
 	const falta = $derived(j.porPagar), total = $derived(j.cuesta);
@@ -80,7 +81,7 @@
 			<h3>Dibujito</h3>
 			<div class="fila opciones">{#each CARITAS as q (q.id)}<button class="boton chico" class:puesto={a.carita === q.id} aria-pressed={a.carita === q.id} onclick={() => pon({ carita: q.id })}>{q.nombre}</button>{/each}</div>
 		{:else if hoja === 'listos'}
-			<div class="rejilla armados">{#each CONJUNTOS as q (q.id)}{@const l = faltaDe(j.p, q)}<button class="casilla" class:puesto={entero === q} aria-pressed={entero === q} onclick={() => j.probarConjunto(q)}><Retrato pide={() => j.retratos.entero(conConjunto($state.snapshot(j.p.aspecto) as Aspecto, q))} /><span>{q.nombre}</span><em>{#if !l.length}Es tuyo{:else if !vende(l)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{cuestaDe(j.p, q)}{/if}</em></button>{/each}</div>
+			<div class="rejilla armados">{#each primeroLoNuevo(CONJUNTOS, 'conjuntos', j.p.dia) as q (q.id)}{@const l = faltaDe(j.p, q)}<button class="casilla" class:puesto={entero === q} aria-pressed={entero === q} onclick={() => j.probarConjunto(q)}>{#if l.length && hayNuevo(j.p.dia) && NUEVOS.conjuntos.has(q.id)}<i class="nuevo">Nuevo</i>{/if}<Retrato pide={() => j.retratos.entero(conConjunto($state.snapshot(j.p.aspecto) as Aspecto, q))} /><span>{q.nombre}</span><em>{#if !l.length}Es tuyo{:else if !vende(l)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{cuestaDe(j.p, q)}{/if}</em></button>{/each}</div>
 			<p class="nota">El precio es el de todas sus prendas juntas. Lo que ya es tuyo no se cobra otra vez.</p>
 		{:else if hoja === 'conjuntos'}
 			<p class="nota">Guarda lo que llevas puesto y vuelve a ponértelo con un toque.</p>
@@ -95,7 +96,7 @@
 			{/if}
 			<div class="rejilla">
 				{#if OPCIONAL[parte]}<button class="casilla" class:puesto={!puesta} aria-pressed={!puesta} onclick={() => visten(null)}><span class="nada"><Icono n="cerrar" t={36} /></span><span>Nada</span></button>{/if}
-				{#each lista as q (q.id)}{@const m = puesta?.id === q.id ? puesta : null}{#key m ? `${m.a}|${m.b}|${m.d}` : ''}<button class="casilla" class:puesto={!!m} aria-pressed={!!m} onclick={() => visten(q.id)}><Retrato pide={() => j.retratos.prenda(q.id, m?.a ?? q.a, m?.b ?? q.b, m?.d ?? q.d ?? 'liso', $state.snapshot(a) as Aspecto)} /><span>{q.nombre}</span>{#if tienda}<em>{#if tieneRopa(j.p, q.id)}Es tuya{:else if !j.vendeRopa(q.id)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{q.precio}{/if}</em>{/if}</button>{/key}{/each}
+				{#each lista as q (q.id)}{@const m = puesta?.id === q.id ? puesta : null}{#key m ? `${m.a}|${m.b}|${m.d}` : ''}<button class="casilla" class:puesto={!!m} aria-pressed={!!m} onclick={() => visten(q.id)}>{#if tienda && hayNuevo(j.p.dia) && NUEVOS.ropa.has(q.id) && !tieneRopa(j.p, q.id)}<i class="nuevo">Nuevo</i>{/if}<Retrato pide={() => j.retratos.prenda(q.id, m?.a ?? q.a, m?.b ?? q.b, m?.d ?? q.d ?? 'liso', $state.snapshot(a) as Aspecto)} /><span>{q.nombre}</span>{#if tienda}<em>{#if tieneRopa(j.p, q.id)}Es tuya{:else if !j.vendeRopa(q.id)}<Icono n="candado" t={16} />{:else}<Icono n="moneda" t={16} />{q.precio}{/if}</em>{/if}</button>{/key}{/each}
 			</div>
 			{#if !tienda && !crear}<p class="nota">En La Percha hay más para escoger.</p>{/if}
 			{#if a.puesto.arriba && PRENDA.get(a.puesto.arriba.id)?.entero && parte === 'abajo'}<p class="nota">Llevas algo de una sola pieza: lo de abajo se verá cuando te lo quites.</p>{/if}

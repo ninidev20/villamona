@@ -54,7 +54,19 @@ export const CONJUNTOS: Conjunto[] = [
 	c('bosque', 'Seta del bosque', ['poncho', 0xe8543a, 0xfff6e6], ['mallas', 0x7d4c33], ['botas', 0x54302a], 'hongo', 'canasta'),
 	c('osezno', 'Abrazo de oso', ['gatoS', 0xf2e3c4, 0xb8794a], ['ancho', 0xb8794a], ['patas', 0xb8794a, 0xffc2cf], 'osoG', 'gatoP'),
 	c('chaparron', 'Chaparrón de mayo', 'lluviaC', ['mallas', 0xfff6e6], 'lluvia', ['sombrilla', 0xffb52e, 0xfff6e6]),
-	c('biblioteca', 'Tarde de lectura', ['sueter', 0x1f6b52, 0xffd98a, 'rombos'], ['falda', 0x54302a, 0xffd98a], ['medias', 0x54302a], 'cuadrados', 'libroM')
+	c('biblioteca', 'Tarde de lectura', ['sueter', 0x1f6b52, 0xffd98a, 'rombos'], ['falda', 0x54302a, 0xffd98a], ['medias', 0x54302a], 'cuadrados', 'libroM'),
+	c('granjera', 'Mañana en la granja', 'granjera', 'botas', 'pamela', 'regaderaM'),
+	c('vaquita', 'Vaquita feliz', 'vaquitaO', 'vaquitaB', 'vacaG'),
+	c('zanahorias', 'Siembra de zanahorias', 'tirantesC', ['doblado', 0x57a8f0], ['lluvia', 0xffb52e], 'zanahoriaH', 'cosecha', 'zanahoriaM'),
+	c('pollitos', 'Ronda de pollitos', ['petoC', 0xffd98a, 0xfff6e6], ['charol', 0xe08a1e, 0xfff6e6], 'pollitoG', 'pollitoM'),
+	c('conejito', 'Conejito dormilón', 'conejoP', ['pantuflas', 0xffc2cf, 0xfff6e6], ['conejo', 0xffc2cf, 0xfff6e6]),
+	c('nubes', 'Entre nubes', 'nubeS', ['tutuF', 0xfff6e6, 0xaddcff], 'nubesZ', ['lazo', 0xaddcff]),
+	c('estrellas', 'Noche de estrellas', 'nocheE', ['zapatillas', 0x283a86, 0xffd98a], 'lunaD', ['varita', 0xffd98a, 0x283a86]),
+	c('pijamada', 'Pijamada', 'mameluco', ['nubesZ', 0xdcc3ff], 'antifaz', 'almohadaE'),
+	c('campina', 'Tarde de campo', 'encaje', 'faldaV', 'florS', ['girasolC', 0xfff6e6, 0xffcf5a], 'canasta'),
+	c('bailarina', 'Bailarina de feria', ['blusa', 0xffc2cf, 0xfff6e6], 'tutuF', 'ballet', 'florL', 'molinilloM'),
+	c('dragon', 'Dragón del huerto', ['dino', 0x3f9d57, 0xffd98a], ['patas', 0x3f9d57, 0xffd98a], 'dragonA'),
+	c('farol', 'Paseo con farol', ['poncho', 0x283a86, 0xffd98a], ['mallas', 0x2a2440], ['botas', 0x54302a], ['lana', 0x283a86, 0xffd98a], 'farolM')
 ];
 export const CONJUNTO = new Map(CONJUNTOS.map((q) => [q.id, q]));
 /** Las prendas del conjunto que todavía no son suyas. */

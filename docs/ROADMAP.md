@@ -190,7 +190,9 @@ Lo pidió quien ya lo juega: hay poco contenido y por eso se deja de jugar. Va e
 **2. Mucho más contenido, en tandas con tema.** Muebles y cosas para la casa, cosas para las mascotas y piezas para el personaje. Propuesta: cada tanda trae de las tres, y conjuntos nuevos con lo suyo.
 - Primera tanda, «Cuidar y consentir» ✓ (0.23.0): 52 muebles, 18 adornos de mascota con sus camas, casitas y juguetes, 29 prendas, 4 peinados y 12 conjuntos. Van 252 muebles, 149 prendas y 32 peinados.
 - La ropa que no es de lo básico ahora llega aparte, con el barrio: así puede crecer sin que la primera carga pase de 300 KB. Lo que se ve primero es quien juega, con lo que ya llegó, y lo demás se le pone solo.
-- Después de la granja: más muebles, cosas de mascota y ropa, en otra tanda con tema.
+- Segunda tanda, «Campo y dulces sueños» ✓ (0.25.0): 45 muebles, 28 prendas, 12 conjuntos y 15 adornos de mascota. Van 297 muebles, 177 prendas, 58 conjuntos y 47 adornos.
+- Lo de la última tanda sale de primero en las tiendas y lleva una cinta que dice «Nuevo», desde el tercer día de juego: quien apenas empieza ve primero lo que le alcanza.
+- Los textos de las historias y los moldes de los adornos de mascota también llegan aparte: la primera carga bajó con todo y lo nuevo.
 - Demo: más o menos una de cada tres cosas de cada tanda. Lo demás se ve con candado.
 
 **3. La granja** ✓ (0.24.0). Un barrio más, al lado de la calle, con tu propia parcela. Decisiones propuestas:

@@ -1,11 +1,10 @@
-// Más adornos de mascota. Se llaman desde `mascotas.ts`, que pone dónde va cada cosa en cada especie.
-import type { Color, Forma } from './forma';
+// Más adornos de mascota. Llegan aparte, con el barrio; `mascotas.ts` pone dónde va cada cosa en cada especie.
 import { estrella } from './formitas';
 import { T } from './losas';
-export interface Percha { /** Tamaño de la cabeza y grueso del cuello. */ k: number; R: number; lr: number; largo: number; tortuga: boolean; aro: (f: Forma, r: number, h: number, c: Color, g?: number, lados?: number) => void; flor: (f: Forma, x: number, y: number, z: number, r: number, c: Color, d: Color) => void }
+import { EN_CABEZA, EN_CUELLO, EN_LOMO, type Colgados } from './percha';
 const S = [-1, 1], TAU = Math.PI * 2, CR = 0xfff6e6, NE = 0x2a2440, ORO = 0xffcf5a, RS = 0xff9db8;
 /** En la coronilla. */
-export const EN_CABEZA: Record<string, (f: Forma, q: Percha, t: Color, u: Color) => void> = {
+const CABEZA: Colgados = {
 	coronita: (f, { k }, t, u) => { f.torno([[0.066 * k, 0], [0.07 * k, 0.004], [0.074 * k, 0.036], [0.068 * k, 0.036], [0.062 * k, 0.004]], t, 18); for (let e = 0; e < 6; e++) { const g = (e / 6) * TAU + 0.52; f.en(Math.cos(g) * 0.071 * k, 0.034, Math.sin(g) * 0.071 * k, 0, 0, 0, () => { f.torno([[0.02 * k, 0], [0, 0.036 * k]], t, 6); f.bola(0, 0.038 * k, 0, 0.0085, u, 1, 1, 6); }); } f.bola(0, 0.02, 0.074 * k, 0.012, u, 1, 0.6, 8); },
 	vaquero: (f, { k }, t, u) => { f.torno([[0.05, 0], [0.12 * k, -0.004], [0.168 * k, 0.014], [0.17 * k, 0.022], [0.1 * k, 0.01], [0.08 * k, 0.012]], t, 24, true, 1.05, 0.86); f.torno([[0.082 * k, 0.004], [0.074 * k, 0.066], [0.05 * k, 0.086], [0, 0.074]], t, 18, true, 1, 0.9); f.torno([[0.083 * k, 0.008], [0.085 * k, 0.014], [0.082 * k, 0.026], [0.076 * k, 0.028]], u, 18, true, 1, 0.9); },
 	chefcito: (f, { k }, t, u) => { f.torno([[0.07 * k, 0], [0.072 * k, 0.036], [0, 0.04]], u, 18); for (let e = 0; e < 6; e++) { const g = (e / 6) * TAU; f.bola(Math.cos(g) * 0.048 * k, 0.062, Math.sin(g) * 0.048 * k, 0.04 * k, t, 0.9, 1, 10); } f.bola(0, 0.08, 0, 0.052 * k, t, 0.8, 1, 11); },
@@ -16,14 +15,14 @@ export const EN_CABEZA: Record<string, (f: Forma, q: Percha, t: Color, u: Color)
 	lentitos: (f, { k }, t, u) => { f.en(0, -0.026 * k, 0.074 * k, -0.35, 0, 0, () => { for (const s of S) f.en(s * 0.036 * k, 0, 0, Math.PI / 2, 0, 0, () => { f.torno([[0.021 * k, -0.005], [0.03 * k, -0.005], [0.03 * k, 0.005], [0.021 * k, 0.005]], t, 16); f.torno([[0.022 * k, 0.001], [0, 0.002]], u, 14, false); f.torno([[0, -0.002], [0.022 * k, -0.001]], u, 14, false); }); f.palo([-0.01 * k, 0, 0], [0.01 * k, 0, 0], 0.005, t, 6); }); }
 };
 /** En el cuello, echado hacia adelante. */
-export const EN_CUELLO: Record<string, (f: Forma, q: Percha, t: Color, u: Color) => void> = {
+const CUELLO: Colgados = {
 	perlas: (f, { R }, t, u) => { const n = 18; for (let e = 0; e < n; e++) { const g = (e / n) * TAU; f.bola(Math.cos(g) * (R + 0.006), 0, Math.sin(g) * (R + 0.004) * 0.95, 0.0125, t, 1, 1, 8); } f.bola(0, -0.022, R + 0.012, 0.017, u, 1.1, 0.8, 9); },
 	hawaiano: (f, { R, flor }, t, u) => { for (let e = 0; e < 11; e++) { const g = (e / 11) * TAU; flor(f, Math.cos(g) * (R + 0.008), -0.002, Math.sin(g) * (R + 0.006) * 0.95, 0.019, e % 2 ? t : u, e % 2 ? CR : ORO); } },
 	medalla: (f, { R, aro }, t, u) => { aro(f, R, 0.009, t, 0.009); f.en(0, -0.036, R + 0.014, 0, 0, 0, () => { f.en(0, 0, 0, Math.PI / 2, 0, 0, () => f.torno([[0, -0.006], [0.026, -0.006], [0.028, 0], [0.026, 0.006], [0, 0.006]], u, 18)); estrella(f, 0, 0, 0.006, 0.016, 0.004, CR); }); },
 	babero: (f, { R, aro }, t, u) => { aro(f, R, 0.012, u, 0.01); f.tela(T.puntos, 110, () => f.en(0, -0.034, R + 0.004, 0.18, 0, 0, () => f.bola(0, 0, 0, 0.052, t, 0.96, 0.2, 16))); f.bola(0, -0.036, R + 0.016, 0.012, u, 1, 0.4, 8); }
 };
 /** Sobre el lomo: el origen queda en el centro del lomo, arriba. */
-export const EN_LOMO: Record<string, (f: Forma, q: Percha, t: Color, u: Color) => void> = {
+const LOMO: Colgados = {
 	mariposita: (f, { lr }, t, u) => { for (const s of S) f.en(s * lr * 0.3, 0.012, 0, 0, 0, s * -0.62, () => { f.en(0, 0.066, 0.02, 0, 0, 0, () => { f.bola(0, 0, 0, 0.062, u, 1.1, 1, 12, -1, 1, 0.14); f.bola(s * 0.004, 0.002, 0, 0.044, t, 1.1, 1, 11, -1, 1, 0.2); }); f.en(0, 0.05, -0.062, 0, 0, 0, () => { f.bola(0, 0, 0, 0.044, u, 1, 1, 11, -1, 1, 0.16); f.bola(s * 0.004, 0, 0, 0.029, t, 1, 1, 10, -1, 1, 0.24); }); }); f.palo([0, 0.016, 0.05], [0, 0.016, -0.06], 0.014, u, 8, 0.008); },
 	cohetito: (f, { lr }, t, u) => { for (const s of S) f.en(s * 0.036, 0.05, 0.01, -Math.PI / 2, 0, 0, () => { f.torno([[0.022, -0.06], [0.03, -0.05], [0.032, 0.03], [0.018, 0.066], [0, 0.078]], t, 14); f.torno([[0.0325, 0.0], [0.034, 0.006], [0.0325, 0.014]], u, 14); f.luce(0.9, () => f.torno([[0.02, -0.062], [0.012, -0.09], [0, -0.115]], 0xffa03c, 9)); }); f.cojin(0, 0.02, 0, 0.09, 0.03, 0.1, u, 0.012, 2); void lr; },
 	flotador: (f, { lr, largo }, t, u) => { f.en(0, -lr * 0.95, 0.01, Math.PI / 2, 0, 0, () => { const n = 16; for (let e = 0; e < n; e++) { const p = (v: number) => { const g = (v / n) * TAU; return [Math.cos(g) * lr * 1.14, 0, Math.sin(g) * lr * 1.08]; }; f.palo(p(e), p(e + 1), 0.03, e % 4 < 2 ? t : u, 10); f.bola(...(p(e) as [number, number, number]), 0.03, e % 4 < 2 ? t : u, 1, 1, 10); } }); void largo; },
@@ -31,3 +30,4 @@ export const EN_LOMO: Record<string, (f: Forma, q: Percha, t: Color, u: Color) =
 	tutu: (f, { lr, largo }, t, u) => { f.en(0, -lr * 0.93, -largo * 0.2, Math.PI / 2, 0, 0, () => { f.torno([[lr * 1.02, 0.02], [lr * 1.1, 0], [lr * 1.62, -0.03], [lr * 1.6, -0.042], [lr * 1.04, -0.02]], t, 26, true, 1, 0.98); f.torno([[lr * 1.02, 0.036], [lr * 1.09, 0.03], [lr * 1.09, 0.012], [lr * 1.02, 0.004]], u, 22, true, 1, 0.95); }); f.bola(0, lr * 0.16, -largo * 0.2 + 0.03, 0.017, u, 1, 1, 8); for (const s of S) f.en(s * 0.026, lr * 0.16, -largo * 0.2 + 0.03, 0, 0, s * 0.35, () => f.cojin(0, 0, 0, 0.04, 0.034, 0.018, u, 0.008, 2)); },
 	regalito: (f, _q, t, u) => { f.cojin(0, 0.05, 0, 0.1, 0.09, 0.1, t, 0.012, 2); f.caja(0, 0.05, 0, 0.018, 0.094, 0.104, u, 0.002); f.caja(0, 0.05, 0, 0.104, 0.094, 0.018, u, 0.002); for (const s of S) f.en(s * 0.022, 0.104, 0, 0, 0, s * 0.6, () => f.cojin(0, 0, 0, 0.04, 0.024, 0.02, u, 0.009, 2)); f.bola(0, 0.1, 0, 0.012, u, 1, 1, 7); void RS; }
 };
+Object.assign(EN_CABEZA, CABEZA); Object.assign(EN_CUELLO, CUELLO); Object.assign(EN_LOMO, LOMO);

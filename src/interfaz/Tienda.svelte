@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
+	import { hayNuevo, NUEVOS, primeroLoNuevo } from '../nucleo/nuevo';
 	import { CLASES, COLECCIONES, MUEBLE, VENTA, type Clase, type Coleccion } from '../nucleo/muebles';
 	import { abierto, hacia, piezasDe, reunidas } from '../nucleo/amistad';
 	import { VECINO } from '../nucleo/vecinos';
@@ -10,7 +11,7 @@
 	let clase: Clase = $state('sentarse'), ver: string = $state(''), cual: Coleccion | '' = $state('');
 	$effect(() => { if (j.enTienda) { ver = j.enTienda; cual = ''; clase = MUEBLE.get(j.enTienda)?.clase ?? clase; } });
 	$effect(() => { if (j.deClase) { clase = j.deClase; cual = ''; ver = ''; j.deClase = ''; } });
-	const col = $derived(COLECCIONES.find((q) => q.id === cual)), lista = $derived(cual ? piezasDe(cual) : VENTA.filter((m) => m.clase === clase && !m.col)), m = $derived(ver ? MUEBLE.get(ver) : undefined), tengo = $derived(m ? [...j.p.casa.objetos, ...j.p.casa.almacen].filter((o) => o.id === m.id).length : 0);
+	const col = $derived(COLECCIONES.find((q) => q.id === cual)), lista = $derived(cual ? piezasDe(cual) : primeroLoNuevo(VENTA.filter((m) => m.clase === clase && !m.col), 'muebles', j.p.dia)), m = $derived(ver ? MUEBLE.get(ver) : undefined), tengo = $derived(m ? [...j.p.casa.objetos, ...j.p.casa.almacen].filter((o) => o.id === m.id).length : 0);
 	let hojas: HTMLElement | undefined = $state();
 	$effect(() => { const k = CLASES.findIndex((c) => c.id === clase), q = hojas?.children[k]; if (!hojas || !q) return; const a = hojas.getBoundingClientRect(), b = q.getBoundingClientRect(); hojas.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2; });
 	const foto = (id: string) => { const q = MUEBLE.get(id)!; return j.retratos.mueble({ id, a: q.a, b: q.b, d: q.disenoA ?? 'liso' }); };
@@ -25,7 +26,7 @@
 		<nav class="tira filtros">{#each COLECCIONES as c (c.id)}<button class:puesto={cual === c.id} aria-pressed={cual === c.id} onclick={() => { cual = c.id; ver = ''; }}>{#if !j.completa && c.id !== 'mar'}<Icono n="candado" t={14} />{/if}{VECINO.get(c.de)!.nombre}</button>{/each}</nav>
 		<div class="amigo"><b>{col.nombre}</b><Corazones n={j.corazonesDe(col.de)} falta={hacia(j.p.amistad[col.de])} /><span>{reunidas(j.p, col.id)} de {piezasDe(col.id).length}</span></div>
 	{:else}<nav class="tira" bind:this={hojas}>{#each CLASES as c (c.id)}<button class="boton chico" class:puesto={clase === c.id} aria-pressed={clase === c.id} onclick={() => (clase = c.id)}>{c.nombre}</button>{/each}</nav>{/if}
-	<div class="cuerpo rueda"><div class="rejilla">{#each lista as q (q.id)}{@const hay = j.vendeMueble(q.id)}{@const si = hay && abierto(j.p, q)}<button class="casilla" class:puesto={ver === q.id} class:lejos={si && j.p.dinero < q.precio} class:cerrada={!si} onclick={() => { ver = q.id; j.sonido.son('toque'); }}><Retrato pide={() => foto(q.id)} /><span>{q.nombre}</span>{#if si}<em>{#if j.p.tuvo.includes(q.id)}<Icono n="visto" t={16} />{/if}<Icono n="moneda" t={16} />{q.precio}</em>{:else if !hay}<em aria-label="En el juego completo"><Icono n="candado" t={16} /></em>{:else}<em class="corazon" aria-label="Pide {q.pide} corazones"><Icono n="corazon" t={16} a="#ff86ad" />{q.pide}</em>{/if}</button>{/each}</div></div>
+	<div class="cuerpo rueda"><div class="rejilla">{#each lista as q (q.id)}{@const hay = j.vendeMueble(q.id)}{@const si = hay && abierto(j.p, q)}<button class="casilla" class:puesto={ver === q.id} class:lejos={si && j.p.dinero < q.precio} class:cerrada={!si} onclick={() => { ver = q.id; j.sonido.son('toque'); }}>{#if hayNuevo(j.p.dia) && NUEVOS.muebles.has(q.id)}<i class="nuevo">Nuevo</i>{/if}<Retrato pide={() => foto(q.id)} /><span>{q.nombre}</span>{#if si}<em>{#if j.p.tuvo.includes(q.id)}<Icono n="visto" t={16} />{/if}<Icono n="moneda" t={16} />{q.precio}</em>{:else if !hay}<em aria-label="En el juego completo"><Icono n="candado" t={16} /></em>{:else}<em class="corazon" aria-label="Pide {q.pide} corazones"><Icono n="corazon" t={16} a="#ff86ad" />{q.pide}</em>{/if}</button>{/each}</div></div>
 </section>
 <style>
 	.panel { position: absolute; right: calc(10px + var(--d)); top: calc(10px + var(--a)); bottom: calc(10px + var(--b)); width: min(420px, 44vw); display: flex; flex-direction: column; padding: 12px 8px 8px 12px; gap: 6px; }

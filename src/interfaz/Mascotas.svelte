@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Las mascotas: adoptarlas en el refugio, escoger cuál va contigo, pintarlas y vestirlas.
+	import { hayNuevo, NUEVOS, primeroLoNuevo } from '../nucleo/nuevo';
 	import type { Juego } from '../juego/juego.svelte';
 	import { PELOS, TELAS } from '../nucleo/colores';
 	import { ADORNO, ADORNOS, CARINO, ESPECIE, ESPECIES, nuevaMascota, PELAJE, TOPE_MASCOTAS, VAS, type Especie, type Va } from '../nucleo/mascotas';
@@ -38,7 +39,7 @@
 				<div class="fila">{#each ['a', 'b'] as const as q, k (q)}<button class="boton chico" class:puesto={parte === q} aria-pressed={parte === q} onclick={() => (parte = q)}>{f.partes[k]}</button>{/each}</div>
 				<Colores suelto l={COLORES} v={m[parte]} nombre={f.partes[parte === 'a' ? 0 : 1]} pon={(c) => j.pintarMascota(m, { [parte]: c })} />
 			{:else}
-				<div class="rejilla">{#each ADORNOS.filter((a) => a.va === que) as a (a.id)}{@const mio = j.p.adornos.includes(a.id)}<button class="casilla" class:puesto={puesto?.id === a.id} aria-pressed={puesto?.id === a.id} disabled={!mio && j.p.dinero < a.precio} onclick={() => j.adornar(m, a.id)}><Retrato pide={() => j.retratos.mascota({ ...copia(), lleva: { [a.va]: { id: a.id, a: a.a, b: a.b } } }, '', a.va === 'espalda' ? 1.3 : 0.5)} /><span>{a.nombre}</span>{#if mio}<em>{puesto?.id === a.id ? 'Puesto' : 'Ponérselo'}</em>{:else}<em><Icono n="moneda" t={16} />{a.precio}</em>{/if}</button>{/each}</div>
+				<div class="rejilla">{#each primeroLoNuevo(ADORNOS.filter((a) => a.va === que), 'mascotas', j.p.dia) as a (a.id)}{@const mio = j.p.adornos.includes(a.id)}<button class="casilla" class:puesto={puesto?.id === a.id} aria-pressed={puesto?.id === a.id} disabled={!mio && j.p.dinero < a.precio} onclick={() => j.adornar(m, a.id)}>{#if hayNuevo(j.p.dia) && !mio && NUEVOS.mascotas.has(a.id)}<i class="nuevo">Nuevo</i>{/if}<Retrato pide={() => j.retratos.mascota({ ...copia(), lleva: { [a.va]: { id: a.id, a: a.a, b: a.b } } }, '', a.va === 'espalda' ? 1.3 : 0.5)} /><span>{a.nombre}</span>{#if mio}<em>{puesto?.id === a.id ? 'Puesto' : 'Ponérselo'}</em>{:else}<em><Icono n="moneda" t={16} />{a.precio}</em>{/if}</button>{/each}</div>
 				{#if puesto}<div class="fila">{#each ['a', 'b'] as const as q, k (q)}<button class="boton chico" class:puesto={parte === q} aria-pressed={parte === q} onclick={() => (parte = q)}>{k ? 'Detalle' : ADORNO.get(puesto.id)!.nombre}</button>{/each}</div><Colores l={TELAS} v={puesto[parte]} nombre={parte === 'a' ? 'Color' : 'Detalle'} pon={(c) => j.pintarAdorno(m, que as Va, { [parte]: c })} />{/if}
 			{/if}
 		</div></div></div>

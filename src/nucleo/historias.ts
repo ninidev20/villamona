@@ -3,95 +3,95 @@ import type { Encargo, Pide } from './vecinos';
 /** Puntos de amistad para cada capítulo. */
 export const PIDE_CAP = [10, 25, 45, 70, 100];
 export interface Capitulo extends Encargo { cap: number; titulo: string; /** Lo que cuenta antes de pedir: cada página con lo que tú contestas. */ antes: [string, string][]; /** Cómo se recuerda en el diario. */ queda: string }
-type C = [titulo: string, antes: [string, string][], pide: Pide, dice: string, gracias: string, queda: string];
-const h = (de: string, l: C[]): Capitulo[] => l.map(([titulo, antes, pide, dice, gracias, queda], k) => ({ id: `h-${de}-${k + 1}`, de, tipo: 'historia', cap: k + 1, titulo, antes, pide, dice, gracias, queda, paga: 60 + k * 25 }));
-export const HISTORIAS: Capitulo[] = [
-	...h('abril', [
-		['El cuaderno tapado', [['Este cuaderno no lo ha visto nadie. Ni yo lo abro muy seguido.', '¿Qué hay adentro?'], ['Gente. La dibujo cuando no se da cuenta. Pero me falta alguien que pose a propósito.', '¿Poso yo?']], { t: 'color', f: 'amarillo', n: 2 }, 'Ponte dos cosas amarillas, para que el papel no se duerma.', 'Saliste con cara de estornudo. Es el primero que enseño, así que no te rías tan duro.', 'Abril te enseñó un dibujo. El primero que enseña en su vida.'],
-		['El azul que falta', [['Quiero pintar el barrio entero en una pared. Todo está, menos la noche.', '¿Y qué le falta a la noche?'], ['El azul. El que tengo parece de piscina. Y a mí de noche el muelle me da cosita.', 'Voy yo']], { t: 've', l: 'calle', x: -9.1, z: 16.6, r: 2.6, de: [19, 5], que: 'Ve al muelle cuando sea de noche' }, 'Ve al muelle de noche y mírame bien ese azul.', '¿Casi negro y con puntitos? Eso no es un azul, eso es un secreto. Ya sé cómo se mezcla.', 'Le trajiste a Abril el azul de la noche, guardado en la cabeza.'],
-		['Una pared prestada', [['Antes de pintar en grande, tengo que ver cuadros viviendo en una casa. La mía es un cuarto con un catre.', 'Usa la mía']], { t: 'clase', c: 'pared', n: 6 }, 'Cuelga seis cosas en tu casa y me cuentas si se pelean entre ellas.', 'Entonces los cuadros también hacen amigos. Eso me quita un miedo de encima.', 'Tus paredes ayudaron a Abril a perder un miedo.'],
-		['El público difícil', [['Le voy a enseñar el boceto a Fito. Fito llora con las cortinas, imagínate con esto.', '¿Y si no llora?'], ['Entonces lloro yo y quedamos a mano. ¿Se lo llevas tú?', 'Yo se lo llevo']], { t: 'lleva', a: 'fito' }, 'Llévale el boceto a Fito, y míralo a la cara cuando lo abra.', 'Lo miré tres horas. Bueno, tres minutos, pero de los largos. Dile que lo pinte ya, y que me ponga guapo.', 'Fito lloró con el boceto. Cuenta como aplauso.'],
-		['Villamona entera', [['Ya está casi toda la pared. El mar, el muelle, los raspados, tú estornudando.', '¿Y qué falta?'], ['Que alguien pinte conmigo el último pedazo, y que le quede perfecto.', 'Dame un pincel']], { t: 'gana', o: 'pintura', n: 3 }, 'Saca tres estrellas en un turno de pintura. Es el pedazo donde sale tu casa.', 'Mira. Ahí estamos todos. Hice uno chiquito para tu pared, y el cuaderno ya no lo tapo.', 'El barrio entero cabe en una pared, y tú sales en ella.']
-	]),
-	...h('chelo', [
-		['El que se me fue', [['Hace cuarenta años se me soltó una pesca así de grande. Así. No cabe en mis brazos.', '¿Qué era?'], ['Le digo la Comadre. Todavía anda por ahí, y me tiene fichado.', '¿Me enseñas a pescar?']], { t: 'gana', o: 'pesca', n: 1 }, 'Saca una estrella pescando conmigo, y después hablamos de cosas grandes.', 'Tienes mano. Un poquito tiesa, pero mano. La Comadre ya sabe que llegaste.', 'Don Chelo te contó de la Comadre, la que se le fue.'],
-		['El anzuelo torcido', [['Este es el anzuelo de aquel día. Mira cómo lo dejó.', 'Parece un signo de pregunta'], ['Pues esa es la pregunta. A ver si Gael lo endereza.', 'Yo se lo llevo']], { t: 'lleva', a: 'gael' }, 'Llévale el anzuelo a Gael, y que no me lo bote.', 'Está más torcido que mi primer carro. ¿Sabes qué? No lo toco. Dile que así tiene más historia.', 'El anzuelo de la Comadre se quedó torcido, a propósito.'],
-		['La hora del mar', [['Mi señora y yo veníamos al muelle antes de que saliera el sol. Ella no pescaba. Ella oía.', '¿Qué oía?'], ['Nunca me quiso decir. Me decía: ven tú, y calladito.', 'Voy a oír']], { t: 've', l: 'calle', x: -9.1, z: 16.6, r: 2.6, de: [4, 7], que: 'Ve al muelle entre las 4 y las 7 de la mañana' }, 'Ve al muelle de madrugada, entre las cuatro y las siete. Y calladito.', '¿Verdad que habla bajito? Hacía rato que no tenía con quién comentar eso.', 'Oíste el mar a la hora en que habla bajito.'],
-		['Vestirse de agua', [['La Comadre ve muy bien. Si te ve de colores, ni se asoma.', '¿Entonces?']], { t: 'color', f: 'azul', n: 3 }, 'Vístete de mar: tres cosas azules. Que ella crea que eres una ola con zapatos.', 'Casi te pesco a ti. Quedas perfecto.', 'Te vestiste tan de mar que casi te pescan.'],
-		['La Comadre', [['Hoy el agua está rara. Quieta. Yo creo que es hoy.', 'Vamos los dos'], ['Tú pescas y yo miro. Si pica grande, no grites. Grito yo.', 'Trato hecho']], { t: 'gana', o: 'pesca', n: 3 }, 'Saca tres estrellas pescando. Yo me quedo mirando la línea del fondo.', 'Pasó por debajo. Me miró, la miré, y siguió. ¿Pescarla? ¿Y de qué hablo yo los lunes? Toma, le hice un retrato en madera.', 'La Comadre pasó, se saludaron, y Don Chelo la dejó ir.']
-	]),
-	...h('nube', [
-		['Sabor a domingo', [['Ya inventé el raspado de maracuyá, el de tamarindo y uno de queso del que no hablamos.', '¿De queso?'], ['Que no hablamos. El que quiero ahora es uno que sepa a domingo.', '¿Por dónde empezamos?']], { t: 'gana', o: 'raspados', n: 2 }, 'Saca dos estrellas en los raspados. Primero la técnica, después la magia.', 'Buen pulso y buena raspada. Ya te puedo confiar el sirope bueno.', 'Nube está buscando un raspado que sepa a domingo.'],
-		['¿A qué sabe un domingo?', [['Pregunté en la calle y nadie sabe. Uno me dijo que a siesta.', 'Hay que preguntarle a un experto'], ['Toño sabe de fruta más que las propias frutas.', 'Yo le pregunto']], { t: 'lleva', a: 'tono' }, 'Llévale esta notita a Toño: «¿Cuál fruta sabe a domingo?»', '¿A domingo? Mango. El domingo sabe a mango y a no hacer nada. Dile que el mango lo pongo yo, y lo otro lo pone ella.', 'Según Toño, el domingo sabe a mango y a no hacer nada.'],
-		['Maracuyá con sed', [['El mango solo queda muy serio. Le falta algo que pique y se ría.', '¿El maracuyá?'], ['¡Ese! Pero las matas están con una sed que dan ganas de llorar.', 'Yo las riego']], { t: 'riega' }, 'Riégame las matas de la calle, que de ahí sale la mitad de la receta.', 'Se pusieron derechitas. Una hasta me picó el ojo.', 'Regaste la mitad de una receta secreta.'],
-		['El cuarto rosado', [['Todo lo probé en mi puesto, y ahí todo sabe a puesto. Necesito probarlo en una casa.', '¿Qué le pongo?']], { t: 'casaColor', f: 'rosado', n: 4 }, 'Pon cuatro muebles con algo rosado. Está comprobado: en rosado todo sabe mejor.', 'Lo comprobé anoche por la ventana, comiendo. No me viste. Bueno, sí me viste.', 'Comprobado por Nube: en un cuarto rosado todo sabe mejor.'],
-		['El raspado domingo', [['Lo tengo. Mango, maracuyá y un chorrito de leche condensada. Falta estrenarlo con fila y todo.', '¿Y si se arma un gentío?'], ['Por eso te llamé a ti, y no a otra persona.', 'Que venga la fila']], { t: 'gana', o: 'raspados', n: 3 }, 'Saca tres estrellas en los raspados, con el Domingo de estreno.', 'Una señora lo probó y se fue a dormir la siesta. ¡Era martes! Funciona. Toma, este no se derrite.', 'El raspado Domingo ya existe. Da siesta en cualquier día.']
-	]),
-	...h('maruja', [
-		['La silla coja', [['He hecho doscientas doce sillas. ¿Sabes cuántas tengo yo en mi casa?', '¿Muchas?'], ['Una, y cojea. Quien hace, regala. Pero me dio curiosidad saber qué se siente.', '¿Tener dónde escoger?']], { t: 'clase', c: 'sentarse', n: 5 }, 'Ten cinco asientos en tu casa y dime cuál escoges cuando nadie te ve.', '¿El de la esquina? Yo también. Será que desde ahí se ve todo sin que le pidan nada a uno.', 'Maruja ha hecho 212 sillas y solo tiene una, que cojea.'],
-		['Peso pluma', [['Una mecedora buena se levanta con una mano y aguanta a dos primas chismosas.', '¿Y cómo se sabe el peso?'], ['Cargando. No hay libro para eso.', 'Pues a cargar']], { t: 'gana', o: 'mudanza', n: 2 }, 'Saca dos estrellas en una mudanza, y fíjate en lo que no pesa.', 'Ya distingues cedro de pino con el hombro. Eso no se olvida, y al otro día tampoco.', 'Aprendiste a pesar madera con el hombro.'],
-		['Madera que flota', [['A veces el mar devuelve madera. Es la mejor: ya decidió no hundirse.', '¿Dónde sale?']], { t: 've', l: 'calle', x: 5.5, z: 12.6, r: 3.4, de: [5, 10], que: 'Busca madera en la playa por la mañana' }, 'Pasa por la playa tempranito, entre las cinco y las diez, y mira qué dejó.', '¡Mira esa veta! Esta madera vio ballenas. Va para el espaldar.', 'Encontraste en la playa una madera que vio ballenas.'],
-		['El cojín imposible', [['Si el cojín es muy suave, uno se duerme. Si es muy duro, uno se va. Quiero uno que diga quédate, pero despierto.', '¿Quién sabe de eso?'], ['Doña Ofelia. Ella rellena las cosas con lo que uno menos espera.', 'Le llevo la tela']], { t: 'lleva', a: 'ofelia' }, 'Llévale esta funda a Doña Ofelia, y que la rellene como ella sabe.', '¿Hojas secas de eucalipto y un poquito de paciencia? Listo. Esto no es un cojín, es una tarde.', 'Doña Ofelia rellenó un cojín con hojas y paciencia.'],
-		['Una para mí', [['La terminé anoche. Y me quedé mirándola, pensando a quién se la doy.', 'A ti'], ['Eso mismo me dije. Y me dio risa, y después no.', 'Vamos a ponerle casa']], { t: 'casaColor', f: 'marron', n: 5 }, 'Enséñame cómo se ve la madera acompañada: cinco muebles con algo marrón.', 'La doscientas trece es mía. Me senté y no hice nada una hora entera. Te hice la doscientas catorce.', 'La silla 213 es de Maruja. La 214 es tuya.']
-	]),
-	...h('fito', [
-		['La trastienda', [['Atrás tengo un perchero que no enseño. Son mis diseños, con costura y todo.', '¿Por qué no los vendes?'], ['¿Y si nadie se los pone? Aquí atrás son perfectos.', 'Déjame ver']], { t: 'vestido' }, 'Ven con vestido u overol, que quiero ver cómo le cae la vida real a una sola pieza.', 'Se arrugó, se movió y quedó mejor. Qué ofensa tan bonita.', 'Fito guarda en la trastienda la ropa que él mismo cose.'],
-		['Un color sin nombre', [['Busco un color entre el morado y las ganas de bailar.', 'Eso no existe'], ['Todavía. Póntelo tú y yo le busco el apellido.', 'A ver qué sale']], { t: 'color', f: 'morado', n: 2 }, 'Tráeme dos cosas moradas puestas.', 'Ya sé cómo se llama: «Morado Permiso». Porque uno entra y la gente se aparta.', 'Un color nuevo: Morado Permiso.'],
-		['Tela con prisa', [['Una capa quieta no sirve. Necesito verla con viento, y yo no corro. Me despeino.', '¿Y si ruedo?']], { t: 'monta' }, 'Pasa por la tienda montado en algo con ruedas, y no frenes hasta que yo grite.', '¡Eso! ¡Ese vuelo! Grité, pero de la emoción. Perdón si te asusté.', 'La capa de Fito voló, y Fito gritó.'],
-		['El crítico tiene miedo', [['Te digo algo y no lo repites. Yo juzgo la pasarela, pero nunca he caminado en ella.', '¿Nunca?'], ['Se me duermen las piernas. Una sola. La otra se va.', 'Primero vistamos a otros']], { t: 'gana', o: 'estilo', n: 3 }, 'Saca tres estrellas de estilista. Si tú puedes con cualquiera, algún día puedes conmigo.', 'Los dejaste a todos como si se conocieran bien. Eso es lo que quiero sentir yo.', 'Fito nunca ha desfilado. Se le duerme una pierna.'],
-		['Fito desfila', [['Es hoy. Con lo de la trastienda. Si me caigo, tú dices que es tendencia.', 'Lo juro'], ['Me falta luz. Mucha. Que no se vea la pierna.', 'Te presto las mías']], { t: 'clase', c: 'luces', n: 6 }, 'Ten seis luces en tu casa, que voy a practicar allá.', 'Caminé. Las dos piernas. Alguien aplaudió, y creo que fue el espejo. Toma mi maniquí de la suerte.', 'Fito desfiló con su propia ropa y las dos piernas.']
-	]),
-	...h('berta', [
-		['La receta a medias', [['Mi abuela Eulalia hacía una torta que paraba el tráfico. Y aquí casi no había tráfico, imagínate.', '¿Y la receta?'], ['Tengo la mitad. La otra se la comió una cabra. Es una historia larga.', 'Te ayudo a buscarla']], { t: 'gana', o: 'cafe', n: 1 }, 'Saca una estrella en el café, que con hambre no se investiga.', 'Atendiste a cuatro y no lloró nadie. Mi abuela te habría dado delantal.', 'A Berta le falta media receta. La otra mitad se la comió una cabra.'],
-		['La letra de Eulalia', [['Mira este papelito: «dos tazas de lo de siempre». ¿De lo de siempre? ¿Cuál siempre?', '¿Quién la conocía?'], ['Maruja le hacía las repisas. A lo mejor le entiende la letra.', 'Voy donde Maruja']], { t: 'lleva', a: 'maruja' }, 'Llévale el papelito a Maruja, y que no lo use para calzar una mesa.', '¡La letra de Doña Eulalia! Me pagaba las repisas con torta. «Lo de siempre» era miel, porque el azúcar lo escondía de los nietos.', '«Lo de siempre» era miel.'],
-		['Lo que se oye', [['Aquí dice: «y se le agrega lo que se oye en la laguna cuando cae el sol».', '¿Ranas?'], ['¡No quiero echarle ranas! Anda tú y oye bien.', 'Voy a oír']], { t: 've', l: 'centro', x: 3.2, z: 12.4, r: 3.8, de: [17, 20], que: 'Ve a la laguna del parque entre las 5 y las 8 de la tarde' }, 'Ve a la laguna cuando baje el sol, y dime qué se oye.', '¿Nada? ¿Silencio? ¡Claro! Hay que dejarla reposar calladita. Ay, abuela, qué manera de escribir.', 'El ingrediente secreto era dejarla reposar en silencio.'],
-		['Un mantel con historia', [['Una torta así no se sirve en cualquier parte. Mi abuela decía que el rojo despierta el hambre.', '¿Y si pruebo en mi casa?']], { t: 'casaColor', f: 'rojo', n: 4 }, 'Pon cuatro muebles con algo rojo y dime si te dio hambre.', '¿Te comiste qué? Funciona. Demasiado.', 'El rojo despierta el hambre. Lo decía Eulalia.'],
-		['La torta de Doña Eulalia', [['Está en el horno. Huele a cuando yo tenía seis años.', '¿Lloras?'], ['Es la cebolla. No lleva cebolla, pero es la cebolla.', 'Yo atiendo, tú horneas']], { t: 'gana', o: 'cafe', n: 3 }, 'Saca tres estrellas en el café mientras yo cuido el horno. Nadie abre esa puerta.', 'Se paró el tráfico. Dos bicicletas y un perro, pero se paró. Esta es para tu mesa. La de comer ya no quedó.', 'La torta de Eulalia volvió a parar el tráfico.']
-	]),
-	...h('gael', [
-		['Algo que todavía no es', [['¿Ves esa cosa debajo de la lona? Es un proyecto.', '¿Qué es?'], ['Todavía no me dice. Tiene tres ruedas y mucha actitud.', '¿Qué le falta?']], { t: 'gana', o: 'reparto', n: 1 }, 'Saca una estrella repartiendo, y tráeme los tornillos que se caigan en el camino.', 'Once tornillos y un botón. El botón también lo voy a usar.', 'Debajo de la lona hay algo con tres ruedas y mucha actitud.'],
-		['¿De qué color es un quizás?', [['Ya anda. Para atrás, pero anda. Hay que pintarlo.', '¿De qué color?'], ['No sé, porque no sé qué es. Pregúntale a Abril, que ella pinta cosas que no existen.', 'Le pregunto']], { t: 'lleva', a: 'abril' }, 'Llévale este dibujito a Abril y que escoja el color.', '¿Un color para algo que no sabe qué es? ¡Por fin un cliente que me entiende! Color menta. Los quizás son color menta.', 'Los quizás son color menta. Lo dijo Abril.'],
-		['Prueba de ruido', [['Le puse una bocina. Necesito saber hasta dónde se oye.', '¿Hasta dónde quieres?'], ['Hasta el muelle. Vete para allá y para la oreja.', 'Oreja lista']], { t: 've', l: 'calle', x: -9.1, z: 16.6, r: 2.6, que: 'Ve al muelle y para la oreja' }, 'Ve hasta el muelle de la calle del mar y oye a ver si suena.', '¿No se oyó nada? Entonces quedó perfecta. O no la prendí. Una de dos.', 'La bocina de Gael quedó perfecta. O apagada.'],
-		['A la par', [['Hoy la saco a rodar por primera vez. Me da pena salir solo con eso.', 'Yo te acompaño']], { t: 'monta' }, 'Ven rodando en lo tuyo y damos una vuelta. Si se le cae algo, hacemos como si nada.', 'Se le cayeron dos cosas y sonó mejor. ¿Oíste a la gente? Todos preguntaban si vendía algo.', 'El invento de Gael salió a rodar, y se le cayeron dos cosas.'],
-		['El carrito de Nube', [['¡Ya sé qué es! La gente preguntaba si vendía algo. ¡Es un carrito de raspados!', '¡Para Nube!'], ['Para que venda en los dos barrios. Pero primero hay que probar la suspensión con cosas delicadas.', 'Yo la pruebo']], { t: 'gana', o: 'reparto', n: 3 }, 'Saca tres estrellas repartiendo, sin romper nada. Si llegan los paquetes, llegan los raspados.', 'Nube lo vio y no dijo nada un minuto entero. ¡Nube! Te guardé el modelo chiquito, el primero que me salió derecho.', 'Lo de la lona era el carrito de Nube. Siempre lo fue.']
-	]),
-	...h('ofelia', [
-		['Eugenio tiene visita', [['Eugenio es mi helecho. Tiene treinta años y opiniones.', '¿Qué opina de mí?'], ['Que le caes bien, pero quiere saber cómo tratas a los suyos.', 'Que venga a ver']], { t: 'clase', c: 'plantas', n: 6 }, 'Ten seis plantas en tu casa. Eugenio pregunta por todas, una por una.', 'Le conté y se le abrió una hoja nueva. Eso, en helecho, es un abrazo.', 'Eugenio el helecho te abrió una hoja. Es un abrazo.'],
-		['La semilla que flotó', [['Mi mamá me dejó una semilla en un frasquito. La encontró en la playa y nunca supo de qué era.', '¿Y nunca la sembraste?'], ['Me daba miedo que saliera un mango. Don Chelo vio llegar todo lo que ha llegado. Pregúntale.', 'Se la enseño']], { t: 'lleva', a: 'chelo' }, 'Enséñale el frasquito a Don Chelo, y no se lo sueltes: todo lo tira al agua.', '¡Yo la vi pasar! En una mañana clarita. Venía con otras cinco, y las otras siguieron de largo. Esta quiso quedarse.', 'La semilla llegó flotando con otras cinco. Quiso quedarse.'],
-		['Agua con cariño', [['La sembré. Ahora hay que regar todo alrededor, para que no crea que es un trato especial y se ponga creída.', 'Tiene sentido'], ['¿Verdad? Mis hijos no lo entienden.', 'Yo riego']], { t: 'riega' }, 'Riega las matas de la calle, que las raíces se cuentan todo.', '¡Salió un puntito verde! Le dije buenos días y no me contestó. Es tímida.', 'Salió un puntito verde, y es tímido.'],
-		['Vestirse de planta', [['Ya tiene cuatro hojas y no quiere abrir el capullo. Yo creo que se siente sola.', '¿Y qué hacemos?'], ['Que vea más gente como ella.', 'Voy a parecer mata']], { t: 'color', f: 'verde', n: 3 }, 'Vístete con tres cosas verdes y quédate un ratito al lado.', '¡Se inclinó para verte! Le dije que eras una prima de lejos.', 'Fuiste prima lejana de una planta por un rato.'],
-		['La flor de una noche', [['Es hoy. Mi mamá decía que hay flores que abren una sola noche, y que hay que ir acompañado.', '¿Por qué acompañado?'], ['Porque si la ves tú sola, después nadie te cree.', 'Ahí voy a estar']], { t: 've', l: 'centro', x: 11.5, z: 13.2, r: 2.6, de: [19, 5], que: 'Ve al vivero cuando sea de noche' }, 'Ven al vivero cuando ya esté oscuro. No traigas luz, que ella trae la suya.', 'Se abrió. Alumbraba, ¿verdad que alumbraba? Mi mamá sí sabía. Dejó una hijita, y se quiere ir contigo.', 'La flor abrió una sola noche, y ustedes la vieron.']
-	]),
-	...h('tono', [
-		['Voz de mercado', [['Yo grito mango desde las cinco de la mañana. Pero adentro, lo que quiero es cantar.', '¿Y por qué no cantas?'], ['Porque si canto «mango» bonito, nadie compra: se quedan oyendo.', 'Eso es bueno']], { t: 'lleva', a: 'nube' }, 'Llévale esta letra a Nube y que me diga la verdad. Ella vende con canciones.', '«Mango, tú que caíste cerca de mí». ¡Está buenísima! Dile que la cante lento, como raspado al sol.', 'Toño escribió una canción de amor a un mango.'],
-		['Ensayo con público', [['Ensayé con los guineos. Son buen público, pero no aplauden.', '¿Quieres gente?'], ['Quiero sillas primero. Si hay sillas, la gente se sienta sola.', 'Tengo sillas']], { t: 'clase', c: 'sentarse', n: 6 }, 'Ten seis asientos en tu casa para el ensayo. Yo llevo la fruta.', 'Canté bajito para que no me oyeran. Tu sofá dijo que estuvo bien.', 'Toño ensayó en tu casa. Al sofá le gustó.'],
-		['El eco del parque', [['Dicen que en el parque, tempranito, la voz te vuelve.', '¿La probaste?'], ['Me da pena oírme. Ve tú, di algo y me cuentas qué te contestó.', 'Voy a gritar «mango»']], { t: 've', l: 'centro', x: -2.6, z: 12.6, r: 3.2, de: [5, 9], que: 'Ve a la glorieta del parque entre las 5 y las 9 de la mañana' }, 'Ve al centro del parque tempranito, entre las cinco y las nueve, y grita algo.', '¿Te contestó «ango, ango»? ¡Ese es el coro! ¡El parque sabe la canción!', 'El eco del parque se sabe el coro: «ango, ango».'],
-		['Camisa de cantante', [['Con esta camisa vendo. Para cantar necesito verme como cantaría una fruta.', '¿Me la pruebo yo?']], { t: 'diseno', d: 'frutas' }, 'Ponte algo con frutas y camina despacio, que quiero ver si da ritmo.', 'Eso tiene bongó. Me mandé a hacer una igual, dos tallas más valiente.', 'Una camisa con frutas tiene bongó.'],
-		['Serenata', [['Berta me prestó el café para cantar. ¡El café! Con gente de verdad.', '¡Por fin!'], ['Pero entonces, ¿quién sirve? Si se quedan sin café, me tiran la taza.', 'Yo sirvo']], { t: 'gana', o: 'cafe', n: 3 }, 'Saca tres estrellas en el café mientras yo canto. Que nadie se quede con la mano arriba.', 'Me pidieron otra. ¡Otra! No tenía otra, así que canté la misma más duro. Toma mi primera guitarra: ya se sabe la canción.', 'Toño cantó en el café y le pidieron otra.']
-	]),
-	...h('iris', [
-		['La que no quiere casa', [['Llegó una gata viejita. Le abro la puerta, sale, da una vuelta y vuelve. Ya van once veces.', '¿Será que le gusta aquí?'], ['¡Pero esto es un refugio! De aquí hay que irse. Eso es lo que hace un refugio.', '¿Cómo te ayudo?']], { t: 'mascota' }, 'Ven con tu mascota a pasear por aquí, a ver si a la viejita se le antoja una familia.', 'La miró pasar, bostezó y se acostó en mi zapato. No era lo que yo esperaba.', 'Una gata viejita vio pasear a tu mascota y se quedó dormida en un zapato.'],
-		['Nombre de prueba', [['No le he puesto nombre. Si le pones nombre, ya te fregaste: es tuya.', '¿Y cómo la llamas?'], ['Le digo «oye». Fito es bueno con los nombres. Llévale esta foto, y que no me proponga nada francés.', 'Se la llevo']], { t: 'lleva', a: 'fito' }, 'Llévale a Fito la foto de la gata.', '¡Pero si tiene cara de señora con vajilla buena! Se llama Porcelana. No lo discuto.', 'Fito le puso nombre a la gata: Porcelana. No lo discute.'],
-		['Agua, no', [['Porcelana está llena de hojas. Y yo le tengo miedo. ¡Yo! ¡Que bañé a un pato con carácter!', '¿Tan brava es?'], ['No es brava. Es que mira. Báñame a los demás, que mientras yo junto valor.', 'Yo me encargo']], { t: 'gana', o: 'bano', n: 2 }, 'Saca dos estrellas bañando mascotas, y yo hago la grande.', 'La bañé. No me rasguñó. Me miró todo el rato. Creo que ahora trabajo para ella.', 'Iris bañó a Porcelana, y ahora trabaja para ella.'],
-		['Una cama en la oficina', [['Le traje tres familias buenas y a las tres las ignoró. Con educación, pero las ignoró.', '¿Y si se queda contigo?'], ['Yo no puedo quedarme con todas. ¿Cómo se ve una casa donde vive un animal? Es para una amiga.', 'Mira la mía']], { t: 'clase', c: 'mascotas', n: 5 }, 'Pon cinco cosas de mascotas en tu casa. Es para mi amiga, que quiere tomar ideas.', 'Mi amiga dice que ya compró la camita. Mi amiga soy yo. Ya sabías, ¿verdad?', 'La amiga de Iris era Iris.'],
-		['Se irá mañana', [['Hoy hago la fiesta de adopción. Porcelana se va a ir. Seguro. Bueno, mañana.', 'Iris…'], ['Es que un refugio es para irse. Aunque ella ya tiene cama. Y plato. Y mi silla.', 'Creo que ya la adoptaron']], { t: 'mascota', viste: true }, 'Ven a la fiesta con tu mascota bien vestida. Necesito testigos.', 'Firmé el papel. Donde dice «familia» puse mi nombre, y ella puso la pata. Te hice un cuadrito con las huellas de las tres.', 'Porcelana adoptó a Iris. Hay testigos, y uno llevaba adorno.']
-	]),
-	...h('simon', [
-		['Se cuentan solas', [['Todas las noches cuento las ventanas prendidas de Villamona. Es mi tele.', '¿Y qué dan?'], ['Lo mismo, pero nunca igual. Anoche faltó una. ¿Subes y me dices si volvió?', 'Subo']], { t: 've', l: 'cerro', x: 5.2, z: -3.2, r: 1.8, de: [19, 4], que: 'Ve al mirador de noche' }, 'Sube al mirador de noche y busca una ventana amarilla, cerca del muelle.', '¿Sigue apagada? Es la de Don Chelo. Él nunca la apaga. Qué raro.', 'Una ventana del muelle estaba apagada, y Simón se dio cuenta.'],
-		['Pregunta de lejos', [['No quiero ser metido. Pero un cerro sirve para eso: ver si todos están bien.', 'Yo le pregunto'], ['Llévale este bombillo, como quien no quiere la cosa.', 'Como quien no quiere']], { t: 'lleva', a: 'chelo' }, 'Llévale un bombillo a Don Chelo, y no digas que lo estábamos cuidando.', '¿Se fundió y se dieron cuenta desde el CERRO? Dile a ese muchacho que lo veo yo a él también. Todas las noches prende la fogata a las siete.', 'Don Chelo también miraba la fogata de Simón. Se cuidaban sin saberlo.'],
-		['Las que se caen', [['Vienen noches de estrellas. Dicen que si pides algo, se da.', '¿Tú qué pides?'], ['Nada. Me da cosa molestar. Pero quiero verlas con compañía, y al monte hay que llegarle suave.', '¿Cómo se le llega suave?']], { t: 'color', f: 'verde', n: 2 }, 'Ven con dos cosas verdes, para que el monte no se asuste contigo.', 'El monte ni se movió. Eso es confianza. A mí me tomó un año.', 'El monte te agarró confianza en un solo día.'],
-		['La lista del cerro', [['Hice una lista de lo que hace falta para vivir en el monte. Me salió cortica.', '¿Qué dice?'], ['«Techo, café, alguien que pregunte por ti». Las dos primeras ya las tengo.', 'Ven a mi casa entonces']], { t: 'casaColor', f: 'verde', n: 6 }, 'Pon en tu casa seis cosas con algo verde. Es para no extrañar los pinos cuando baje.', 'Bajé. Me senté. Nadie me pidió que contara nada y conté tres cosas.', 'Simón bajó del cerro de visita, y habló más que en un mes.'],
-		['Una ventana más', [['Conté y sobraba una. La conté de nuevo. Sobra una ventana prendida.', '¿Cuál es?'], ['La tuya. No la había contado porque uno no cuenta la de su propia gente.', 'Vamos a verla']], { t: 've', l: 'cerro', x: 5.2, z: -3.2, r: 1.8, de: [19, 4], que: 'Ve al mirador de noche' }, 'Sube conmigo esta noche al mirador. Hay que ver el pueblo completo.', 'Ahí. Esa. Ahora sí están todas. Anoche cayó una estrella chiquita detrás de la carpa. Llévatela tú, que tienes ventana.', 'Desde el cerro se ve tu ventana. Simón ya la cuenta.']
-	]),
-	...h('coral', [
-		['Aquí Radio Marea', [['«Buenas, buenas, aquí Radio Marea, la que se oye hasta donde llega el cable». Son nueve metros de cable.', '¿Y quién la oye?'], ['Un pelícano. Fiel. Pero yo quiero que la oiga alguien que pueda opinar.', 'Yo conozco gente']], { t: 'lleva', a: 'berta' }, 'Llévale este radiecito a Berta, que en el café siempre hay oídos.', '¡Se oye! Dice: «son las tres y el mar está donde siempre». Eso da mucha tranquilidad, fíjate.', 'Radio Marea ya se oye en el café. Antes solo la oía un pelícano.'],
-		['La canción de la botella', [['Hace años encontré un casete en una botella. Está mojado. Se oye media canción, y después puro mar.', '¿Quién canta?'], ['No sé. La paso cada noche, por si alguien se reconoce. ¿Me traes el otro lado de la bahía?', '¿Cómo se trae eso?']], { t: 'islita' }, 'Ve en lancha hasta la islita y oye bien. Quiero saber si por allá la canción suena distinta.', '¿Que en la islita el mar entra justo donde se corta la canción? Entonces no está dañada. ¡Está esperando la otra voz!', 'La canción de la botella no estaba dañada: esperaba otra voz.'],
-		['Se busca una voz', [['Anuncié en la radio: «se busca media canción». Llamaron tres. Uno quería vender una nevera.', '¿Y los otros?'], ['Toño, dos veces. Llévale el casete, que él tiene oído de mercado.', 'Voy']], { t: 'lleva', a: 'tono' }, 'Llévale el casete a Toño, y que no lo enrolle con el dedo.', 'Espérate. Esto es un dúo. Y la que canta aquí está sonriendo, eso se oye. A esta señora yo le he vendido mangos.', 'Toño dice que la señora del casete sonreía cantando.'],
-		['Cabina nueva', [['Si va a venir alguien a cantar, no la puedo recibir en una mesa con salitre.', '¿Ensayamos en mi casa?'], ['¡Eso! Una cabina necesita luz bonita, para que la voz se arregle.', 'Tengo lámparas']], { t: 'clase', c: 'luces', n: 5 }, 'Ten cinco luces en tu casa, que voy a probar cómo suena una canción iluminada.', 'Suena a domingo. Ya sé quién es la del casete. Todavía no te digo, porque me tiembla la voz.', 'Tu casa fue cabina de radio por una tarde.'],
-		['La otra mitad', [['Es Maruja. Lo grabó con diecinueve años, y lo tiró al mar porque le faltaba la otra voz.', '¿Y quién la va a cantar?'], ['Ella misma, con la de ahora. Hoy, en vivo. Yo no puedo moverme de la consola y falta traer a la gente.', 'Yo me encargo']], { t: 'gana', o: 'reparto', n: 2 }, 'Saca dos estrellas repartiendo: en cada paquete va una invitación.', 'Cantó con ella misma. Nadie respiró. El pelícano tampoco. Grabé una copia para ti, y esta sí está completa.', 'Maruja cantó a dúo con la muchacha que fue. Lo pasó Radio Marea.']
-	])
-];
+/** Lo que pide cada capítulo. Lo que se cuenta está en `cuentos.ts`, que llega aparte: aquí quedan en blanco hasta entonces. */
+const PIDEN: Record<string, Pide[]> = {
+	abril: [
+		{ t: 'color', f: 'amarillo', n: 2 },
+		{ t: 've', l: 'calle', x: -9.1, z: 16.6, r: 2.6, de: [19, 5], que: 'Ve al muelle cuando sea de noche' },
+		{ t: 'clase', c: 'pared', n: 6 },
+		{ t: 'lleva', a: 'fito' },
+		{ t: 'gana', o: 'pintura', n: 3 }
+	],
+	chelo: [
+		{ t: 'gana', o: 'pesca', n: 1 },
+		{ t: 'lleva', a: 'gael' },
+		{ t: 've', l: 'calle', x: -9.1, z: 16.6, r: 2.6, de: [4, 7], que: 'Ve al muelle entre las 4 y las 7 de la mañana' },
+		{ t: 'color', f: 'azul', n: 3 },
+		{ t: 'gana', o: 'pesca', n: 3 }
+	],
+	nube: [
+		{ t: 'gana', o: 'raspados', n: 2 },
+		{ t: 'lleva', a: 'tono' },
+		{ t: 'riega' },
+		{ t: 'casaColor', f: 'rosado', n: 4 },
+		{ t: 'gana', o: 'raspados', n: 3 }
+	],
+	maruja: [
+		{ t: 'clase', c: 'sentarse', n: 5 },
+		{ t: 'gana', o: 'mudanza', n: 2 },
+		{ t: 've', l: 'calle', x: 5.5, z: 12.6, r: 3.4, de: [5, 10], que: 'Busca madera en la playa por la mañana' },
+		{ t: 'lleva', a: 'ofelia' },
+		{ t: 'casaColor', f: 'marron', n: 5 }
+	],
+	fito: [
+		{ t: 'vestido' },
+		{ t: 'color', f: 'morado', n: 2 },
+		{ t: 'monta' },
+		{ t: 'gana', o: 'estilo', n: 3 },
+		{ t: 'clase', c: 'luces', n: 6 }
+	],
+	berta: [
+		{ t: 'gana', o: 'cafe', n: 1 },
+		{ t: 'lleva', a: 'maruja' },
+		{ t: 've', l: 'centro', x: 3.2, z: 12.4, r: 3.8, de: [17, 20], que: 'Ve a la laguna del parque entre las 5 y las 8 de la tarde' },
+		{ t: 'casaColor', f: 'rojo', n: 4 },
+		{ t: 'gana', o: 'cafe', n: 3 }
+	],
+	gael: [
+		{ t: 'gana', o: 'reparto', n: 1 },
+		{ t: 'lleva', a: 'abril' },
+		{ t: 've', l: 'calle', x: -9.1, z: 16.6, r: 2.6, que: 'Ve al muelle y para la oreja' },
+		{ t: 'monta' },
+		{ t: 'gana', o: 'reparto', n: 3 }
+	],
+	ofelia: [
+		{ t: 'clase', c: 'plantas', n: 6 },
+		{ t: 'lleva', a: 'chelo' },
+		{ t: 'riega' },
+		{ t: 'color', f: 'verde', n: 3 },
+		{ t: 've', l: 'centro', x: 11.5, z: 13.2, r: 2.6, de: [19, 5], que: 'Ve al vivero cuando sea de noche' }
+	],
+	tono: [
+		{ t: 'lleva', a: 'nube' },
+		{ t: 'clase', c: 'sentarse', n: 6 },
+		{ t: 've', l: 'centro', x: -2.6, z: 12.6, r: 3.2, de: [5, 9], que: 'Ve a la glorieta del parque entre las 5 y las 9 de la mañana' },
+		{ t: 'diseno', d: 'frutas' },
+		{ t: 'gana', o: 'cafe', n: 3 }
+	],
+	iris: [
+		{ t: 'mascota' },
+		{ t: 'lleva', a: 'fito' },
+		{ t: 'gana', o: 'bano', n: 2 },
+		{ t: 'clase', c: 'mascotas', n: 5 },
+		{ t: 'mascota', viste: true }
+	],
+	simon: [
+		{ t: 've', l: 'cerro', x: 5.2, z: -3.2, r: 1.8, de: [19, 4], que: 'Ve al mirador de noche' },
+		{ t: 'lleva', a: 'chelo' },
+		{ t: 'color', f: 'verde', n: 2 },
+		{ t: 'casaColor', f: 'verde', n: 6 },
+		{ t: 've', l: 'cerro', x: 5.2, z: -3.2, r: 1.8, de: [19, 4], que: 'Ve al mirador de noche' }
+	],
+	coral: [
+		{ t: 'lleva', a: 'berta' },
+		{ t: 'islita' },
+		{ t: 'lleva', a: 'tono' },
+		{ t: 'clase', c: 'luces', n: 5 },
+		{ t: 'gana', o: 'reparto', n: 2 }
+	]
+};
+export const HISTORIAS: Capitulo[] = Object.entries(PIDEN).flatMap(([de, l]) => l.map((pide, k): Capitulo => ({ id: `h-${de}-${k + 1}`, de, tipo: 'historia', cap: k + 1, titulo: '', antes: [], pide, dice: '', gracias: '', queda: '', paga: 60 + k * 25 })));
 export const CAPITULO = new Map(HISTORIAS.map((c) => [c.id, c]));
 export const capitulosDe = (de: string) => HISTORIAS.filter((c) => c.de === de);
-/** El capítulo que toca con alguien, si ya hay confianza. */
-export function capituloDe(de: string, vistos: string[], puntos: number): Capitulo | null { const c = capitulosDe(de).find((q) => !vistos.includes(q.id)); return c && puntos >= PIDE_CAP[c.cap - 1] ? c : null; }
+/** El capítulo que toca con alguien, si ya hay confianza y ya llegó lo que cuenta. */
+export function capituloDe(de: string, vistos: string[], puntos: number): Capitulo | null { const c = capitulosDe(de).find((q) => !vistos.includes(q.id)); return c && c.titulo && puntos >= PIDE_CAP[c.cap - 1] ? c : null; }

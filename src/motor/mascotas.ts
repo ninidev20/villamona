@@ -1,5 +1,5 @@
 // Las mascotas, moldeadas con código, y cómo se mueven. El frente es +Z. Doce huesos, como las personas.
-import { EN_CABEZA, EN_CUELLO, EN_LOMO, type Percha } from './adornos2';
+import { EN_CABEZA, EN_CUELLO, EN_LOMO, type Percha } from './percha';
 import { Forma, P, type Color } from './forma';
 import { T } from './losas';
 import { giroXYZ, por } from './mates';

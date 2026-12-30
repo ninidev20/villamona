@@ -173,7 +173,36 @@ export const PRENDAS: Prenda[] = [
 	p('mano', 'gatoP', 'Gatito de peluche', 85, 0xe08a1e, 0xfff6e6, 'juguete', { para: ['sueno', 'dulce'] }),
 	p('mano', 'libroM', 'Libro favorito', 50, 0x148a94, 0xffcf5a, 'juguete'),
 	p('mano', 'algodonM', 'Algodón de azúcar', 35, 0xffc2cf, 0xaddcff, 'comida', { para: ['dulce'] }),
-	p('mano', 'girasolM', 'Girasol', 45, 0xffb52e, 0x7d4c33, 'flores', { para: ['campo'] })
+	p('mano', 'girasolM', 'Girasol', 45, 0xffb52e, 0x7d4c33, 'flores', { para: ['campo'] }),
+	// ── «Campo y dulces sueños» ──
+	p('arriba', 'granjera', 'Vestido de granjera', 210, 0xef3f6b, 0xfff6e6, 'vestido', { d: 'cuadros', entero: true, para: ['campo', 'dulce'] }),
+	p('arriba', 'tirantesC', 'Camisa con tirantes', 120, 0xfff6e6, 0xb97a45, 'camisa', { d: 'cuadros', para: ['campo'] }),
+	p('arriba', 'vaquitaO', 'Traje de vaquita', 260, 0xfff6e6, 0x4b3a45, 'pijama', { entero: true, para: ['campo', 'fantasia'] }),
+	p('arriba', 'conejoP', 'Pijama de conejito', 250, 0xffc2cf, 0xfff6e6, 'pijama', { entero: true, para: ['sueno', 'fantasia'] }),
+	p('arriba', 'mameluco', 'Pijama con botones', 130, 0xdcc3ff, 0xfff6e6, 'pijama', { d: 'corazones', entero: true, para: ['sueno'] }),
+	p('arriba', 'nubeS', 'Suéter de nube', 150, 0x8fc4f2, 0xffffff, 'sueter', { para: ['frio', 'sueno'] }),
+	p('arriba', 'encaje', 'Blusa de encaje', 130, 0xfff0d6, 0xffffff, 'blusa', { para: ['gala', 'campo'] }),
+	p('arriba', 'nocheE', 'Vestido de estrellas', 320, 0x3a3f8f, 0xffe08a, 'vestido', { entero: true, para: ['gala', 'fantasia', 'sueno'] }),
+	p('abajo', 'tutuF', 'Tutú', 140, 0xffc2cf, 0xff7fa4, 'falda', { para: ['gala', 'dulce', 'fantasia'] }),
+	p('abajo', 'faldaV', 'Falda larga de vuelos', 170, 0xa57be8, 0xfff6e6, 'falda', { d: 'flores', para: ['campo', 'gala'] }),
+	p('zapatos', 'vaquitaB', 'Botas de vaquita', 130, 0xfff6e6, 0x4b3a45, 'botas', { para: ['campo'] }),
+	p('zapatos', 'florS', 'Sandalias de flor', 80, 0xff7fa4, 0xb97a45, 'zapatillas', { para: ['playa', 'campo'] }),
+	p('zapatos', 'nubesZ', 'Pantuflas de nube', 90, 0xffffff, 0xff9db8, 'zapatillas', { para: ['sueno'] }),
+	p('cabeza', 'vacaG', 'Gorro de vaquita', 130, 0xfff6e6, 0x4b3a45, 'gorro', { para: ['campo', 'fantasia'] }),
+	p('cabeza', 'pollitoG', 'Gorro de pollito', 120, 0xffd957, 0xff9a3c, 'gorro', { para: ['campo', 'dulce'] }),
+	p('cabeza', 'pamela', 'Pamela con flores', 150, 0xf2e3c4, 0xef3f6b, 'sombrero', { para: ['campo', 'gala', 'playa'] }),
+	p('cabeza', 'lunaD', 'Diadema de luna', 160, 0x3a3f8f, 0xffe08a, 'reina', { para: ['gala', 'fantasia', 'sueno'] }),
+	p('cabeza', 'zanahoriaH', 'Ganchos de zanahoria', 50, 0xff8a3c, 0x3f9d57, 'lazo', { para: ['campo', 'dulce'] }),
+	p('cabeza', 'antifaz', 'Antifaz de dormir', 60, 0xffc2cf, 0xa57be8, 'lazo', { para: ['sueno'] }),
+	p('lentes', 'florL', 'Lentes de flor', 85, 0xffffff, 0xffcf5a, 'lentes', { para: ['campo', 'dulce'] }),
+	p('espalda', 'cosecha', 'Cesta de la cosecha', 140, 0xe0b878, 0x8a5233, 'mochila', { para: ['campo'] }),
+	p('espalda', 'dragonA', 'Alas de dragón', 240, 0x6cbb58, 0xffd98a, 'alas', { para: ['fantasia'] }),
+	p('espalda', 'almohadaE', 'Almohada a la espalda', 110, 0xaddcff, 0xffe08a, 'mochila', { para: ['sueno'] }),
+	p('mano', 'regaderaM', 'Regadera', 55, 0x57a8f0, 0xffcf5a, 'juguete', { para: ['campo'] }),
+	p('mano', 'pollitoM', 'Pollito', 70, 0xffd957, 0xff9a3c, 'juguete', { para: ['campo', 'dulce'] }),
+	p('mano', 'zanahoriaM', 'Zanahoria', 30, 0xff8a3c, 0x3f9d57, 'comida', { para: ['campo'] }),
+	p('mano', 'farolM', 'Farolito', 90, 0x4b4360, 0xffe08a, 'juguete', { para: ['sueno', 'fantasia'] }),
+	p('mano', 'molinilloM', 'Molinillo', 45, 0xef3f6b, 0x35c3b8, 'juguete', { para: ['dulce', 'playa'] })
 ];
 export const PRENDA = new Map(PRENDAS.map((q) => [q.id, q]));
 /** Los peinados. Los que tienen precio se estrenan en la peluquería y desde ahí son tuyos. */
