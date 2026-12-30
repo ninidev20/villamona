@@ -1,5 +1,8 @@
 // Todo el sonido se fabrica aquí mismo, sin descargar nada: golpecitos de marimba y siete canciones cortas.
+// Los discos que se pueden escoger traen su propia banda y llegan aparte (discos.ts).
+import type { Musica } from '../nucleo/musica';
 import { CANCIONES, type Pieza } from './canciones';
+import type { Armado, Banda, Disco } from './discos';
 type Tono = OscillatorType;
 export type Son = 'toque' | 'pon' | 'quita' | 'gira' | 'pinta' | 'viste' | 'moneda' | 'no' | 'puerta' | 'paso' | 'habla' | 'logro' | 'agua' | 'llega' | 'raspa' | 'pica' | 'carrete' | 'zas' | 'lanza' | 'foto' | 'tijera' | 'timbre' | 'choque' | 'cuerda' | 'bocina';
 export class Sonido {
@@ -17,7 +20,7 @@ export class Sonido {
 			this.sig = c.currentTime + 0.4; this.reloj = window.setInterval(() => this.tocar(), 180);
 		} catch { this.c = null; }
 	}
-	ajustar() { if (!this.c || this.cambio) return; const t = this.c.currentTime; this.ef.gain.setTargetAtTime(this.volumen * 0.6, t, 0.05); this.mu.gain.setTargetAtTime(this.musica * (this.radio ? 0.42 : 0.24), t, 0.3); }
+	ajustar() { if (!this.c) return; const t = this.c.currentTime; this.ef.gain.setTargetAtTime(this.volumen * 0.6, t, 0.05); this.mu.gain.setTargetAtTime(this.musica * (this.radio ? 0.42 : 0.24), t, 0.3); }
 	ponerRadio(si: boolean) { if (si !== this.radio) { this.radio = si; this.ajustar(); } }
 	private agua: GainNode | null = null; private moja = -1;
 	/** Un rumor de lluvia, de 0 a 1. */
@@ -69,31 +72,45 @@ export class Sonido {
 			case 'llega': [659, 880, 1109].forEach((f, i) => m(f, i * 0.07, 0.35)); break;
 		}
 	}
-	private pieza: Pieza = 'casa'; private cambio = 0;
-	/** Cambia de canción: la de ahora se apaga, y la otra entra desde el principio. */
-	poner(q: Pieza) { if (q === this.pieza || this.cambio) return; if (!this.c || this.musica <= 0) { this.pieza = q; this.paso = 0; return; } const t = this.c.currentTime; this.mu.gain.cancelScheduledValues(t); this.mu.gain.setTargetAtTime(0, t, 0.22); this.cambio = window.setTimeout(() => { this.cambio = 0; this.pieza = q; this.paso = 0; if (this.c) this.sig = Math.max(this.sig, this.c.currentTime + 0.1); this.ajustar(); }, 900); }
+	private pieza: Pieza = 'casa'; private va = ''; private pista!: GainNode; private banda: Banda | null = null; private disco: [Disco, Armado] | null = null;
+	/** Los discos: nulo mientras llegan, falso si no llegaron. */
+	discos: typeof import('./discos') | null | false = null;
+	/** Lo que escogió, y lo que está oyendo antes de escoger. */
+	elige: Musica = 'auto'; prueba: Musica | null = null;
+	/** La canción que va con el sitio y la hora. Solo se oye si no se escogió otra. */
+	poner(q: Pieza) { this.pieza = q; }
+	/** Lo que tiene que sonar ahora mismo. Vacío es silencio: así lo pidió, o el disco todavía no llega. */
+	private get toca(): string { const q = this.prueba ?? this.elige; if (q === 'auto') return this.pieza; if (q === 'nada') return ''; return q in CANCIONES ? q : this.discos ? q : this.discos === false ? this.pieza : ''; }
+	/** Pasa a otra canción: la de ahora se apaga, y la nueva entra desde el principio. Al probar, el cambio es enseguida. */
+	private pasar(q: string) {
+		const c = this.c!, t = c.currentTime, ya = this.prueba !== null; if (this.pista) { const p = this.pista, b = this.banda; p.gain.setTargetAtTime(0, t, ya ? 0.05 : 0.22); setTimeout(() => { p.disconnect(); b?.cerrar(); }, 1400); }
+		const espera = this.va ? (ya ? 0.22 : 0.9) : 0.1; this.va = q; this.paso = 0; this.sig = t + espera; this.pista = c.createGain(); this.pista.connect(this.mu); this.banda = null; this.disco = null;
+		const d = this.discos ? this.discos.DISCO.get(q) : undefined; if (d && this.discos) { this.disco = [d, this.discos.armar(d)]; this.banda = new this.discos.Banda(c, this.pista); this.banda.pon(d); }
+	}
 	/** Agenda lo que viene en el próximo medio segundo. */
 	private tocar() {
 		const c = this.c!;
 		if (this.musica <= 0 || c.state !== 'running') { this.sig = c.currentTime + 0.2; return; }
-		const q = CANCIONES[this.pieza], N = 60 / q.golpes / 2, k = q.suave, hz = (n: number) => 440 * 2 ** ((n - 69) / 12), noche = q.ritmo === 'grillos';
+		const va = this.toca; if (va !== this.va) this.pasar(va); if (!va) return;
 		if (this.sig < c.currentTime - 1) this.sig = c.currentTime + 0.1;
+		if (this.disco) { const [d, a] = this.disco, h = d.hamaca ?? 0; while (this.sig < c.currentTime + 0.5) { const p = this.paso % a.pasos.length, t = this.sig + (p % 2 ? a.N * h : 0); for (const g of a.pasos[p]) this.banda!.toca(g, t, a.N); this.sig += a.N; this.paso++; } return; }
+		const q = CANCIONES[va as Pieza], N = 60 / q.golpes / 2, k = q.suave, hz = (n: number) => 440 * 2 ** ((n - 69) / 12), noche = q.ritmo === 'grillos';
 		while (this.sig < c.currentTime + 0.5) {
 			const p = this.paso % 64, a = q.acordes[Math.floor(p / 8) % 4], t = this.sig + (p % 2 ? N * q.hamaca : 0), vuelta = Math.floor(this.paso / 64) % 3, n = q.canta[p];
 			if (q.ritmo === 'maraca' || q.ritmo === 'tambor') {
-				if (p % 8 === 0 || p % 8 === 3 || p % 8 === 6) this.nota(hz(a[0] - 12), t, 0.34, 0.5 * k, 'sine', this.mu);
-				if (p % 4 === 2 || p % 8 === 5) for (const m of a.slice(1)) this.madera(hz(m), t, 0.13 * k, this.mu);
-				if (p % 2) this.soplo(t, 0.04, 6500, 0.05, this.mu);
-				if (q.ritmo === 'tambor') { if (p % 8 === 0 || p % 8 === 3 || p % 8 === 4 || p % 8 === 6) this.nota(p % 8 === 4 ? 210 : 150, t, 0.13, 0.42, 'sine', this.mu, p % 8 === 4 ? 120 : 70); if (p % 4 === 2) this.soplo(t, 0.07, 1900, 0.16, this.mu); }
+				if (p % 8 === 0 || p % 8 === 3 || p % 8 === 6) this.nota(hz(a[0] - 12), t, 0.34, 0.5 * k, 'sine', this.pista);
+				if (p % 4 === 2 || p % 8 === 5) for (const m of a.slice(1)) this.madera(hz(m), t, 0.13 * k, this.pista);
+				if (p % 2) this.soplo(t, 0.04, 6500, 0.05, this.pista);
+				if (q.ritmo === 'tambor') { if (p % 8 === 0 || p % 8 === 3 || p % 8 === 4 || p % 8 === 6) this.nota(p % 8 === 4 ? 210 : 150, t, 0.13, 0.42, 'sine', this.pista, p % 8 === 4 ? 120 : 70); if (p % 4 === 2) this.soplo(t, 0.07, 1900, 0.16, this.pista); }
 			} else {
 				// Las tranquilas: el acorde se abre nota por nota.
-				if (p % 8 === 0) this.nota(hz(a[0] - 12), t, N * 7, 0.34 * k, 'sine', this.mu);
-				if (p % 2 === 0) { const m = a[1 + ((p / 2) % 3)]; this.nota(hz(m), t, N * 3, 0.13 * k, 'triangle', this.mu); }
-				if (noche && (p % 16 === 5 || p % 16 === 6)) for (const d of [0, 0.05, 0.1]) this.nota(4300, t + d, 0.03, 0.012, 'sine', this.mu);
+				if (p % 8 === 0) this.nota(hz(a[0] - 12), t, N * 7, 0.34 * k, 'sine', this.pista);
+				if (p % 2 === 0) { const m = a[1 + ((p / 2) % 3)]; this.nota(hz(m), t, N * 3, 0.13 * k, 'triangle', this.pista); }
+				if (noche && (p % 16 === 5 || p % 16 === 6)) for (const d of [0, 0.05, 0.1]) this.nota(4300, t + d, 0.03, 0.012, 'sine', this.pista);
 			}
-			if (n && vuelta !== 2) { const f = hz(n + (q.octava && vuelta === 1 && p > 31 ? 12 : 0)); if (q.ritmo === 'maraca' || q.ritmo === 'tambor') this.madera(f, t, 0.34 * k, this.mu); else { this.nota(f, t, N * 4, 0.26 * k, 'sine', this.mu); this.nota(f * 2, t, N * 2, 0.05 * k, 'sine', this.mu); } }
+			if (n && vuelta !== 2) { const f = hz(n + (q.octava && vuelta === 1 && p > 31 ? 12 : 0)); if (q.ritmo === 'maraca' || q.ritmo === 'tambor') this.madera(f, t, 0.34 * k, this.pista); else { this.nota(f, t, N * 4, 0.26 * k, 'sine', this.pista); this.nota(f * 2, t, N * 2, 0.05 * k, 'sine', this.pista); } }
 			this.sig += N; this.paso++;
 		}
 	}
-	cerrar() { clearInterval(this.reloj); clearTimeout(this.cambio); void this.c?.close(); this.c = null; }
+	cerrar() { clearInterval(this.reloj); void this.c?.close(); this.c = null; }
 }
