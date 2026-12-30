@@ -24,7 +24,7 @@ jobs:
   # El juego compilado con sus salas, en los tres motores que usa la gente.
   navegadores:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
@@ -39,9 +39,12 @@ jobs:
           node-version: 22
       - run: bun install --frozen-lockfile
       - run: VITE_SALAS=http://localhost:4181 VITE_DEMO=1 VITE_IDIOMAS=1 VITE_VENTA=1 bunx vite build --outDir dist-sala
+      # Como sale en la web, con sus pedazos aparte.
+      - run: bun run build:cf
       - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.66.1 && npx playwright install --with-deps ${{ matrix.navegador }}
       - run: |
           PORT=4181 DIST=dist-sala bun servidor/local.ts &
+          PORT=4182 DIST=.cloudflare/output/v1/workers/default/assets bun servidor/local.ts &
           sleep 2
           PLAYWRIGHT_EN=/tmp/pw/x.js xvfb-run -a node herramientas/navegadores.mjs ${{ matrix.navegador }} http://localhost:4181/ fotos
       - uses: actions/upload-artifact@v6
