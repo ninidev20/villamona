@@ -101,8 +101,8 @@ try {
 		await p.addInitScript(() => { if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: 'Lola', guia: 4, dinero: 777, regalos: { n: 1, dia: '2099-01-01' } })); }); await p.goto(url); await p.waitForFunction(() => sessionStorage.getItem('nini.casas.renueva') && window.villa?.mundo, null, { timeout: 45000 }); mal.splice(n);
 		if (veces !== 2 || (await p.evaluate(() => villa.p.dinero)) !== 777) mal.push(`versión nueva: se abrió ${veces} veces`); else cuenta('versión nueva: la página vieja se abre de nuevo sola'); await c.close();
 	}
-	// La granja, jugada de verdad: se llega por el mapa, se siembra, se riega, se cosecha, se vende y se trae una gallina.
-	if (enCasa) {
+	// La granja, jugada de verdad: se llega por el mapa, se siembra, se riega, se cosecha, se vende y se trae una gallina. También en vivo.
+	{
 		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola'), a = (id) => p.evaluate((id) => { const c = villa.cosas().find((e) => e.id === id); if (c) { villa.yo.x = c.x; villa.yo.z = c.z + (id.startsWith('ca:') ? 0.75 : 0.4); villa.ruta = []; } return !!c; }, id), usa = (t) => p.locator('.usar', { hasText: t }).click({ timeout: 20000 });
 		await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 30000 }); await p.waitForFunction(() => !(villa.cambioLugar > 0)); await p.evaluate(() => { villa.p.dinero = 200; villa.ir('granja'); }); await p.waitForFunction(() => villa.lugar === 'granja' && villa.finca, null, { timeout: 30000 }); await p.waitForTimeout(2500); await p.evaluate(() => { villa.fiesta = null; if (villa.panel) villa.cerrar(); });
 		await a('ca:0'); await usa('Sembrar lechuga'); await a('ca:0'); await usa('Regar'); await p.evaluate(() => { villa.p.granja.camas[0].c = 99; }); await a('ca:0'); await usa('Cosechar lechugas'); const tuvo = await p.evaluate(() => villa.p.granja.cesta.lechuga);
