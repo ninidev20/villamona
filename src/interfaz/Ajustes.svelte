@@ -8,6 +8,7 @@
 	import Cuenta from './Cuenta.svelte';
 	import Recreo from './Recreo.svelte';
 	import Icono from './Icono.svelte';
+	import { nombreDe } from './musicas';
 	let { j }: { j: Juego } = $props();
 	let cambia = $state(''), nombre = $state('');
 	const ponNombre = (n: string) => { if (j.llamarse(n)) { nombre = ''; j.decir(`Listo: ahora te llamas ${j.p.nombre}`); } };
@@ -28,6 +29,7 @@
 		{#if j.nombreCuenta && j.nombreCuenta !== j.p.nombre}<div class="fila cuenta-n"><button class="boton chico" onclick={() => ponNombre(j.nombreCuenta)}>Usar el de mi cuenta: {j.nombreCuenta}</button></div>{/if}
 		<label>Sonidos<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.sonido} oninput={(e) => vol('sonido', +e.currentTarget.value)} /></label>
 		<label>Música<input type="range" min="0" max="1" step="0.05" value={j.p.ajustes.musica} oninput={(e) => vol('musica', +e.currentTarget.value)} /></label>
+		<div class="fila"><button class="boton chico" onclick={() => (j.panel = 'musica')}><Icono n="musica" t={20} a="#ff86ad" />{nombreDe(j.p.ajustes.disco)}</button><span class="nota">Toca para escoger otra.</span></div>
 		<h3>Gráficos</h3><div class="fila">{#each [['auto', 'Automático'], ['alta', 'Más bonito'], ['baja', 'Más liviano']] as const as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.calidad === k} onclick={() => j.ponerCalidad(k)}>{n}</button>{/each}</div>
 		<h3>Letra</h3><div class="fila">{#each LETRA as [k, n] (k)}<button class="boton chico" class:puesto={j.p.ajustes.letra === k} onclick={() => pon('letra', k)}>{n}</button>{/each}</div>
 		<h3>Colores</h3><div class="fila"><button class="boton chico" class:puesto={!j.p.ajustes.nombres} onclick={() => pon('nombres', false)}>Solos</button><button class="boton chico" class:puesto={j.p.ajustes.nombres} onclick={() => pon('nombres', true)}>Con su nombre</button></div>

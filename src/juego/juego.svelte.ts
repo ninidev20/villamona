@@ -68,7 +68,7 @@ export type Lugar = Fuera | 'casa' | 'muebleria' | 'ropa' | Interior;
 interface Vive { a: Actor; ruta: number; espera: number; lugar: Lugar; p: Puesto; camino: [number, number][]; sale: boolean; seco: boolean }
 /** Algo que sale en el mapa. */
 export interface Senal { id: string; tipo: 'yo' | 'amigo' | 'vecino' | 'sitio'; nombre: string; dice: string; b: Fuera; x: number; z: number; icono?: string; aspecto?: Aspecto; /** Tiene algo para ti. */ llama: boolean }
-export type Panel = 'edificio' | 'trabajo' | '' | 'vestir' | 'decorar' | 'muebleria' | 'charla' | 'ajustes' | 'amigos' | 'persona' | 'gestos' | 'casas' | 'foto' | 'pasarela' | 'garaje' | 'diario' | 'mascotas' | 'mapa' | 'regalo' | 'regalos' | 'dupla' | 'granja';
+export type Panel = 'edificio' | 'trabajo' | '' | 'vestir' | 'decorar' | 'muebleria' | 'charla' | 'ajustes' | 'amigos' | 'persona' | 'gestos' | 'casas' | 'foto' | 'pasarela' | 'garaje' | 'diario' | 'mascotas' | 'mapa' | 'regalo' | 'regalos' | 'dupla' | 'granja' | 'musica';
 export interface Cerca { id: string; texto: string; x: number; y: number; z: number; r: number; hace: () => void; /** Se toca con el dedo, pero no sale en el botón. */ callado?: boolean }
 /** Los trabajos que pasan en un barrio de verdad: si estás en otro lado, te llevan. */
 const LUGAR_DE: Partial<Record<Oficio, Fuera>> = { raspados: 'calle', pesca: 'calle', pintura: 'calle', cafe: 'centro', bano: 'cerro' };
@@ -242,7 +242,7 @@ export class Juego {
 		this.tactil = matchMedia('(pointer: coarse)').matches;
 		this.nivel = this.p.ajustes.calidad === 'auto' ? calidadInicial(gpu, this.tactil, navigator.hardwareConcurrency || 4) : this.p.ajustes.calidad;
 		this.pintor.sombras(this.nivel === 'alta' ? 2048 : this.nivel === 'media' ? 1536 : 1024);
-		this.sonido.volumen = this.p.ajustes.sonido; this.sonido.musica = this.p.ajustes.musica; this.decoran = this.p.ajustes.decoran;
+		this.sonido.volumen = this.p.ajustes.sonido; this.sonido.musica = this.p.ajustes.musica; this.sonido.elige = this.p.ajustes.disco; this.decoran = this.p.ajustes.decoran;
 		this.ropero = new Vestidor(this.pintor);
 		this.yo = new Actor(this.ropero, $state.snapshot(this.p.aspecto), this.p.nombre);
 		const fig = (m: Malla, t: (Parameters<typeof tintas>[0])[number][] = []): Figura => ({ malla: m, huesos: uno(), tintas: tintas(t) });
@@ -554,6 +554,7 @@ export class Juego {
 			if (m.usa === 'ropero' || m.usa === 'espejo') c(`o:${o.n}`, 'Vestirme', o.x, m.h * 0.6, o.z, r, () => this.vestir('vestir'));
 			else if (m.asientos) m.asientos.forEach(([ax, az, ay, ag], i) => { const [x, z] = giro(ax, az); if (!this.sentadoAhi(x, z)) c(`o:${o.n}:${i}`, 'Sentarme', x, ay + 0.2, z, 0.75, () => this.sentarse(x, ay - 0.0, z, g + ag)); });
 			else if (m.cama && !this.deVisitaFuera) { const [x, z] = giro(0, m.almohada ?? -0.53); c(`o:${o.n}`, 'Dormir hasta mañana', px, 0.5, pz, 0.8, () => { this.sentarse(x, m.cama!, z, g, true); setTimeout(() => { this.negro = true; setTimeout(() => { if (this.p.hora > 7.2) this.p.dia++; this.p.hora = 7.2; this.negro = false; for (const q of this.vecinos.values()) { q.p = this.puesto(q); this.asentar(q); } this.amanece(); }, 700); }, 900); }); }
+			else if (m.usa === 'musica') c(`o:${o.n}`, o.on ? 'Apagar' : 'Poner música', o.x, y + m.h * 0.6, o.z, r + 0.15, () => { if (!this.puedoDecorar) return; const on = !o.on; this.cambiar({ t: 'pon', o: { ...$state.snapshot(o), on } }, false); this.sonido.son('toque'); if (on) this.panel = 'musica'; });
 			else if (m.luz || m.usa) c(`o:${o.n}`, o.on ? 'Apagar' : 'Encender', o.x, y + m.h * 0.6, o.z, r + 0.15, () => { if (this.puedoDecorar) { this.cambiar({ t: 'pon', o: { ...$state.snapshot(o), on: !o.on } }, false); this.sonido.son('toque'); } });
 		}
 		return l;
@@ -704,7 +705,7 @@ export class Juego {
 	/** Las ventanas (mapa, tienda, decorar…), cuando ya llegaron. */
 	ventanas: typeof import('../interfaz/paneles') | null = $state.raw(null);
 	private traeV: Promise<void> | null = null;
-	traerVentanas(): Promise<void> { return (this.traeV ??= import('../interfaz/paneles').then((m) => { this.ventanas = m; }, () => { this.traeV = null; if (this.panel || this.vende) { this.panel = ''; this.vende = null; this.decir('No llegó esa ventana. Revisa tu conexión'); } })); }
+	traerVentanas(): Promise<void> { return (this.traeV ??= import('../interfaz/paneles').then((m) => { this.ventanas = m; this.sonido.discos = m.discos; }, () => { this.traeV = null; this.sonido.discos ??= false; if (this.panel || this.vende) { this.panel = ''; this.vende = null; this.decir('No llegó esa ventana. Revisa tu conexión'); } })); }
 	/** Los trabajos, cuando ya llegaron. */
 	oficios: typeof import('./oficios/todos') | null = $state.raw(null);
 	private trae: Promise<void> | null = null;
