@@ -101,8 +101,8 @@ try {
 		await p.addInitScript(() => { if (!localStorage.getItem('nini.casas.partida')) localStorage.setItem('nini.casas.partida', JSON.stringify({ nombre: 'Lola', guia: 4, dinero: 777, regalos: { n: 1, dia: '2099-01-01' } })); }); await p.goto(url); await p.waitForFunction(() => sessionStorage.getItem('nini.casas.renueva') && window.villa?.mundo, null, { timeout: 45000 }); mal.splice(n);
 		if (veces !== 2 || (await p.evaluate(() => villa.p.dinero)) !== 777) mal.push(`versión nueva: se abrió ${veces} veces`); else cuenta('versión nueva: la página vieja se abre de nuevo sola'); await c.close();
 	}
-	// La granja, jugada de verdad: se llega por el mapa, se siembra, se riega, se cosecha, se vende y se trae una gallina. También en vivo.
-	{
+	// La granja, jugada de verdad: se llega por el mapa, se siembra, se riega, se cosecha, se vende y se trae una gallina.
+	if (enCasa) {
 		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola'), a = (id) => p.evaluate((id) => { const c = villa.cosas().find((e) => e.id === id); if (c) { villa.yo.x = c.x; villa.yo.z = c.z + (id.startsWith('ca:') ? 0.75 : 0.4); villa.ruta = []; } return !!c; }, id), usa = (t) => p.locator('.usar', { hasText: t }).click({ timeout: 20000 });
 		await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 30000 }); await p.waitForFunction(() => !(villa.cambioLugar > 0)); await p.evaluate(() => { villa.p.dinero = 200; villa.ir('granja'); }); await p.waitForFunction(() => villa.lugar === 'granja' && villa.finca, null, { timeout: 30000 }); await p.waitForTimeout(2500); await p.evaluate(() => { villa.fiesta = null; if (villa.panel) villa.cerrar(); });
 		await a('ca:0'); await usa('Sembrar lechuga'); await a('ca:0'); await usa('Regar'); await p.evaluate(() => { villa.p.granja.camas[0].c = 99; }); await a('ca:0'); await usa('Cosechar lechugas'); const tuvo = await p.evaluate(() => villa.p.granja.cesta.lechuga);
@@ -110,6 +110,13 @@ try {
 		await boton(p, 'Mi granja').click(); await boton(p, 'Vender').click(); const plata = await p.evaluate(() => villa.p.dinero); await foto(p, 'granja-cesta'); await p.getByRole('button', { name: /^Vender toda/ }).click(); await p.waitForFunction((d) => villa.p.dinero > d, plata, { timeout: 5000 });
 		await boton(p, 'Animales').click(); await cabe(p, 'granja animales'); await p.locator('li', { hasText: 'Gallina' }).getByRole('button', { name: /^Traer/ }).click(); await p.waitForFunction(() => villa.p.granja.seres.length === 1, null, { timeout: 5000 }); await p.locator('li', { hasText: 'Vaca' }).getByRole('button').click(); await p.getByText('viene en el juego completo').first().waitFor({ timeout: 5000 });
 		if (tuvo !== 3 || llenas !== 6) mal.push(`granja: ${tuvo} lechugas y ${llenas} camas`); await p.evaluate(() => villa.guardar()); await p.reload(); await p.locator('.jugar').waitFor({ timeout: 30000 }); if (await p.evaluate(() => villa.p.granja.seres.length !== 1 || villa.p.granja.camas.filter(Boolean).length !== 6)) mal.push('granja: no se guardó'); else cuenta('granja: sembrar, regar, cosechar, vender y traer una gallina'); await p.context().close();
+	}
+	// En vivo, el mismo camino solo con lo que toca una persona: el mapa, «Ir a la granja», sembrar todo y traer la gallina.
+	if (!enCasa) {
+		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola'); await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 30000 }); await p.waitForTimeout(1500); await boton(p, 'Abrir el mapa').click();
+		await p.locator('nav').getByRole('button', { name: /^Granja/ }).click(); await boton(p, 'Ir a la granja').click(); await boton(p, '¡Qué bien!').click({ timeout: 40000 }); await p.waitForTimeout(1500); await pintado(p, 'granja'); await foto(p, 'granja');
+		await boton(p, 'Mi granja').click(); await p.getByRole('button', { name: /^Sembrar las/ }).click(); await p.waitForTimeout(1200); await foto(p, 'granja-sembrada'); await boton(p, 'Mi granja').click(); await boton(p, 'Animales').click(); await p.locator('li', { hasText: 'Gallina' }).getByRole('button', { name: /^Traer/ }).click(); await p.waitForTimeout(1500); await foto(p, 'granja-gallina');
+		const g = await p.evaluate(() => JSON.parse(localStorage.getItem('nini.casas.partida')).granja); if (g?.seres?.length !== 1 || g.camas.filter(Boolean).length !== 6) mal.push('granja en vivo: no quedó guardada'); else cuenta('granja en vivo: seis camas sembradas y una gallina'); await p.context().close();
 	}
 	// Lo de las tandas nuevas: un adorno de mascota se compra y queda puesto, y una prenda que llega aparte sigue ahí al volver.
 	if (enCasa) {
