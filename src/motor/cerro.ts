@@ -130,7 +130,7 @@ export function cabana(): Forma {
 	return f;
 }
 /** El bote de vivir: su frente mira al brazo del muelle. */
-export function boteCasa(): Forma {
+export function boteCasa(alta = false): Forma {
 	const f = new Forma(), t: Traje = { pared: P(1), techo: P(2), puerta: P(3), borde: CR, persiana: P(3) };
 	// Casco.
 	f.tela(T.tablon, 32, () => { f.cojin(0, 0.1, -1.95, 5.1, 0.9, 3.7, t.techo, 0.35, 4); }); f.tela(T.madera, 32, () => { f.cojin(0, 0.56, -1.95, 5.3, 0.12, 3.9, CR, 0.055, 2); }); f.tela(T.tablas, 32, () => f.tabla(0, 0.63, -1.95, 5.1, 0.02, 3.7, 0xdba869));
@@ -140,9 +140,19 @@ export function boteCasa(): Forma {
 	// Barandas, salvavidas, matas en el techo, banderines y una sombrilla.
 	f.tela(T.madera, 32, () => { for (const [x0, x1] of [[-2.45, -1.05], [0.2, 2.45]]) { for (let k = 0; k <= 3; k++) f.palo([x0 + ((x1 - x0) * k) / 3, 0.6, -0.18], [x0 + ((x1 - x0) * k) / 3, 1.08, -0.18], 0.03, CR, 7); f.palo([x0, 1.08, -0.18], [x1, 1.08, -0.18], 0.035, CR, 7); } f.palo([2.45, 1.08, -0.18], [2.45, 1.08, -3.6], 0.035, CR, 7); for (let k = 1; k < 4; k++) f.palo([2.45, 0.6, -0.18 - k * 1.1], [2.45, 1.08, -0.18 - k * 1.1], 0.03, CR, 7); });
 	f.en(1.2, 0.86, -0.12, Math.PI / 2, 0, 0, () => { const p: [number, number][] = []; for (let k = 0; k <= 8; k++) { const q = (k / 8) * 6.283; p.push([0.2 + Math.cos(q) * 0.06, Math.sin(q) * 0.06]); } f.torno(p, 0xef3f6b, 18); });
+	// Con segundo piso: el puente de mando y una cubierta con baranda.
+	if (alta) {
+		f.tela(T.tablon, 32, () => f.tabla(-1.05, 3.6, -2.15, 2.4, 1.75, 2.2, t.pared)); f.tela(T.madera, 32, () => { for (const s of [-1, 1]) f.caja(-1.05 + s * 1.18, 3.6, -1.04, 0.12, 1.75, 0.08, CR, 0.012); f.cojin(-1.05, 4.54, -2.05, 2.9, 0.14, 2.9, t.techo, 0.06, 2); f.cojin(-1.05, 4.62, -2.05, 2.6, 0.08, 2.6, CR, 0.03, 2); f.caja(-1.05, 3.28, -1.02, 2.2, 0.07, 0.12, CR, 0.012); f.caja(-1.05, 4.12, -1.02, 2.2, 0.07, 0.12, CR, 0.012); for (let k = 0; k <= 3; k++) f.caja(-2.1 + k * 0.7, 3.7, -1.02, 0.07, 0.84, 0.1, CR, 0.012); });
+		f.luce(0.5, () => f.tabla(-1.05, 3.7, -1.04, 2.1, 0.8, 0.02, P(7)));
+		f.tela(T.madera, 32, () => { const p = (x0: number, z0: number, x1: number, z1: number, n: number) => { for (let k = 0; k <= n; k++) f.palo([x0 + ((x1 - x0) * k) / n, 2.72, z0 + ((z1 - z0) * k) / n], [x0 + ((x1 - x0) * k) / n, 3.2, z0 + ((z1 - z0) * k) / n], 0.028, CR, 7); f.palo([x0, 3.2, z0], [x1, 3.2, z1], 0.034, CR, 7); }; p(-2.35, -0.42, 1.45, -0.42, 7); p(1.45, -0.42, 1.45, -3.55, 6); });
+		f.en(0.85, 2.74, -1.7, 0, 0, 0.06, () => { f.palo([0, 0, 0], [0, 1.7, 0], 0.028, CR, 8); for (let k = 0; k < 8; k++) f.torno([[0.66, 1.5], [0.4, 1.68], [0, 1.78]], k % 2 ? 0xfff6e6 : 0x35c3b8, 3, true, 1, 1, k / 8, 1 / 8); });
+	} else {
 	f.tela(T.grama, 32, () => { for (let k = 0; k < 6; k++) f.bola(-2.0 + k * 0.42, 2.92, -0.75, 0.24, [HO, HO2, 0x5fb457][k % 3], 0.9, 1, 9); }); f.tela(T.madera, 32, () => f.caja(-0.95, 2.8, -0.75, 2.6, 0.18, 0.4, MA, 0.02)); for (let k = 0; k < 8; k++) f.bola(-2.0 + k * 0.3, 3.08 + (k % 2) * 0.05, -0.58, 0.055, [0xff7fa4, 0xffd98a, 0xfff6e6][k % 3], 0.9, 1, 7);
+	}
 	f.en(1.95, 0.62, -1.6, 0, 0, 0.06, () => { f.palo([0, 0, 0], [0, 1.95, 0], 0.03, CR, 8); for (let k = 0; k < 8; k++) f.torno([[0.85, 1.72], [0.5, 1.93], [0, 2.04]], k % 2 ? 0xffd98a : 0xff7fa4, 3, true, 1, 1, k / 8, 1 / 8); });
+	f.en(0, alta ? 1.9 : 0, 0, 0, 0, 0, () => {
 	f.palo([-2.2, 2.7, -3.2], [-2.2, 4.1, -3.2], 0.035, CR, 8); { const i = f.v.length / 16; for (const s of [1, -1]) { const j = f.v.length / 16; for (const [x, y] of [[-2.17, 4.05], [-2.17, 3.65], [-1.55, 3.85]]) f.vert(x, y, -3.2 + s * 0.004, 0, 0, s, 0xef3f6b); f.i.push(...(s > 0 ? [j, j + 1, j + 2] : [j, j + 2, j + 1])); } void i; }
+	});
 	return f;
 }
 /** Una boya de la vuelta. */

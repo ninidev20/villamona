@@ -215,7 +215,7 @@ export class Juego {
 	/** Cómo se llaman los cuartos de este piso. */
 	get cuartos() { return cuartosDe(this.planta); }
 	private get escalera(): Objeto | undefined { return this.enCasa && this.hogar.arriba ? escaleraDe(this.hogar) : undefined; }
-	mallaCasa({ tipo: t, arriba }: PorDentroOFuera): Malla { const alta = !!arriba && (t === 'mar' || t === 'patio'), k = alta ? `${t}+` : t; let m = this.fachadas.get(k); if (!m) { m = t === 'apto' ? this.moldear((q) => q.torre()) : t === 'cabana' ? this.moldear((q) => q.cabana()) : t === 'bote' ? this.moldear((q) => q.boteCasa()) : this.pintor.malla(miCasa(t, alta)); this.fachadas.set(k, m); } return m; }
+	mallaCasa({ tipo: t, arriba }: PorDentroOFuera): Malla { const alta = !!arriba && (t === 'mar' || t === 'patio' || t === 'bote'), k = alta ? `${t}+` : t; let m = this.fachadas.get(k); if (!m) { m = t === 'apto' ? this.moldear((q) => q.torre()) : t === 'cabana' ? this.moldear((q) => q.cabana()) : t === 'bote' ? this.moldear((q) => q.boteCasa(alta)) : this.pintor.malla(miCasa(t, alta)); this.fachadas.set(k, m); } return m; }
 	/** El barrio donde estoy, o al que da la puerta de donde estoy. */
 	get afuera(): Fuera { return esFuera(this.lugar) ? this.lugar : esInterior(this.lugar) ? this.barrioDe(this.lugar) : !this.enCasa ? 'calle' : this.anfitrion || (this.enGrupo && !this.delBarrio && this.pueblo.otros.size) ? 'pueblito' : VIVIENDAS[this.hogar.tipo].barrio; }
 	/** Entré a mi casa por su barrio de siempre, y por ahí salgo. */
