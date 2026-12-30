@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
-	import { casaInicial, TIPOS, VIVIENDAS, type Vivienda } from '../nucleo/casa';
+	import { ALTOS, casaInicial, TIPOS, VIVIENDAS, type Vivienda } from '../nucleo/casa';
 	import { tieneCasa } from '../nucleo/partida';
 	import Icono from './Icono.svelte';
 	import Retrato from './Retrato.svelte';
@@ -13,7 +13,7 @@
 	<p class="nota">Cada casa se queda como la dejes. Lo que tengas guardado se va contigo.</p>
 	<div class="rueda lista">{#each TIPOS as t (t)}{@const v = VIVIENDAS[t]}{@const mia = tieneCasa(j.p, t)}{@const aqui = j.p.casa.tipo === t}
 		<article class:aqui><div class="foto"><Retrato pide={() => j.retratos.casa(t, { ...fachada(t) })} /></div><div class="dice"><h3>{v.nombre}</h3><p>{v.dice}</p>
-			{#if aqui}<span class="vive"><Icono n="visto" t={18} />Aquí vives</span>
+			{#if aqui}<span class="vive"><Icono n="visto" t={18} />Aquí vives</span>{#if ALTOS[t] && !j.ajena}{@const a = ALTOS[t]!}{#if j.p.casa.arriba}<p>Tiene segundo piso: {a.cuartos.join(', ').toLowerCase()}.</p>{:else}<p>Le cabe un segundo piso con escalera: {a.cuartos.join(', ').toLowerCase()}. Lo de abajo se queda como está.</p><button class="boton va" disabled={j.p.dinero < a.precio} onclick={() => void j.construirAltos()}>{#if a.precio}Construirlo <Icono n="moneda" t={22} o="#fff" />{a.precio}{:else}Abrir el segundo piso{/if}</button>{#if j.p.dinero < a.precio}<p class="nota">Te faltan {a.precio - j.p.dinero}.</p>{/if}{/if}{/if}
 			{:else if mia}<button class="boton mar" onclick={() => j.mudarme(t)}>Mudarme</button>
 			{:else if !j.vendeCasa(t)}<button class="boton" onclick={() => j.mudarme(t)}><Icono n="candado" t={20} />En el completo</button>
 			{:else if seguro === t}<div class="fila"><button class="boton va" onclick={() => { seguro = ''; j.mudarme(t); }}>Sí, comprar</button><button class="boton chico" onclick={() => (seguro = '')}>No</button></div>

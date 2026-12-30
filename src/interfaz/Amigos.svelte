@@ -12,7 +12,7 @@
 	async function copiar() { try { await navigator.clipboard.writeText(porEnlace ? enlace : j.sala!.codigo); copiado = true; setTimeout(() => (copiado = false), 2500); } catch { copiado = false; } }
 	function sacar(id: string) { if (echa !== id) { echa = id; return; } echa = ''; j.echar(id); }
 </script>
-{#snippet fiesta()}{#if j.lugar === 'casa' && !j.ajena}{#if j.juntos.aqui}<button class="boton chico" onclick={() => j.juntos.acabar()}>Terminar la fiesta</button>{:else}<button class="boton chico mar" onclick={() => { j.panel = ''; j.juntos.empezar(); }}><Icono n="estrella" t={18} />Hacer una fiesta con piñata</button>{/if}{/if}{/snippet}
+{#snippet fiesta()}{#if j.enCasa && !j.ajena}{#if j.juntos.aqui}<button class="boton chico" onclick={() => j.juntos.acabar()}>Terminar la fiesta</button>{:else}<button class="boton chico mar" onclick={() => { j.panel = ''; j.juntos.empezar(); }}><Icono n="estrella" t={18} />Hacer una fiesta con piñata</button>{/if}{/if}{/snippet}
 <div class="telon"><section class="cuadro" aria-label="Jugar con más gente">
 	<header><h2>{j.sala?.plaza ? 'La plaza' : j.enGrupo ? 'El pueblito' : j.sala ? 'Tu gente' : '¿Con quién juegas?'}</h2><button class="boton icono" aria-label="Cerrar" onclick={() => j.cerrar()}><Icono n="cerrar" t={20} /></button></header>
 	{#if j.sala?.plaza}

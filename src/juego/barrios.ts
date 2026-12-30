@@ -56,9 +56,9 @@ export const BARRIOS: Record<Fuera, FichaBarrio> = {
 	}
 };
 /** Pone en el plano del pueblito las viviendas que hay ahora: qué estorba, qué tapa la cámara y dónde se alumbra. */
-export function poblar(casas: (Vivienda | null)[]) {
+export function poblar(casas: ({ tipo: Vivienda; arriba?: unknown } | null)[]) {
 	const p = BARRIOS.pueblito; p.cajas = [...CAJAS4, ...deBanca(BANCAS4)]; p.altos = []; p.luces = [];
-	casas.forEach((t, k) => { const l = estorba(k, t ?? 'mar'); p.cajas.push(l[0]); if (!t) return; p.cajas.push(...l.slice(1)); p.altos.push([l[0][0], l[0][2], l[0][1], l[0][3], HUELLA[t][3]]); p.luces.push(enLote(k, 0, 1.6)); });
+	casas.forEach((c, k) => { const t = c?.tipo, l = estorba(k, t ?? 'mar'); p.cajas.push(l[0]); if (!t) return; p.cajas.push(...l.slice(1)); p.altos.push([l[0][0], l[0][2], l[0][1], l[0][3], c.arriba ? Math.max(6.4, HUELLA[t][3]) : HUELLA[t][3]]); p.luces.push(enLote(k, 0, 1.6)); });
 }
 poblar(LOTES4.map(() => null));
 /** El camino al pueblito sale de la calle, y solo existe mientras haya un grupo. */

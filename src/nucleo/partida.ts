@@ -1,6 +1,6 @@
 // La partida guardada: quién eres, qué tienes y tu casa. Se guarda en este aparato, sin cuenta.
 import { leerMusica, type Musica } from './musica';
-import { casaInicial, leerCasa, limpiarFotos, llevarCajas, nuevoObjeto, TOPE_FOTOS, VIVIENDAS, type Casa, type Vivienda } from './casa';
+import { ALTOS, construir, lugaresDeEscalera, casaInicial, leerCasa, limpiarFotos, llevarCajas, nuevoObjeto, TOPE_FOTOS, VIVIENDAS, type Casa, type Vivienda } from './casa';
 import { COLECCIONES, MUEBLE, type Coleccion } from './muebles';
 import { abierto } from './amistad';
 import { ASPECTO, leerAspecto, precioDe, PRENDA, SERVICIOS, type Aspecto } from './ropa';
@@ -188,7 +188,7 @@ export const tieneCasa = (p: Partida, t: Vivienda) => p.casa.tipo === t || p.otr
 /** Compra una vivienda y se muda. Devuelve si alcanzó. */
 export function comprarCasa(p: Partida, t: Vivienda): boolean {
 	if (tieneCasa(p, t) || p.dinero < VIVIENDAS[t].precio) return false;
-	p.dinero -= VIVIENDAS[t].precio; p.otras.push(casaInicial(p.yo, t));
+	p.dinero -= VIVIENDAS[t].precio; const nueva = casaInicial(p.yo, t); if (ALTOS[t]?.precio === 0) construir(nueva, lugaresDeEscalera(nueva)[0]); p.otras.push(nueva);
 	return mudarse(p, t);
 }
 /** Cambia de vivienda. La que deja queda tal cual y lo guardado se va con quien juega. */

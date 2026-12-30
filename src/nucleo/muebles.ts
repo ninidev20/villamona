@@ -98,6 +98,7 @@ export const MUEBLES: Mueble[] = [
 	m('pecera', 'Pecera', 'adornos', 110, 0.44, 0.44, 0.42, 0xff8a5c, 0x86cf5b, ['Pez', 'Algas'], { va: 'encima' }),
 	m('perchero', 'Perchero', 'adornos', 0, 1.5, 0.5, 1.25, 0xc9d3dc, 0xfff6e6, ['', ''], { fijo: true }),
 	m('mostrador', 'Mostrador', 'adornos', 0, 1.9, 0.6, 0.8, 0xdba869, 0xfff6e6, ['', ''], { fijo: true, tapa: 0.81 }),
+	m('gradas', 'Escalera', 'adornos', 0, 0.98, 2.95, 2.6, 0xdba869, 0xfff6e6, ['Madera', 'Baranda'], { fijo: true }),
 	m('tarima', 'Tarima', 'adornos', 0, 0.9, 0.9, 0.16, 0xfff6e6, 0xffb52e, ['', ''], { fijo: true }),
 	m('guitarra', 'Guitarra', 'adornos', 120, 0.46, 0.36, 1.05, 0xe08a1e, 0x54302a, ['Caja', 'Mástil']),
 	// ── Patio ──
