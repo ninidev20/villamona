@@ -59,7 +59,7 @@ function bajoLaRuta(): Plugin {
 /** ¿Lo publicado es la demo? Se enciende cuando quien ya juega el completo tenga su acceso. */
 const DEMO_EN_VIVO = true;
 /** ¿Se publica la página de venta? Se enciende cuando el autor lo diga. */
-const VENTA_EN_VIVO = false;
+const VENTA_EN_VIVO = true;
 // `bun run build` deja dist/index.html, sin nada en línea. `bun run build:cf` arma lo que iría en ninidev20.dev/villamona.
 export default defineConfig(({ mode }) => {
 	const nube = mode === 'cloudflare', idiomas = nube || !!process.env.VITE_IDIOMAS, venta = !!process.env.VITE_VENTA || (nube && VENTA_EN_VIVO);
