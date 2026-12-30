@@ -82,8 +82,8 @@ const OJO = [
 ];
 /** Las cejas, de afuera hacia adentro: qué tan abajo va cada punto. */
 const CEJA: number[][] = [[1, 0, 0, 0], [0, 0, 0, 0], [1, 0, 0, 1], [1, 0, 0, 0], [9, 1, 0, 9], [0, 0, 0, 1], []];
-/** La boca en reposo. L labio, w dientes, k lengua, f el metal de los frenillos. */
-const BOCA = ['.L....L.|..LLLL..', 'L......L|.LLLLLL.', '...LL...|...LL...', 'L..LL..L|.LL..LL.', 'LwwwwwwL|.LkkkkL.|..LLLL..', 'LwfwwfwL|.LwffwL.|..LLLL..', '......L.|..LLLL..', '.L....L.|..LLLL..|....kk..|....kk..'].map((q) => q.split('|'));
+/** La boca en reposo. # labio, w dientes, k lengua, f el metal de los frenillos. */
+const BOCA = ['.#....#.|..####..', '#......#|.######.', '...##...|...##...', '#..##..#|.##..##.', '#wwwwww#|.#kkkk#.|..####..', '#wfwwfw#|.#wffw#.|..####..', '......#.|..####..', '.#....#.|..####..|....kk..|....kk..'].map((q) => q.split('|'));
 export function caras(a: Aspecto): Uint8Array {
 	const d = new Uint8Array(4 * LADO * LADO * 4), osc = rgb(a.piel).map((v) => Math.round(v * 255)), pinta = (capa: number, x: number, y: number, c: number[] | number) => { if (x < 0 || y < 0 || x >= LADO || y >= LADO) return; const q = typeof c === 'number' ? rgb(c).map((v) => v * 255) : c, i = (capa * LADO * LADO + (LADO - 1 - y) * LADO + x) * 4; d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; };
 	// Todo lo transparente toma el color de la piel, para que la orilla no se oscurezca.
@@ -110,7 +110,7 @@ export function caras(a: Aspecto): Uint8Array {
 		const B = a.labios || 0x8a2f3c;
 		if (g === 3) { for (let y = 26; y < 29; y++) for (let x = 14; x < 18; x++) p(x, y, y === 28 ? 0xff8a90 : B); }
 		else if (g === 2) { for (let x = 12; x < 20; x++) p(x, 26, B); for (let x = 13; x < 19; x++) p(x, 27, x > 14 && x < 17 ? 0xff8a90 : B); for (let x = 14; x < 18; x++) p(x, 28, 0xff8a90); }
-		else { (BOCA[a.boca] ?? BOCA[0]).forEach((l, y) => [...l].forEach((c, x) => { if (c !== '.') p(12 + x, 26 + y, c === 'L' ? B : c === 'w' ? 0xffffff : c === 'f' ? 0x7f8fb8 : 0xff8a90); })); if (a.labios && [0, 1, 7].includes(a.boca)) { p(15, 26, B); p(16, 26, B); if (a.boca < 7) { p(15, 28, mezcla(a.labios)); p(16, 28, mezcla(a.labios)); } } }
+		else { (BOCA[a.boca] ?? BOCA[0]).forEach((l, y) => [...l].forEach((c, x) => { if (c !== '.') p(12 + x, 26 + y, c === '#' ? B : c === 'w' ? 0xffffff : c === 'f' ? 0x7f8fb8 : 0xff8a90); })); if (a.labios && [0, 1, 7].includes(a.boca)) { p(15, 26, B); p(16, 26, B); if (a.boca < 7) { p(15, 28, mezcla(a.labios)); p(16, 28, mezcla(a.labios)); } } }
 	}
 	return d;
 }

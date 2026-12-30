@@ -2,11 +2,11 @@
 import { CONJUNTOS } from './conjuntos';
 import { ADORNOS } from './mascotas';
 import { VENTA } from './muebles';
-import { PRENDAS } from './ropa';
+import { PEINADOS, PRENDAS } from './ropa';
 /** De cada catálogo, desde cuál empieza lo nuevo. Con cada tanda se mueve. */
-const DESDE = { muebles: 'sillonP', ropa: 'granjera', conjuntos: 'granjera', mascotas: 'vaquitaM' } as const;
+const DESDE = { muebles: 'sillonP', ropa: 'granjera', conjuntos: 'granjera', mascotas: 'vaquitaM', pelo: 'galaxia' } as const;
 type Que = keyof typeof DESDE;
-const TODOS: Record<Que, { id: string }[]> = { muebles: VENTA, ropa: PRENDAS, conjuntos: CONJUNTOS, mascotas: ADORNOS };
+const TODOS: Record<Que, { id: string }[]> = { muebles: VENTA, ropa: PRENDAS, conjuntos: CONJUNTOS, mascotas: ADORNOS, pelo: PEINADOS };
 export const NUEVOS = Object.fromEntries((Object.keys(DESDE) as Que[]).map((q) => [q, new Set(TODOS[q].slice(TODOS[q].findIndex((e) => e.id === DESDE[q])).map((e) => e.id))])) as Record<Que, Set<string>>;
 /** Quien apenas empieza ve primero lo básico, que es lo que le alcanza. */
 export const hayNuevo = (dia: number) => dia > 2;

@@ -45,7 +45,7 @@ export function peinar2(f: Forma, id: string, tapado: boolean, carga: boolean): 
 			manto(f, { g: 0.032, e: lado([[60, 0.02], [70, -0.12], [82, -0.06], [98, -0.08], [116, -0.2], [180, -0.26]]), cine: 0.5, pico: 0.03, ondas: 13, hondo: 0.01 });
 			flequillo(f, 10, [[-60, -0.01, 0.052], [60, -0.01, 0.052], [-45, 0.03, 0.05], [46, 0.03, 0.05], [-29, 0.066, 0.046], [31, 0.06, 0.046], [-13, 0.05, 0.044], [4, 0.072, 0.046], [18, 0.048, 0.042]], 0.034);
 			for (const s of S) { gajo(f, [sobre(s * 62, 0.09, 0.03), sobre(s * 68, -0.03, 0.046), sobre(s * 66, -0.15, 0.036)], hoja(0.05), 0.55); for (const [a, h, l] of [[108, -0.04, 0.24], [128, 0.0, 0.3], [150, 0.02, 0.35], [172, 0.02, 0.36]]) gajo(f, [sobre(s * a, h, 0.03), sobre(s * a, h - l * 0.5, 0.05), sobre(s * (a - 4), h - l * 0.85, 0.05), sobre(s * (a - 10), h - l, 0.09)], hoja(0.064), 0.5); }
-			if (!tapado) for (const [a, h] of [[30, 0.2], [-60, 0.19], [120, 0.2], [-140, 0.19], [180, 0.2]]) { const q = sobre(a, h, 0.01), u = a * GR; gajo(f, [q, [q[0] + Math.sin(u) * 0.05, q[1] + 0.035, q[2] + Math.cos(u) * 0.05], [q[0] + Math.sin(u) * 0.12, q[1] - 0.01, q[2] + Math.cos(u) * 0.12]], hoja(0.05), 0.55); }
+			if (!tapado) for (const [a, h] of [[78, 0.07], [-78, 0.075], [112, 0.06], [-112, 0.055], [146, 0.05], [-146, 0.06], [180, 0.045]]) gajo(f, [sobre(a * 0.9, 0.222, 0.012), sobre(a, 0.17, 0.045), sobre(a, (0.17 + h) / 2, 0.055), sobre(a, h, 0.05)], hoja(0.06), 0.45);
 			return true;
 		case 'lazopelo': {
 			const n = carga ? -0.27 : -0.5;
@@ -65,8 +65,8 @@ export function peinar2(f: Forma, id: string, tapado: boolean, carga: boolean): 
 		case 'trencitas': {
 			manto(f, { g: 0.012, e: borde([0, 0.135], [40, 0.124], [58, 0.07], [72, 0.0], [92, -0.05], [140, -0.12], [180, -0.15]), cine: 1, pico: 0.002, hondo: 0.002 });
 			// Los surcos pegados, de la frente a la nuca.
-			for (let k = -4; k <= 4; k++) { const x = k * 0.056, a = Math.sqrt(Math.max(0.05, 1 - (x / 0.29) ** 2)), p: V3[] = []; for (let i = 0; i <= 8; i++) { const g = 0.68 + (i / 8) * 2.5; p.push([x * (1 + 0.1 * Math.sin(g)), y + Math.max(-0.08, Math.sin(g) * (K.h / 2 + 0.008) * (0.55 + 0.45 * a)), Math.cos(g) * (K.d / 2 + 0.002) * (0.45 + 0.55 * a)]); } gajo(f, p, (t) => 0.026 * (0.8 + 0.2 * Math.sin(t * 60)), 0.75, [x * 0.6, y - 0.05, 0], 34, 7); }
-			const CUENTA = [0xffcf5a, 0xff7fa4, 0x35c3b8, 0xfff6e6], cae = (a: number, l: number, k: number) => { const p: V3[] = []; for (let i = 0; i <= 5; i++) { const t = i / 5; p.push(sobre(a + Math.sin(t * 3 + k) * 1.5, 0.02 - t * l, 0.012 + 0.03 * t)); } gajo(f, p, (t) => 0.021 * (0.82 + 0.18 * Math.sin(t * 62)), 0.95, [0, y - 0.1, 0], 26, 6); const q = p[5]; f.tela(T.liso, 32, () => { for (let i = 0; i < 2; i++) f.bola(q[0], q[1] - 0.004 - i * 0.03, q[2], 0.02, CUENTA[(k + i) % 4], 0.85, 1, 7); }); };
+			for (let k = -4; k <= 4; k++) { const x = k * 0.056, a = Math.sqrt(Math.max(0.05, 1 - (x / 0.29) ** 2)), p: V3[] = []; for (let i = 0; i <= 8; i++) { const g = 0.68 + (i / 8) * 2.5; p.push([x * (1 + 0.1 * Math.sin(g)), y + Math.max(-0.08, Math.sin(g) * (K.h / 2 + 0.008) * (0.55 + 0.45 * a)), Math.cos(g) * (K.d / 2 + 0.002) * (0.45 + 0.55 * a)]); } gajo(f, p, (t) => 0.026 * (0.8 + 0.2 * Math.sin(t * 44)), 0.75, [x * 0.6, y - 0.05, 0], 22, 5); }
+			const CUENTA = [0xffcf5a, 0xff7fa4, 0x35c3b8, 0xfff6e6], cae = (a: number, l: number, k: number) => { const p: V3[] = []; for (let i = 0; i <= 5; i++) { const t = i / 5; p.push(sobre(a + Math.sin(t * 3 + k) * 1.5, 0.02 - t * l, 0.012 + 0.03 * t)); } gajo(f, p, (t) => 0.021 * (0.8 + 0.2 * Math.sin(t * 34)), 0.95, [0, y - 0.1, 0], 15, 5); const q = p[5]; f.tela(T.liso, 32, () => { for (let i = 0; i < 1 + (k % 2); i++) f.bola(q[0], q[1] - 0.004 - i * 0.032, q[2], 0.022, CUENTA[(k + i) % 4], 0.85, 1, 5); }); };
 			let k = 0; for (const s of S) for (let i = 0; i < 9; i++) cae(s * (74 + i * 12.6), (0.33 + (i % 3) * 0.035) * (i > 2 ? corto : 1), k++);
 			return true;
 		}
@@ -74,7 +74,7 @@ export function peinar2(f: Forma, id: string, tapado: boolean, carga: boolean): 
 			manto(f, { g: 0.036, e: lado([[56, 0.02], [66, -0.18], [90, -0.27], [180, -0.3]]), abre: 0.05, ondas: 9, hondo: 0.01, pico: 0.02 });
 			for (const s of S) { flequillo(f, s * 2, [[s * 60, 0.0, 0.052], [s * 45, 0.05, 0.054], [s * 28, 0.092, 0.05], [s * 13, 0.12, 0.036]], 0.032); onda(f, s * 65, 0.08, 0.44, 0.048, 0.03); for (const [a, l, w] of [[80, 0.6, 0.06], [99, 0.62, 0.066], [120, 0.64, 0.07], [143, 0.66, 0.072], [166, 0.68, 0.074]]) onda(f, s * a, 0.02, l * (a > 90 ? corto : 1), w); }
 			// Dos trencitas que se juntan atrás, con su broche.
-			if (!tapado) for (const s of S) for (const fase of [0, 1]) { const p: V3[] = []; for (let k = 0; k <= 14; k++) { const t = k / 14, q = sobre(s * (52 + t * 128), 0.155 + 0.018 * Math.sin(t * 22 + fase * Math.PI), 0.044 + 0.012 * Math.cos(t * 22 + fase * Math.PI)); p.push(q); } gajo(f, p, () => 0.021, 0.9, [0, y, 0], 40, 7); }
+			if (!tapado) for (const s of S) for (const fase of [0, 1]) { const p: V3[] = []; for (let k = 0; k <= 14; k++) { const t = k / 14, q = sobre(s * (52 + t * 128), 0.155 + 0.018 * Math.sin(t * 22 + fase * Math.PI), 0.044 + 0.012 * Math.cos(t * 22 + fase * Math.PI)); p.push(q); } gajo(f, p, () => 0.021, 0.9, [0, y, 0], 28, 6); }
 			if (!tapado) f.tela(T.liso, 32, () => { const p = sobre(180, 0.15, 0.06); f.bola(p[0], p[1], p[2], 0.036, 0xffcf5a, 1, 0.6, 10); for (const [x, h] of [[-0.045, 0.012], [0.045, 0.012], [0, 0.048], [-0.028, -0.036], [0.028, -0.036]]) f.bola(x, p[1] + h, p[2] + 0.005, 0.024, 0xff9ec4, 1, 0.6, 8); });
 			return true;
 		}

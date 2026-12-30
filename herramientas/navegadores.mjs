@@ -124,6 +124,12 @@ try {
 		await boton(p, 'Espalda').click(); await p.locator('.casilla', { hasText: 'Alas de mariposa' }).click(); await p.waitForFunction(() => villa.p.mascotas[0].lleva.espalda?.id && villa.p.adornos.length === 1 && villa.p.dinero < 1000, null, { timeout: 10000 }); await p.waitForTimeout(1500); await cabe(p, 'mascota'); await foto(p, 'mascota-adorno'); await boton(p, 'Cerrar').click();
 		await p.evaluate(() => { villa.p.ropa = ['abeja', 'charol']; villa.p.aspecto.puesto.arriba = { id: 'abeja', a: 0xffc933, b: 0x33214f, d: 'liso' }; villa.guardar(); }); await p.reload(); await p.locator('.jugar').click(); await boton(p, 'Vestirme').waitFor({ timeout: 30000 }); await p.waitForTimeout(2500); await pintado(p, 'prenda aparte'); await foto(p, 'prenda-aparte'); if ((await p.evaluate(() => villa.p.aspecto.puesto.arriba?.id)) !== 'abeja') mal.push('tanda: la prenda no quedó puesta'); else cuenta('tanda: adorno de mascota y prenda que llega aparte'); await p.context().close();
 	}
+	// La peluquería: un peinado que llega aparte se compra, y la boca y las cejas nuevas quedan guardadas.
+	if (enCasa) {
+		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola', completa); await p.locator('.jugar').click(); await boton(p, 'Decorar').waitFor({ timeout: 30000 }); await p.waitForFunction(() => !(villa.cambioLugar > 0)); await p.evaluate(() => { villa.p.dinero = 900; villa.vestir('salon'); });
+		await boton(p, 'Cara').click(); await boton(p, 'De gatito').click(); await boton(p, 'Gruesas').click(); await cabe(p, 'peluquería, cara'); await boton(p, 'Peinado').click(); await p.locator('.casilla', { hasText: 'Princesa' }).click(); await p.waitForTimeout(2500); await foto(p, 'peinado-nuevo'); await p.getByRole('button', { name: /^Comprar/ }).first().click(); await boton(p, 'Listo').click(); await p.waitForTimeout(500);
+		const a = await p.evaluate(() => { villa.guardar(); return JSON.parse(localStorage.getItem('nini.casas.partida')).aspecto; }); if (a.pelo !== 'princesa' || a.boca !== 3 || a.cejas !== 3) mal.push(`peluquería: quedó ${a.pelo}, boca ${a.boca}, cejas ${a.cejas}`); else cuenta('peluquería: peinado que llega aparte, boca y cejas nuevas'); await p.context().close();
+	}
 	// La demo: enseña lo que trae el completo y no deja pasar al centro. Con una cuenta que lo tiene, se abre.
 	{
 		const p = await abre({ viewport: { width: 390, height: 780 }, hasTouch: true }, 'Lola'), si = await p.getByText('Demo gratis').isVisible(); if (!si && enCasa) mal.push('la demo no se anuncia');
