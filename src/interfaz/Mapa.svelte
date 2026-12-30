@@ -5,7 +5,7 @@
 	import Icono from './Icono.svelte';
 	import Retrato from './Retrato.svelte';
 	let { j }: { j: Juego } = $props();
-	const ZONAS: [Fuera, string][] = [...(j.enGrupo ? [['pueblito', 'Pueblito'] as [Fuera, string]] : []), ['calle', j.enGrupo ? 'Calle' : 'Calle del mar'], ['centro', 'Centro'], ['cerro', 'Cerro'], ['playa', 'Playa']];
+	const ZONAS: [Fuera, string][] = [...(j.enGrupo ? [['pueblito', 'Pueblito'] as [Fuera, string]] : []), ['calle', j.enGrupo ? 'Calle' : 'Calle del mar'], ['granja', 'Granja'], ['centro', 'Centro'], ['cerro', 'Cerro'], ['playa', 'Playa']];
 	let b: Fuera = $state('calle'), l: Senal[] = $state.raw([]), vista: Awaited<ReturnType<Juego['vistaDe']>> = $state.raw(null), ve = $state('');
 	b = j.afuera; l = j.senales();
 	$effect(() => { const t = setInterval(() => (l = j.senales()), 400); return () => clearInterval(t); });

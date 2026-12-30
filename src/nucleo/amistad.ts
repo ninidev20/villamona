@@ -5,7 +5,7 @@ import type { Partida } from './partida';
 
 /** Puntos para cada corazón. Un encargo da 10: el primero sale con dos, el último con unos diez. */
 export const CORAZONES = [20, 55, 100];
-export const PUNTOS = { encargo: 10, estrella: 2, visita: 2 };
+export const PUNTOS = { encargo: 10, estrella: 2, visita: 2, pedido: 2 };
 export const corazones = (puntos: number) => CORAZONES.filter((q) => puntos >= q).length;
 /** Cuánto lleva hacia el corazón que sigue, de 0 a 1. Lleno si ya están los tres. */
 export const hacia = (puntos: number) => { const k = corazones(puntos); if (k === CORAZONES.length) return 1; const a = k ? CORAZONES[k - 1] : 0; return (puntos - a) / (CORAZONES[k] - a); };

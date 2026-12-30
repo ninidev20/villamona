@@ -4,6 +4,7 @@ import { alturaDePuesto, BARRIOS, type Fuera } from '../src/juego/barrios';
 import { barrio } from '../src/motor/barrio';
 import { centro } from '../src/motor/centro';
 import { playa } from '../src/motor/playa';
+import { granja } from '../src/motor/granja';
 import { cerro } from '../src/motor/cerro';
 import { pueblito } from '../src/motor/pueblito';
 import { PASO, type Forma } from '../src/motor/forma';
@@ -11,7 +12,7 @@ import { TRONCOS } from '../src/motor/plano3';
 import { FIESTAS } from '../src/nucleo/calendario';
 import { puestoDe } from '../src/nucleo/horarios';
 import { VECINOS } from '../src/nucleo/vecinos';
-const MOLDE: Record<Fuera, () => Forma> = { calle: barrio, centro, cerro, playa, pueblito };
+const MOLDE: Record<Fuera, () => Forma> = { calle: barrio, centro, cerro, playa, granja, pueblito };
 /** Las alturas de todo lo que se pisa en un punto del molde, de arriba para abajo. */
 function rayos(f: Forma) {
 	const C = 0.5, q = new Map<string, number[]>(), V = (i: number) => [f.v[i * PASO], f.v[i * PASO + 1], f.v[i * PASO + 2]];
@@ -20,7 +21,7 @@ function rayos(f: Forma) {
 }
 const libre = (l: Fuera, x: number, z: number, r = 0.18) => { const b = BARRIOS[l], L = b.limite; return x > L.x0 + r && x < L.x1 - r && z > L.z0 + r && z < L.z1 - r && !b.cajas.some(([a, c, d, e]) => x > a - r && x < d + r && z > c - r && z < e + r) && !b.redondos.some(([a, c, q]) => Math.hypot(x - a, z - c) < q + r); };
 describe('el piso', () => {
-	for (const l of ['calle', 'centro', 'cerro', 'playa', 'pueblito'] as Fuera[]) test(`${l}: por donde se camina, los pies van sobre lo que se ve`, () => {
+	for (const l of ['calle', 'centro', 'cerro', 'playa', 'granja', 'pueblito'] as Fuera[]) test(`${l}: por donde se camina, los pies van sobre lo que se ve`, () => {
 		const alto = rayos(MOLDE[l]()), b = BARRIOS[l], L = b.limite, mal: string[] = []; let n = 0;
 		for (let x = L.x0 + 0.2; x < L.x1; x += 0.2) for (let z = L.z0 + 0.2; z < L.z1; z += 0.2) {
 			if (!libre(l, x, z)) continue; const s = b.suelo(x, z), q = alto(x, z).filter((y) => y < s + 0.9 && y > s - 1.5), h = q[0], piso = Math.min(...q.map((y) => Math.abs(y - s))); n++;
