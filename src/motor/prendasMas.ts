@@ -1,8 +1,11 @@
 // La ropa que llega aparte: con esto la primera carga no crece cuando hay prendas nuevas. La trae `mundo.ts`.
+import { PELO_MAS } from './pelo';
+import { peinar2 } from './pelo2';
 import { MAS } from './prendas';
 import { cadera2, espalda2, gafas2, mano2, sombrero2, torsoPuesto, torsoSuelto, zapato2 } from './prendas2';
 import { cadera3, espalda3, gafas3, mano3, sombrero3, torsoPuesto3, torsoSuelto3, zapato3 } from './prendas3';
 import { cadera4, espalda4, gafas4, mano4, sombrero4, torsoPuesto4, torsoSuelto4, zapato4 } from './prendas4';
+PELO_MAS.q = peinar2;
 MAS.q = {
 	cadera: (f, a, b, c) => [cadera2(f, a, b, c), cadera3(f, a, b, c), cadera4(f, a, b, c)].some(Boolean),
 	torsoSuelto: (f, id, lleno, piel, tirantes, carga) => torsoSuelto(f, id, lleno, piel, tirantes) || torsoSuelto3(f, id, lleno, carga) || torsoSuelto4(f, id, lleno),

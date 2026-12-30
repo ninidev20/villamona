@@ -2,7 +2,7 @@
 // las que dependen de lo demás que se lleva (una falda debajo de un abrigo largo, por ejemplo) lo preguntan.
 import { P, type Color, type Forma } from './forma';
 import { T } from './losas';
-import { K } from './pelo';
+import { K, LEJOS } from './pelo';
 
 export const M = { brazo: 0.125, antebrazo: 0.12, muslo: 0.15, pierna: 0.145, pie: 0.055, cadera: 0.345, cuello: 0.285, hombro: 0.225, hx: 0.135 };
 export const PIEL = P(1);
@@ -35,7 +35,7 @@ export interface Mas {
 export const MAS: { q: Mas | null } = { q: null };
 const LEJANAS = new Set('pareo|globoF|petalos|medico|delantal|dino|banador|baloncesto|montuna|chalecoS|astronauta|mezclilla|aletas|romanas|botines|espaciales|chef|marinero|pirata|rana|conchas|unicornio|parche|pixel|tabla|cohete|chacara|pipaM|microfono|corazonC|lenador|gatoS|poncho|lluviaC|petoC|marinero2|muneca|abeja|vuelos|peto|ballet|charol|patas|fresaG|hongo|osoG|tiara|girasolC|ganchitos|cuadrados|zumba|mochiG|lazoE|canasta|gatoP|libroM|algodonM|girasolM|granjera|vaquitaO|conejoP|nubeS|encaje|nocheE|mameluco|tirantesC|tutuF|faldaV|vaquitaB|florS|nubesZ|vacaG|pollitoG|lunaD|pamela|zanahoriaH|antifaz|florL|cosecha|dragonA|almohadaE|regaderaM|pollitoM|zanahoriaM|farolM|molinilloM'.split('|'));
 /** Si alguna de estas prendas todavía viene en camino. */
-export const faltaRopa = (ids: (string | undefined)[]) => !MAS.q && ids.some((id) => !!id && LEJANAS.has(id));
+export const faltaRopa = (ids: (string | undefined)[]) => !MAS.q && ids.some((id) => !!id && (LEJANAS.has(id) || (id.startsWith('pelo:') && LEJOS.has(id.slice(5)))));
 
 export type Manga = 'nada' | 'bomba' | 'corta' | 'larga' | 'campana';
 export type Pierna = 'nada' | 'corto' | 'largo' | 'bermuda' | 'doblado' | 'ancho' | 'deportivo' | 'cargo' | 'campana' | 'bombacho' | 'mallas' | 'capri' | 'montuno';

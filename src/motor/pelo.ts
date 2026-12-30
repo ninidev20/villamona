@@ -5,22 +5,22 @@ import type { Modo } from '../nucleo/ropa';
 
 /** Medidas de la cabeza: una caja muy redonda. El frente es +Z. */
 export const K = { w: 0.53, h: 0.45, d: 0.46, r: 0.2, y: 0.225 };
-const PELO = P(2), GR = Math.PI / 180, LIGA = 0xef3f6b;
-type V3 = [number, number, number];
-const suave = (t: number) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+export const PELO = P(2), GR = Math.PI / 180, LIGA = 0xef3f6b;
+export type V3 = [number, number, number];
+export const suave = (t: number) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const HC = K.h / 2 - K.r;
 
 /** Un punto sobre la cabeza. `f` son grados desde el frente (90 es la oreja derecha), `h` la altura desde el centro y `g` cuánto se despega. */
-function sobre(f: number, h: number, g: number): V3 {
+export function sobre(f: number, h: number, g: number): V3 {
 	const R = K.r + g, dy = Math.max(0, h - HC), rr = Math.sqrt(Math.max(0, R * R - dy * dy)), a = f * GR, s = Math.sin(a), c = Math.cos(a), k = Math.min(1, (rr / R) * 1.6);
 	return [(K.w / 2 - K.r) * Math.tanh(4 * s) * k + rr * s, K.y + h, (K.d / 2 - K.r) * Math.tanh(4 * c) * k + rr * c];
 }
 /** Une alturas dadas por ángulo. Es igual de los dos lados, salvo que se den ángulos negativos. */
-const borde = (...p: [number, number][]) => { const dos = p[0][0] < 0; return (f: number) => { const a = dos ? f : Math.abs(f); for (let k = 1; k < p.length; k++) if (a <= p[k][0]) return p[k - 1][1] + (p[k][1] - p[k - 1][1]) * suave((a - p[k - 1][0]) / (p[k][0] - p[k - 1][0])); return p[p.length - 1][1]; }; };
+export const borde = (...p: [number, number][]) => { const dos = p[0][0] < 0; return (f: number) => { const a = dos ? f : Math.abs(f); for (let k = 1; k < p.length; k++) if (a <= p[k][0]) return p[k - 1][1] + (p[k][1] - p[k - 1][1]) * suave((a - p[k - 1][0]) / (p[k][0] - p[k - 1][0])); return p[p.length - 1][1]; }; };
 
 interface Manto { g?: number; e: (f: number) => number; /** Cuánto se abre y cuánto se mete lo que cuelga. */ abre?: number; mete?: number; ondas?: number; hondo?: number; pico?: number; cols?: number; /** De 0 a 1: cuánto se pega a la nuca en vez de colgar. */ cine?: number; /** Cuánto se infla, sin despegarse del borde. */ globo?: number }
 /** El manto: una cáscara de pelo con grosor que sigue la cabeza, cuelga derecho y termina donde diga `e`. */
-function manto(f: Forma, { g = 0.03, e, abre = 0, mete = 0, ondas = 11, hondo = 0.006, pico = 0.012, cols = 66, cine = 0, globo = 0 }: Manto) {
+export function manto(f: Forma, { g = 0.03, e, abre = 0, mete = 0, ondas = 11, hondo = 0.006, pico = 0.012, cols = 66, cine = 0, globo = 0 }: Manto) {
 	const N = 13, D = 5, R = K.r + g;
 	const punto = (a: number, s: number, dentro: number): V3 => {
 		const fin = e(a) + (dentro ? g * 0.6 : -pico * (0.5 + 0.5 * Math.cos(a * GR * ondas))), arco = fin >= HC ? R * Math.acos(Math.min(1, (fin - HC) / R)) : (R * Math.PI) / 2, L = arco + Math.max(0, HC - fin), l = s * L, q = Math.min(l, (R * Math.PI) / 2) / R, h = l > arco ? HC - (l - arco) : HC + R * Math.cos(q);
@@ -47,7 +47,7 @@ const uni = (a: number[]) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; retu
 /** Dónde empieza cada mechón: sirve para teñir unos sí y otros no. */
 let tramos: number[] = [];
 /** Un gajo de pelo que sigue una curva. `an(t)` es su medio ancho y `gr` cuánto de eso es grosor. `centro` dice hacia dónde queda lo plano. */
-function gajo(f: Forma, p: V3[], an: (t: number) => number, gr = 1, centro: V3 = [0, K.y - 0.05, 0], pasos = 8, lados = 10, surco = 0) {
+export function gajo(f: Forma, p: V3[], an: (t: number) => number, gr = 1, centro: V3 = [0, K.y - 0.05, 0], pasos = 8, lados = 10, surco = 0) {
 	let ant = -1; tramos.push(f.v.length / PASO);
 	for (let k = 0; k <= pasos; k++) {
 		const t = k / pasos, q = cat(p, t), a = cat(p, Math.max(0, t - 0.03)), b = cat(p, Math.min(1, t + 0.03)), tan = uni([b[0] - a[0], b[1] - a[1], b[2] - a[2]]), fu = uni([q[0] - centro[0], q[1] - centro[1], q[2] - centro[2]]), lado = uni(cruz(tan, fu)), sal = cruz(lado, tan), w = Math.max(0.0008, an(t)), e = f.v.length / 16, incl = (an(Math.max(0, t - 0.05)) - an(Math.min(1, t + 0.05))) * 4;
@@ -57,15 +57,15 @@ function gajo(f: Forma, p: V3[], an: (t: number) => number, gr = 1, centro: V3 =
 	}
 }
 /** Mechón: ancho en el medio y en punta al final. */
-const hoja = (w: number) => (t: number) => w * (t < 0.55 ? 0.62 + 0.38 * Math.sin((t / 0.55) * Math.PI / 2) : Math.pow(Math.max(0, 1 - (t - 0.55) / 0.45), 0.62));
+export const hoja = (w: number) => (t: number) => w * (t < 0.55 ? 0.62 + 0.38 * Math.sin((t / 0.55) * Math.PI / 2) : Math.pow(Math.max(0, 1 - (t - 0.55) / 0.45), 0.62));
 /** El flequillo: mechones que nacen en la raya y se acuestan sobre la frente. */
-function flequillo(f: Forma, raya: number, puntas: [number, number, number][], g = 0.026, alto = 0.225) { for (const [a, h, w] of puntas) { const m = (k: number) => raya + (a - raya) * k; gajo(f, [sobre(m(0.12), alto, g - 0.012), sobre(m(0.5), 0.195, g + 0.006), sobre(m(0.85), (0.175 + h) / 2 + 0.012, g + 0.008), sobre(a, h, g - 0.006)], hoja(w), 0.36); } }
-const liga = (f: Forma, p: V3, r: number, c = LIGA) => f.tela(T.liso, 32, () => f.bola(p[0], p[1], p[2], r, c, 0.75, 1, 10));
+export function flequillo(f: Forma, raya: number, puntas: [number, number, number][], g = 0.026, alto = 0.225) { for (const [a, h, w] of puntas) { const m = (k: number) => raya + (a - raya) * k; gajo(f, [sobre(m(0.12), alto, g - 0.012), sobre(m(0.5), 0.195, g + 0.006), sobre(m(0.85), (0.175 + h) / 2 + 0.012, g + 0.008), sobre(a, h, g - 0.006)], hoja(w), 0.36); } }
+export const liga = (f: Forma, p: V3, r: number, c = LIGA) => f.tela(T.liso, 32, () => f.bola(p[0], p[1], p[2], r, c, 0.75, 1, 10));
 /** Moño enrollado. */
-function mono(f: Forma, x: number, y: number, z: number, r: number) { f.bola(x, y, z, r, PELO, 0.95, 1, 18); f.en(x, y, z, 0.35, 0, -0.3, () => { for (const [d, l] of [[0, 1], [2.1, 0.85], [4.2, 0.92]]) { const p: V3[] = []; for (let k = 0; k <= 8; k++) { const t = k / 8, a = d + t * 2.5, h = -0.62 + t * 1.5 * l, q = Math.sqrt(Math.max(0, 1 - h * h)); p.push([Math.cos(a) * r * q * 0.92, h * r * 0.88, Math.sin(a) * r * q * 0.92]); } gajo(f, p, (t) => r * 0.27 * Math.sin(Math.min(1, t * 1.02 + 0.02) * Math.PI), 0.62, [0, 0, 0], 14, 8); } }); }
+export function mono(f: Forma, x: number, y: number, z: number, r: number) { f.bola(x, y, z, r, PELO, 0.95, 1, 18); f.en(x, y, z, 0.35, 0, -0.3, () => { for (const [d, l] of [[0, 1], [2.1, 0.85], [4.2, 0.92]]) { const p: V3[] = []; for (let k = 0; k <= 8; k++) { const t = k / 8, a = d + t * 2.5, h = -0.62 + t * 1.5 * l, q = Math.sqrt(Math.max(0, 1 - h * h)); p.push([Math.cos(a) * r * q * 0.92, h * r * 0.88, Math.sin(a) * r * q * 0.92]); } gajo(f, p, (t) => r * 0.27 * Math.sin(Math.min(1, t * 1.02 + 0.02) * Math.PI), 0.62, [0, 0, 0], 14, 8); } }); }
 
 /** Una trenza de tres cabos a lo largo de `q`, con su liga y su puntita. */
-function trenzado(f: Forma, q: (t: number) => V3, s: number, r0: number, w0: number, vueltas: number) {
+export function trenzado(f: Forma, q: (t: number) => V3, s: number, r0: number, w0: number, vueltas: number) {
 	const y = K.y, pasos = Math.round(vueltas * 3.75);
 	for (const fase of [0, 1, 2]) { const p: V3[] = []; for (let k = 0; k <= pasos; k++) { const t = k / pasos, w = t * Math.PI * vueltas + (fase * Math.PI * 2) / 3, c = q(t), r = r0 * (1 - t * 0.3); p.push([c[0] + Math.sin(w) * r * 0.35 + s * Math.sin(w * 2) * r * 0.5, c[1], c[2] + Math.sin(w) * r]); } gajo(f, p, (t) => w0 * (1 - t * 0.28), 0.85, [0, y - 0.2, 0], Math.round(vueltas * 6), 7); }
 	const b = q(1); liga(f, [b[0], b[1] - 0.005, b[2]], 0.042, 0xffb52e); gajo(f, [[b[0], b[1], b[2]], [b[0], b[1] - 0.045, b[2]], [b[0] + s * 0.012, b[1] - 0.1, b[2] + 0.01]], (t) => 0.02 + 0.03 * Math.sin(Math.min(1, t * 2) * Math.PI / 2) * (1 - t) - t * 0.018, 0.9, [0, y - 0.3, 0], 7, 8);
@@ -84,15 +84,20 @@ function tenir(f: Forma, desde: number, modo: Modo) {
 		if (si) v[i * PASO + 9] = 15;
 	}
 }
+/** Los peinados que llegan aparte, con la ropa nueva. Mientras tanto se ve una melena. */
+export const PELO_MAS: { q: ((f: Forma, id: string, tapado: boolean, carga: boolean) => boolean) | null } = { q: null };
 export function peinado(f: Forma, id: string, tapado: boolean, carga: boolean, modo: Modo = 'uno') {
 	tramos = []; const desde = f.v.length / PASO;
 	peinar(f, id, tapado, carga);
 	if (modo !== 'uno') tenir(f, desde, modo);
 }
+/** Los que no están en este archivo. */
+export const LEJOS = new Set(['galaxia', 'mediascolas', 'trenzasL', 'cascada', 'volteado', 'capas', 'lazopelo', 'pufo', 'trencitas', 'princesa', 'rulos', 'hongo']);
 function peinar(f: Forma, id: string, tapado: boolean, carga: boolean) {
 	const y = K.y, S = [-1, 1];
 	const lado = (q: [number, number][]) => borde([0, 0.135], [44, 0.12], ...q);
-	switch (id) {
+	if (PELO_MAS.q?.(f, id, tapado, carga)) return;
+	switch (LEJOS.has(id) ? 'bob' : id) {
 		case 'corto':
 			manto(f, { e: lado([[62, 0.03], [74, -0.055], [84, 0.0], [98, 0.0], [116, -0.1], [180, -0.175]]), cine: 1 });
 			flequillo(f, -34, [[-58, 0.04, 0.052], [-44, 0.075, 0.05], [60, 0.035, 0.056], [44, 0.06, 0.06], [22, 0.078, 0.064], [-2, 0.085, 0.062], [-22, 0.09, 0.054]]);

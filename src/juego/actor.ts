@@ -19,7 +19,7 @@ export class Vestidor {
 		const k = [a.pelo, a.modo, ...PARTES.map((q) => a.puesto[q]?.id ?? '')].join('|');
 		let m = this.mallas.get(k);
 		if (m) { this.mallas.delete(k); this.mallas.set(k, m); return m; }
-		m = this.pintor.malla(persona(a)); this.mallas.set(k, m); if (faltaRopa(PARTES.map((q) => a.puesto[q]?.id))) this.porLlegar.set(m, { ...a, puesto: { ...a.puesto } });
+		m = this.pintor.malla(persona(a)); this.mallas.set(k, m); if (faltaRopa([...PARTES.map((q) => a.puesto[q]?.id), `pelo:${a.pelo}`])) this.porLlegar.set(m, { ...a, puesto: { ...a.puesto } });
 		// Las que hace rato no se usan se sueltan. Las que alguien lleva puestas, nunca: sin su malla, esa persona
 		// se dibujaría con lo último que quedó en la tarjeta de video, como el pasto o los faroles del barrio.
 		if (this.mallas.size > 60) for (const [v, q] of this.mallas) { if (q === m || this.puesta(q)) continue; this.mallas.delete(v); this.pintor.soltar(q); break; }
@@ -54,7 +54,7 @@ export class Actor {
 	}
 	vestir(a: Aspecto) {
 		this.aspecto = a; this.moldear(); this.figura.tintas = tintasDe(a);
-		const f = [a.piel, a.ojos, a.mirada, a.rubor, a.pecas, a.tinte, a.labios, a.sombra, a.carita].join();
+		const f = [a.piel, a.ojos, a.mirada, a.rubor, a.pecas, a.ojo2, a.cejas, a.boca, a.tinte, a.labios, a.sombra, a.carita].join();
 		if (f !== this.firma) { this.firma = f; this.v.pintor.ponerCaras(this.capa, caras(a)); }
 	}
 	hacer(g: Gesto) { const cama = (g === 'acostado') !== (this.gesto === 'acostado'); this.gesto = g; this.tg = 0; if (cama) this.moldear(); }

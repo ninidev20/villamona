@@ -8,11 +8,13 @@ export type Parte = (typeof PARTES)[number];
 export interface Puesta { id: string; a: number; b: number; d: Losa }
 /** Cómo se reparten los dos colores del pelo. */
 export type Modo = 'uno' | 'puntas' | 'mechas' | 'mitades';
-export type Carita = 'nada' | 'lunar' | 'estrellitas' | 'corazones' | 'curita' | 'bigotes' | 'flor';
+export type Carita = 'nada' | 'lunar' | 'estrellitas' | 'corazones' | 'curita' | 'bigotes' | 'flor' | 'conejito' | 'perrito' | 'tigre' | 'payasito' | 'mariposa' | 'arcoiris' | 'brillos' | 'luna' | 'pintura' | 'girasol';
 /** Para qué ocasión sirve una prenda: con esto juzga Fito en la pasarela. */
 export type Ocasion = 'playa' | 'gala' | 'frio' | 'deporte' | 'campo' | 'dulce' | 'sueno' | 'fantasia' | 'panama';
 export interface Aspecto {
 	piel: number; ojos: number; mirada: number; rubor: number; pecas: boolean;
+	/** El otro ojo, si es de otro color (0 es que son iguales), y las cejas y la boca, por su puesto en la lista. */
+	ojo2: number; cejas: number; boca: number;
 	pelo: string; tinte: number;
 	/** El segundo tinte y cómo va puesto. */
 	tinte2: number; modo: Modo;
@@ -212,12 +214,20 @@ export const PEINADOS: { id: string; nombre: string; precio: number }[] = [
 	{ id: 'paje', nombre: 'Paje', precio: 60 }, { id: 'pixie', nombre: 'Cortito', precio: 60 }, { id: 'lado', nombre: 'Cola de lado', precio: 80 }, { id: 'copete', nombre: 'Copete', precio: 80 }, { id: 'trenza', nombre: 'Una trenza', precio: 90 },
 	{ id: 'semi', nombre: 'Medio moño', precio: 90 }, { id: 'pompones', nombre: 'Pompones', precio: 100 }, { id: 'cresta', nombre: 'Cresta', precio: 110 }, { id: 'ondas', nombre: 'Ondas largas', precio: 120 }, { id: 'rastas', nombre: 'Rastas', precio: 130 },
 	{ id: 'colitas', nombre: 'Colitas bajas', precio: 70 }, { id: 'cortina', nombre: 'Flequillo abierto', precio: 110 }, { id: 'delado', nombre: 'Corte de lado', precio: 110 }, { id: 'burbujas', nombre: 'Cola de burbujas', precio: 120 }, { id: 'corona', nombre: 'Trenza corona', precio: 140 }, { id: 'colarizos', nombre: 'Cola de rizos', precio: 140 },
-	{ id: 'recto', nombre: 'Largo recto', precio: 120 }, { id: 'colasL', nombre: 'Colas larguísimas', precio: 150 }, { id: 'conlazo', nombre: 'Cola baja con lazo', precio: 110 }, { id: 'nubecita', nombre: 'Corto con ondas', precio: 100 }
+	{ id: 'recto', nombre: 'Largo recto', precio: 120 }, { id: 'colasL', nombre: 'Colas larguísimas', precio: 150 }, { id: 'conlazo', nombre: 'Cola baja con lazo', precio: 110 }, { id: 'nubecita', nombre: 'Corto con ondas', precio: 100 },
+	{ id: 'galaxia', nombre: 'Moños de galaxia', precio: 110 }, { id: 'mediascolas', nombre: 'Medias coletas', precio: 130 }, { id: 'trenzasL', nombre: 'Trenzas larguísimas', precio: 150 }, { id: 'cascada', nombre: 'Cascada de lado', precio: 140 },
+	{ id: 'volteado', nombre: 'Melena volteada', precio: 90 }, { id: 'capas', nombre: 'Corte en capas', precio: 90 }, { id: 'lazopelo', nombre: 'Lazo de pelo', precio: 150 }, { id: 'pufo', nombre: 'Moño esponjoso', precio: 110 },
+	{ id: 'trencitas', nombre: 'Trencitas con cuentas', precio: 160 }, { id: 'princesa', nombre: 'Princesa', precio: 160 }, { id: 'rulos', nombre: 'Corto con rulos', precio: 100 }, { id: 'hongo', nombre: 'Honguito', precio: 80 }
 ];
 export const MODOS: { id: Modo; nombre: string; precio: number }[] = [{ id: 'uno', nombre: 'Un color', precio: 0 }, { id: 'puntas', nombre: 'Puntas', precio: 80 }, { id: 'mechas', nombre: 'Mechas', precio: 100 }, { id: 'mitades', nombre: 'Mitades', precio: 120 }];
-export const CARITAS: { id: Carita; nombre: string }[] = [{ id: 'nada', nombre: 'Nada' }, { id: 'lunar', nombre: 'Lunar' }, { id: 'estrellitas', nombre: 'Estrellas' }, { id: 'corazones', nombre: 'Corazones' }, { id: 'curita', nombre: 'Curita' }, { id: 'bigotes', nombre: 'Gato' }, { id: 'flor', nombre: 'Flor' }];
-export const LABIOS = [0, 0xe0566f, 0xc4283f, 0xff7fa4, 0xb05a4a, 0x8e3f7a, 0xff8a5c, 0x4b2b45];
-export const SOMBRAS = [0, 0xff9ec4, 0xa57be8, 0x57a8f0, 0x35c3b8, 0xffb52e, 0xb8794a, 0x4b4360];
+export const CARITAS: { id: Carita; nombre: string }[] = [{ id: 'nada', nombre: 'Nada' }, { id: 'lunar', nombre: 'Lunar' }, { id: 'estrellitas', nombre: 'Estrellas' }, { id: 'corazones', nombre: 'Corazones' }, { id: 'curita', nombre: 'Curita' }, { id: 'bigotes', nombre: 'Gato' }, { id: 'flor', nombre: 'Flor' },
+	{ id: 'conejito', nombre: 'Conejo' }, { id: 'perrito', nombre: 'Perrito' }, { id: 'tigre', nombre: 'Tigre' }, { id: 'payasito', nombre: 'Payasito' }, { id: 'mariposa', nombre: 'Mariposa' }, { id: 'arcoiris', nombre: 'Arcoíris' }, { id: 'brillos', nombre: 'Brillitos' }, { id: 'luna', nombre: 'Luna' }, { id: 'pintura', nombre: 'Rayas de equipo' }, { id: 'girasol', nombre: 'Girasol' }];
+/** Las formas de los ojos, las cejas y la boca. Se guardan por su puesto: lo nuevo va siempre al final. */
+export const MIRADAS = ['Redondos', 'Tranquilos', 'Dormilones', 'Vivos', 'Con pestañas', 'Grandotes', 'Gatunos', 'De estrella', 'De corazón'];
+export const CEJAS = ['Suaves', 'Rectas', 'Arqueadas', 'Gruesas', 'Cortitas', 'Decididas', 'Sin cejas'];
+export const BOCAS = ['Sonrisa', 'Sonrisota', 'Piquito', 'De gatito', 'Con dientes', 'Con frenillos', 'De lado', 'Lengüita'];
+export const LABIOS = [0, 0xe0566f, 0xc4283f, 0xff7fa4, 0xb05a4a, 0x8e3f7a, 0xff8a5c, 0x4b2b45, 0xffb3a0, 0x7a1f3a, 0xf05fb0, 0x5f7fd0];
+export const SOMBRAS = [0, 0xff9ec4, 0xa57be8, 0x57a8f0, 0x35c3b8, 0xffb52e, 0xb8794a, 0x4b4360, 0xef3f6b, 0x86cf5b, 0xfff6e6, 0x283a86];
 /** El estuche de maquillaje se compra una vez y sirve para siempre. */
 export const ESTUCHE = 90;
 /** Lo que se compra y no es una prenda: `pelo:`, `modo:` y el estuche. */
@@ -240,7 +250,7 @@ export const precioDe = (id: string): number => PRENDA.get(id)?.precio ?? SERVIC
 export const OPCIONAL: Record<Parte, boolean> = { arriba: false, abajo: false, zapatos: false, cabeza: true, lentes: true, espalda: true, mano: true };
 export const poner = (id: string): Puesta => { const q = PRENDA.get(id)!; return { id, a: q.a, b: q.b, d: q.d ?? 'liso' }; };
 
-export const ASPECTO: Aspecto = { piel: PIELES[2], ojos: OJOS[1], mirada: 0, rubor: 1, pecas: false, pelo: 'coletas', tinte: PELOS[1], tinte2: PELOS[9], modo: 'uno', labios: 0, sombra: 0, carita: 'nada', puesto: { arriba: poner('camiseta'), abajo: poner('corto'), zapatos: poner('tenis') } };
+export const ASPECTO: Aspecto = { piel: PIELES[2], ojos: OJOS[1], mirada: 0, rubor: 1, pecas: false, ojo2: 0, cejas: 0, boca: 0, pelo: 'coletas', tinte: PELOS[1], tinte2: PELOS[9], modo: 'uno', labios: 0, sombra: 0, carita: 'nada', puesto: { arriba: poner('camiseta'), abajo: poner('corto'), zapatos: poner('tenis') } };
 
 /** Un aspecto al azar con lo que se tenga. */
 export function alAzar(r: () => number, tiene: (id: string) => boolean): Aspecto {
@@ -253,7 +263,7 @@ export function alAzar(r: () => number, tiene: (id: string) => boolean): Aspecto
 		const e = de(l);
 		puesto[q] = { id: e.id, a: de(TELAS), b: de(TELAS), d: e.tela && r() < 0.6 ? de(DISENOS).id : 'liso' };
 	}
-	return { piel: de(PIELES), ojos: de(OJOS), mirada: Math.floor(r() * 4), rubor: Math.floor(r() * 3), pecas: r() < 0.25, pelo: de(PEINADOS.filter((e) => !e.precio || tiene(`pelo:${e.id}`))).id, tinte: r() < 0.7 ? de(PELOS.slice(0, 8)) : de(PELOS), tinte2: de(PELOS), modo: r() < 0.7 ? 'uno' : de(MODOS.filter((e) => !e.precio || tiene(`modo:${e.id}`))).id, labios: tiene('estuche') && r() < 0.4 ? de(LABIOS) : 0, sombra: tiene('estuche') && r() < 0.3 ? de(SOMBRAS) : 0, carita: tiene('estuche') && r() < 0.25 ? de(CARITAS).id : 'nada', puesto };
+	return { piel: de(PIELES), ojos: de(OJOS), mirada: Math.floor(r() * MIRADAS.length), rubor: Math.floor(r() * 3), pecas: r() < 0.25, ojo2: r() < 0.06 ? de(OJOS) : 0, cejas: Math.floor(r() * CEJAS.length), boca: Math.floor(r() * BOCAS.length), pelo: de(PEINADOS.filter((e) => !e.precio || tiene(`pelo:${e.id}`))).id, tinte: r() < 0.7 ? de(PELOS.slice(0, 8)) : de(PELOS), tinte2: de(PELOS), modo: r() < 0.7 ? 'uno' : de(MODOS.filter((e) => !e.precio || tiene(`modo:${e.id}`))).id, labios: tiene('estuche') && r() < 0.4 ? de(LABIOS) : 0, sombra: tiene('estuche') && r() < 0.3 ? de(SOMBRAS) : 0, carita: tiene('estuche') && r() < 0.25 ? de(CARITAS).id : 'nada', puesto };
 }
 
 const color = (v: unknown, si: number) => (typeof v === 'number' && v >= 0 && v <= 0xffffff ? Math.floor(v) : si);
@@ -262,7 +272,7 @@ const DIS = new Set<string>(DISENOS.map((d) => d.id));
 export function leerAspecto(q: unknown): Aspecto {
 	const o = (q && typeof q === 'object' ? q : {}) as Record<string, unknown>, r = structuredClone(ASPECTO);
 	r.piel = color(o.piel, r.piel); r.ojos = color(o.ojos, r.ojos); r.tinte = color(o.tinte, r.tinte);
-	r.mirada = Math.min(3, Math.max(0, Math.floor(Number(o.mirada) || 0))); r.rubor = Math.min(2, Math.max(0, Math.floor(Number(o.rubor) || 0))); r.pecas = o.pecas === true;
+	const n = (v: unknown, l: unknown[]) => Math.min(l.length - 1, Math.max(0, Math.floor(Number(v) || 0))); r.mirada = n(o.mirada, MIRADAS); r.cejas = n(o.cejas, CEJAS); r.boca = n(o.boca, BOCAS); r.ojo2 = color(o.ojo2, 0); r.rubor = Math.min(2, Math.max(0, Math.floor(Number(o.rubor) || 0))); r.pecas = o.pecas === true;
 	if (PEINADOS.some((e) => e.id === o.pelo)) r.pelo = o.pelo as string;
 	r.tinte2 = color(o.tinte2, r.tinte2); r.labios = color(o.labios, 0); r.sombra = color(o.sombra, 0);
 	if (MODOS.some((e) => e.id === o.modo)) r.modo = o.modo as Modo;
