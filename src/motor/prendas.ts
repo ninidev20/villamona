@@ -33,7 +33,7 @@ export interface Mas {
 	mano(f: Forma, id: string): void;
 }
 export const MAS: { q: Mas | null } = { q: null };
-const LEJANAS = new Set('pareo|globoF|petalos|medico|delantal|dino|banador|baloncesto|montuna|chalecoS|astronauta|mezclilla|aletas|romanas|botines|espaciales|chef|marinero|pirata|rana|conchas|unicornio|parche|pixel|tabla|cohete|chacara|pipaM|microfono|corazonC|lenador|gatoS|poncho|lluviaC|petoC|marinero2|muneca|abeja|vuelos|peto|ballet|charol|patas|fresaG|hongo|osoG|tiara|girasolC|ganchitos|cuadrados|zumba|mochiG|lazoE|canasta|gatoP|libroM|algodonM|girasolM'.split('|'));
+const LEJANAS = new Set('pareo|globoF|petalos|medico|delantal|dino|banador|baloncesto|montuna|chalecoS|astronauta|mezclilla|aletas|romanas|botines|espaciales|chef|marinero|pirata|rana|conchas|unicornio|parche|pixel|tabla|cohete|chacara|pipaM|microfono|corazonC|lenador|gatoS|poncho|lluviaC|petoC|marinero2|muneca|abeja|vuelos|peto|ballet|charol|patas|fresaG|hongo|osoG|tiara|girasolC|ganchitos|cuadrados|zumba|mochiG|lazoE|canasta|gatoP|libroM|algodonM|girasolM|granjera|vaquitaO|conejoP|nubeS|encaje|nocheE|mameluco|tirantesC|tutuF|faldaV|vaquitaB|florS|nubesZ|vacaG|pollitoG|lunaD|pamela|zanahoriaH|antifaz|florL|cosecha|dragonA|almohadaE|regaderaM|pollitoM|zanahoriaM|farolM|molinilloM'.split('|'));
 /** Si alguna de estas prendas todavía viene en camino. */
 export const faltaRopa = (ids: (string | undefined)[]) => !MAS.q && ids.some((id) => !!id && LEJANAS.has(id));
 
@@ -59,11 +59,12 @@ export const CORTE: Record<string, Corte> = {
 	pijama: { manga: 'larga', k: 1.05, pierna: 'largo' }, osito: { manga: 'larga', k: 1.12, pierna: 'ancho' },
 	banador: { manga: 'nada', pierna: 'nada' }, baloncesto: { manga: 'nada', cola: true }, chalecoS: { manga: 'corta', doble: true }, montuna: { manga: 'nada', falda: [0.225, 0.25] }, medico: { manga: 'larga', k: 1.06, cola: true }, astronauta: { manga: 'larga', k: 1.1, pierna: 'ancho' }, petalos: { manga: 'nada', falda: [0.13, 0.2] }, delantal: { manga: 'corta', doble: true, cola: true }, mezclilla: { manga: 'larga', k: 1.06 }, 
 	lenador: { manga: 'larga', k: 1.05 }, corazonC: { manga: 'corta' }, gatoS: { manga: 'larga', k: 1.08 }, petoC: { manga: 'corta', doble: true, pierna: 'corto' }, poncho: { manga: 'larga', doble: true }, marinero2: { manga: 'corta', falda: [0.13, 0.21] }, muneca: { manga: 'bomba', falda: [0.16, 0.23] }, abeja: { manga: 'corta', k: 1.14, pierna: 'nada' }, lluviaC: { manga: 'larga', k: 1.1, cola: true },
+	granjera: { manga: 'bomba', falda: [0.17, 0.215] }, vaquitaO: { manga: 'larga', k: 1.08, pierna: 'ancho' }, conejoP: { manga: 'larga', k: 1.12, pierna: 'ancho' }, nubeS: { manga: 'larga', k: 1.08 }, encaje: { manga: 'larga', k: 1.03 }, nocheE: { manga: 'bomba', falda: [0.235, 0.24] }, mameluco: { manga: 'larga', k: 1.05, pierna: 'largo' }, tirantesC: { manga: 'corta' },
 	dino: { manga: 'larga', k: 1.12, pierna: 'ancho' }
 };
-export const FALDAS = new Set(['falda', 'faldaL', 'tul', 'recta', 'pareo', 'globoF', 'vuelos', 'peto']);
+export const FALDAS = new Set(['falda', 'faldaL', 'tul', 'recta', 'pareo', 'globoF', 'vuelos', 'peto', 'tutuF', 'faldaV']);
 /** Lo que se pone en la cabeza y aplasta el peinado. */
-export const TAPAN = new Set(['gorra', 'panuelo', 'pescador', 'paja', 'pintao', 'boina', 'lana', 'dormir', 'reina', 'chef', 'marinero', 'pirata', 'rana', 'fresaG', 'hongo', 'osoG']);
+export const TAPAN = new Set(['gorra', 'panuelo', 'pescador', 'paja', 'pintao', 'boina', 'lana', 'dormir', 'reina', 'chef', 'marinero', 'pirata', 'rana', 'fresaG', 'hongo', 'osoG', 'vacaG', 'pollitoG', 'pamela']);
 
 // ── De la cintura para abajo ──
 export function cadera(f: Forma, arriba: string, abajo: string, carga: boolean) {

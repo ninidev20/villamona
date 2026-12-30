@@ -228,7 +228,7 @@ export class Juego {
 	private mundo: typeof import('../motor/mundo') | null = null;
 	private porMoldear: [Malla, (m: typeof import('../motor/mundo')) => Forma][] = [];
 	private traeM: Promise<boolean> | null = null;
-	traerMundo(): Promise<boolean> { return (this.traeM ??= import('../motor/mundo').then((m) => { this.mundo = m; for (const [q, f] of this.porMoldear) Object.assign(q, this.pintor.malla(f(m))); this.porMoldear = []; this.ropero?.llegoRopa(); this.cuentos = true; return true; }, () => { this.traeM = null; return false; })); }
+	traerMundo(): Promise<boolean> { return (this.traeM ??= import('../motor/mundo').then((m) => { this.mundo = m; for (const [q, f] of this.porMoldear) Object.assign(q, this.pintor.malla(f(m))); this.porMoldear = []; this.ropero?.llegoRopa(); this.manada?.llegaron(); this.cuentos = true; return true; }, () => { this.traeM = null; return false; })); }
 	private moldear(f: (m: typeof import('../motor/mundo')) => Forma): Malla { if (this.mundo) return this.pintor.malla(f(this.mundo)); const n = new Forma(), q = (n.caja(0, 0, 0, 0, 0, 0, 0), this.pintor.malla(n)); this.porMoldear.push([q, f]); void this.traerMundo(); return q; }
 	get mallaDe() { return (id: string) => { let m = this.mallas.get(id); if (!m) { m = hayMolde(id) ? this.pintor.malla(mueble(id)) : this.moldear(() => mueble(id)); this.mallas.set(id, m); } return m; }; }
 

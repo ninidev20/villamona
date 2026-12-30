@@ -9,6 +9,8 @@ import { CURVA_B, llega, SITIOS_MANCHA, TURNO_B, valeBano } from '../src/nucleo/
 import { acariciar, ADORNO, ADORNOS, CARINO, cuentaMascota, ESPECIES, hallazgo, leerMascotas, nuevaMascota, oyeMascota, TOPE_MASCOTAS } from '../src/nucleo/mascotas';
 import { adoptar, comprarAdorno, leerPartida, nuevaPartida } from '../src/nucleo/partida';
 import { mascota } from '../src/motor/mascotas';
+import '../src/motor/adornos2';
+import '../src/motor/adornos3';
 
 describe('mascotas', () => {
 	test('se adoptan hasta seis, se guardan y vuelven iguales', () => {

@@ -11,6 +11,8 @@ import { TANDA5 } from './tanda5';
 import { TANDA6 } from './tanda6';
 import { LEJOS } from './muebles';
 import './prendasMas';
+import './adornos2';
+import './adornos3';
 import '../nucleo/cuentos';
 import { RECUERDOS } from './recuerdos';
 Object.assign(LEJOS, COLECCIONES, COLECCIONES2, COLECCIONES3, COLECCIONES4, TANDA5, TANDA6, RECUERDOS);

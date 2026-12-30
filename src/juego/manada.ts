@@ -2,6 +2,7 @@
 import { giroCorto, hacia } from '../motor/mates';
 import { huesosNuevos } from '../motor/animar';
 import { mascota, posarMascota, tintasDeMascota, type GestoMascota } from '../motor/mascotas';
+import { faltaAdorno } from '../motor/percha';
 import type { Figura, Malla, Pintor } from '../motor/pintor';
 import type { Casa } from '../nucleo/casa';
 import { ESPECIE, ESPECIES, nuevaMascota, VAS, type Mascota } from '../nucleo/mascotas';
@@ -63,9 +64,11 @@ export function detras(q: { x: number; z: number; giro: number }, libre: Libre):
 const firmaForma = (m: Mascota) => `${m.especie}|${VAS.map((v) => m.lleva[v.id]?.id ?? '')}`;
 /** Las mallas dependen de la especie y de lo que lleva puesto. */
 export class Mallas {
-	private l = new Map<string, Malla>();
+	private l = new Map<string, Malla>(); private espera: [Malla, Mascota][] = [];
 	constructor(private pintor: Pintor) {}
-	de(m: Mascota): Malla { const k = firmaForma(m); let q = this.l.get(k); if (!q) { q = this.pintor.malla(mascota(m)); this.l.set(k, q); if (this.l.size > 40) { const [v, w] = this.l.entries().next().value!; this.l.delete(v); this.pintor.soltar(w); } } return q; }
+	/** Llegaron los moldes que faltaban: a quien salió sin su adorno, se le pone. */
+	llegaron() { for (const [q, m] of this.espera) if (!q.muerta) Object.assign(q, this.pintor.malla(mascota(m))); this.espera = []; }
+	de(m: Mascota): Malla { const k = firmaForma(m); let q = this.l.get(k); if (!q) { q = this.pintor.malla(mascota(m)); if (faltaAdorno(VAS.map((v) => m.lleva[v.id]?.id))) this.espera.push([q, JSON.parse(JSON.stringify(m)) as Mascota]); this.l.set(k, q); if (this.l.size > 40) { const [v, w] = this.l.entries().next().value!; this.l.delete(v); this.pintor.soltar(w); } } return q; }
 }
 
 /** Lo que la manada necesita saber del juego. */
@@ -79,6 +82,7 @@ export class Manada {
 	corral: Bicho[] = [];
 	private mallas: Mallas; private antes = ''; private dia = -1;
 	constructor(pintor: Pintor, private j: Mundo) { this.mallas = new Mallas(pintor); }
+	llegaron() { this.mallas.llegaron(); }
 	private donde = '';
 	get conmigo(): Bicho | undefined { return this.mias.get(this.j.p.conmigo); }
 	private libre = (x: number, z: number) => this.j.pisable(x, z, 0.16);

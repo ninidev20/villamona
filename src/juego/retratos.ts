@@ -11,7 +11,8 @@ import { PARTES, PRENDA, type Aspecto, type Parte } from '../nucleo/ropa';
 import { faltaRopa } from '../motor/prendas';
 import { huesosNuevos, posar } from '../motor/animar';
 import { mascota, MOLDES, posarMascota, tintasDeMascota, type GestoMascota } from '../motor/mascotas';
-import { cuentaMascota, type Mascota } from '../nucleo/mascotas';
+import { faltaAdorno } from '../motor/percha';
+import { cuentaMascota, VAS, type Mascota } from '../nucleo/mascotas';
 import { caras, tintasDe } from '../motor/persona';
 import type { Vestidor } from './actor';
 
@@ -78,7 +79,7 @@ export class Retratos {
 	}
 	peinado(id: string, quien: Aspecto) { return this.pedir(`h|${id}|${quien.tinte}|${quien.tinte2}|${quien.modo}|${quien.piel}|${caraDeQuien(quien)}`, () => this.persona({ ...quien, pelo: id, puesto: { arriba: { id: 'camiseta', a: 0xfff6e6, b: 0xe9e2f2, d: 'liso' } } }, [0, 0.86, -0.04], 2.15, 0.5, 0.1)); }
 	/** Una mascota con lo que lleva puesto. */
-	mascota(m: Mascota, gesto: GestoMascota = '', giro = 0.55) { return this.pedir(`a|${cuentaMascota(m)}|${gesto}|${giro}`, () => { const h = huesosNuevos(), q = MOLDES[m.especie], malla = this.pintor.malla(mascota(m)); posarMascota(m.especie, { x: 0, y: 0, z: 0, giro: 0, marcha: 0, fase: 0, gesto, tg: 0, t: 0 }, h); const u = this.foto([{ malla, huesos: h, tintas: tintasDeMascota(m) }], [0, (q.alto + q.cab[0] + q.corona[0]) * 0.52 + 0.02, 0.05], 1.55, giro, 0.2); this.pintor.soltar(malla); return u; }); }
+	mascota(m: Mascota, gesto: GestoMascota = '', giro = 0.55): Promise<string> { const falta = faltaAdorno(VAS.map((v) => m.lleva[v.id]?.id)) && this.falta(''); if (falta) return falta.then(() => this.mascota(m, gesto, giro)); return this.pedir(`a|${cuentaMascota(m)}|${gesto}|${giro}`, () => { const h = huesosNuevos(), q = MOLDES[m.especie], malla = this.pintor.malla(mascota(m)); posarMascota(m.especie, { x: 0, y: 0, z: 0, giro: 0, marcha: 0, fase: 0, gesto, tg: 0, t: 0 }, h); const u = this.foto([{ malla, huesos: h, tintas: tintasDeMascota(m) }], [0, (q.alto + q.cab[0] + q.corona[0]) * 0.52 + 0.02, 0.05], 1.55, giro, 0.2); this.pintor.soltar(malla); return u; }); }
 	/** Un barrio entero visto desde arriba, para el mapa, y con qué cuentas cae cada punto en la foto. */
 	vista(k: string, l: { x0: number; x1: number; z0: number; z1: number }, figuras: () => Figura[]): Promise<{ u: string; donde: (x: number, y: number, z: number) => [number, number] }> {
 		const mx = (l.x0 + l.x1) / 2, mz = (l.z0 + l.z1) / 2 - 1.2, alza = 1.02, w = Math.max(l.x1 - l.x0, (l.z1 - l.z0 + 6) * Math.sin(alza)) + 1.5, d = w / 2 / Math.tan(0.09), ojo: [number, number, number] = [mx, Math.sin(alza) * d, mz + Math.cos(alza) * d];
