@@ -3,6 +3,7 @@
 	import { entradas } from '../juego/entrada';
 	import { Juego } from '../juego/juego.svelte';
 	import { HAY_IDIOMAS, INGLES, otroIdioma } from '../idioma';
+	import { miSala, oirAmigos } from '../juego/amigos';
 	import { cuantaGente } from '../juego/latido';
 	import { FRASES } from '../nucleo/linea';
 	import { horaEscrita } from '../juego/aire';
@@ -29,6 +30,9 @@
 	if (/^(localhost|127\.)/.test(location.hostname)) { (window as unknown as { villa: Juego }).villa = j; Object.assign(j, { PRENDA, MUEBLE }); }
 	let c: HTMLCanvasElement, falla = $state(''), listo = $state(false), aviso = $state(''), gente = $state('');
 	onMount(async () => { gente = await cuantaGente(INGLES ? 'en' : 'es'); });
+	onMount(() => void oirAmigos());
+	// Tus amigos de NiniDev20 pueden entrar mientras tu casa esté abierta.
+	$effect(() => { const s = j.sala; miSala(s?.soyDueno && !s.anonima && s.estado === 'lista' ? { codigo: s.codigo, gente: s.gente.length + 1, caben: 8 } : null); });
 	onMount(() => { try { j.montar(c); listo = true; return entradas(c, j); } catch (e) { falla = e instanceof Error ? e.message : String(e); } });
 	$effect(() => { if (!j.ventanas && (ES_VENTANA.has(j.panel) || j.vende || j.dos)) void j.traerVentanas(); });
 	$effect(() => { const r = document.documentElement, a = j.p.ajustes; r.style.setProperty('--z', String(j.ancho < 345 ? Math.min(1.15, a.letra) : a.letra)); r.classList.toggle('quieto', j.quieto); r.classList.toggle('nombres', a.nombres); r.classList.toggle('zurdo', a.zurdo && j.tactil); });
@@ -42,7 +46,7 @@
 {#if falla}<div class="falla"><div class="cuadro"><h2>No se pudo abrir</h2><p>{falla}</p></div></div>{/if}
 {#if listo}
 	{#if j.pantalla === 'titulo'}
-		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p>{#if ES_DEMO}<div class="demo">{#if j.completa}<span>Juego completo</span>{:else}<span>Demo gratis</span><button class="boton chico" onclick={() => j.verCompleta()}>Qué trae el completo</button>{/if}</div>{/if}<button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion && (j.puedeInvitar || j.puedePlaza)}<div class="modos">{#if j.puedeInvitar}<button class="boton" onclick={() => j.jugar('amigos')}><Icono n="amigos" t={24} a="#35cfc4" />Con amigos</button>{/if}{#if j.puedePlaza}<button class="boton" onclick={() => j.jugar('plaza')}><Icono n="estrella" t={24} a="#ffbf3c" />Con gente al azar</button>{/if}</div>{/if}{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}{#if gente}<p class="hola">{gente}</p>{/if}</main><div class="arriba"><Recreo {j} t="Más juegos" corta /><i></i><Cuenta {j} />{#if HAY_IDIOMAS}<button class="boton chico" lang={INGLES ? 'es' : 'en'} aria-label="English" onclick={() => otroIdioma()}><span class="largo">English</span><span class="corto">{'English'.slice(0, 2).toUpperCase()}</span></button>{/if}</div>
+		<main class="titulo"><h1>{#each [...NOMBRE] as l, k (k)}<span style:--k={k}>{l}</span>{/each}</h1><p>Tu ropa, tu casa y el mar enfrente.</p>{#if ES_DEMO}<div class="demo">{#if j.completa}<span>Juego completo</span>{:else}<span>Demo gratis</span><button class="boton chico" onclick={() => j.verCompleta()}>Qué trae el completo</button>{/if}</div>{/if}<button class="boton va jugar" onclick={() => j.jugar()}>{j.invitacion ? 'Entrar a la casa de tu amigo' : j.paraAmigos ? 'Abrir mi casa a mis amigos' : j.p.nombre ? 'Seguir' : 'Jugar'}</button>{#if j.p.nombre && !j.invitacion && !j.paraAmigos && (j.puedeInvitar || j.puedePlaza)}<div class="modos">{#if j.puedeInvitar}<button class="boton" onclick={() => j.jugar('amigos')}><Icono n="amigos" t={24} a="#35cfc4" />Con amigos</button>{/if}{#if j.puedePlaza}<button class="boton" onclick={() => j.jugar('plaza')}><Icono n="estrella" t={24} a="#ffbf3c" />Con gente al azar</button>{/if}</div>{/if}{#if j.p.nombre && !j.invitacion}<p class="hola">Hola, {j.p.nombre}. Tu casa está como la dejaste.</p>{/if}{#if gente}<p class="hola">{gente}</p>{/if}</main><div class="arriba"><Recreo {j} t="Más juegos" corta /><i></i><Cuenta {j} />{#if HAY_IDIOMAS}<button class="boton chico" lang={INGLES ? 'es' : 'en'} aria-label="English" onclick={() => otroIdioma()}><span class="largo">English</span><span class="corto">{'English'.slice(0, 2).toUpperCase()}</span></button>{/if}</div>
 	{:else if j.pantalla === 'crear' || j.panel === 'vestir'}<Vestir {j} />{/if}
 	{#if jugando}
 		{#each j.trabajo || j.panel === 'foto' ? [] : j.burbujas as b (b.id)}<div class="burbuja" class:llama={b.texto === '!'} class:casa={b.id[0] === 'h'} style:left="clamp(64px, {b.x}px, calc(100vw - 64px))" style:top="{b.y}px">{b.texto}</div>{/each}

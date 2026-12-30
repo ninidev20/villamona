@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Juego } from '../juego/juego.svelte';
 	import { enlaceDe } from '../juego/grupo';
+	import { hayAmigos, invitarAmigos } from '../juego/amigos';
 	import { hayCanal } from '../juego/red';
 	import { escribeApodo, TOPE_PLAZA } from '../nucleo/linea';
 	import Icono from './Icono.svelte';
@@ -24,7 +25,7 @@
 		<button class="boton peligro" onclick={() => j.salirDeSala()}>Salir de la plaza</button>
 	{:else if j.sala}
 		{#if j.sala.soyDueno && j.sala.anonima}<p>Tu casa está abierta solo para quien invitaste.</p>
-		{:else if j.sala.soyDueno}<p>Dale este código a tus amigos. Cada quien llega con su propia casa.</p><button class="codigo" onclick={copiar} aria-label="Copiar el código {j.sala.codigo}">{j.sala.codigo}</button><button class="boton mar" onclick={copiar}><Icono n={copiado ? 'visto' : 'copiar'} t={22} />{copiado ? 'Copiado' : porEnlace ? 'Copiar enlace' : 'Copiar código'}</button>
+		{:else if j.sala.soyDueno}<p>Dale este código a tus amigos. Cada quien llega con su propia casa.</p><button class="codigo" onclick={copiar} aria-label="Copiar el código {j.sala.codigo}">{j.sala.codigo}</button><button class="boton mar" onclick={copiar}><Icono n={copiado ? 'visto' : 'copiar'} t={22} />{copiado ? 'Copiado' : porEnlace ? 'Copiar enlace' : 'Copiar código'}</button>{#if hayAmigos()}<button class="boton va" onclick={() => invitarAmigos(copiar)}><Icono n="amigos" t={22} />Invitar amigos</button>{/if}
 		{:else if j.enGrupo}<p>{j.sala.estado === 'lista' ? 'Tu casa está aquí mientras juegas con ellos, y todo se te sigue guardando.' : 'Buscando el pueblito…'}</p>
 		{:else}<p>{j.sala.estado === 'lista' ? `Estás en casa de ${j.sala.dueno}. ${j.decoran ? 'Te deja decorar.' : 'Aquí solo decora quien vive en la casa.'}` : 'Buscando la casa…'}</p>{/if}
 		{#if j.enGrupo && j.sala.estado === 'lista'}{@const si = j.p.ajustes.decoran}<div class="mia"><h3>Mi casa</h3><button class="boton chico" class:puesto={!j.cerrada} aria-pressed={!j.cerrada} onclick={() => j.cerrarPuerta(!j.cerrada)}>{#if !j.cerrada}<Icono n="visto" t={18} />{/if}Pueden entrar</button><button class="boton chico" class:puesto={si && !j.cerrada} aria-pressed={si} disabled={j.cerrada} onclick={() => j.ponerDecoran(!si)}>{#if si && !j.cerrada}<Icono n="visto" t={18} />{/if}Pueden mover muebles</button>{@render fiesta()}</div>
