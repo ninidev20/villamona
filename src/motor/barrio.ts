@@ -59,7 +59,14 @@ export function banca(f: Forma, x: number, z: number, g: number, c: number) { f.
 
 /** Lo que estorba al caminar: cajas x0 z0 x1 z1, y redondos x z radio. */
 export const CAJAS: number[][] = [[-11.4, -5, -5.6, 0.55], [-3, -5, 3, 0.35], [5.6, -5, 11.4, 0.55], [-3, 0.2, -0.75, 1.35], [0.75, 0.2, 3, 1.35], [10.7, 2.3, 12.5, 4.0], [-3.0, 6.6, -1.4, 7.2], [-15, 13.7, -9.9, 20], [-8.3, 13.7, 15, 20], [-14.1, 0.1, -11.75, 1.55]];
-export const REDONDOS: number[][] = [[3.4, 6.2, 1.05], [-4.6, 5.3, 0.2], [9.4, 7.6, 0.2], [-14.2, 6.2, 0.25], [6.6, 8.7, 0.25], [-2.6, 10.1, 0.25], [12.9, 9.4, 0.25], [-4.35, 1.9, 0.12], [4.35, 1.9, 0.12], [-6.4, 8.6, 0.12], [8.35, 5.15, 0.3], [-3.45, 1.5, 0.14],
+// Los mismos anclajes definen los faroles, las colisiones y ambos extremos de cada cuerda.
+type Punto = [number, number];
+const TENDIDOS: [Punto, Punto][] = [
+	[[-4.35, 1.9], [-1.25, 4.6]],
+	[[4.35, 1.9], [1.25, 4.6]]
+];
+export const FAROLES: Punto[] = [...TENDIDOS.flat(), [-6.4, 8.6]];
+export const REDONDOS: number[][] = [[3.4, 6.2, 1.05], [-4.6, 5.3, 0.2], [9.4, 7.6, 0.2], [-14.2, 6.2, 0.25], [6.6, 8.7, 0.25], [-2.6, 10.1, 0.25], [12.9, 9.4, 0.25], ...FAROLES.map(([x, z]) => [x, z, 0.12]), [8.35, 5.15, 0.3], [-3.45, 1.5, 0.14],
 	// Arbustos, macetas y los postes del muelle.
 	[-12.6, 8.0, 0.6], [-6.3, 5.4, 0.42], [1.4, 9.5, 0.42], [11.8, 6.6, 0.55], [12.3, 0.4, 0.45], [-11.6, 1.8, 0.12], [3.4, 1.5, 0.15], [-9.8, 12.6, 0.1], [-8.4, 12.6, 0.1],
 	...MATAS.map(([x, z]) => [x, z, 0.34])];
@@ -67,7 +74,6 @@ export const LIMITE = { x0: -14, x1: 14, z0: 0.2, z1: 19.2 };
 export const MUELLE = { x0: -9.8, x1: -8.4, z0: 12.2, z1: 19.2 };
 /** Altura del piso en la calle: la playa baja hacia el mar y el muelle va derecho. */
 export const suelo = (x: number, z: number) => (x > MUELLE.x0 - 0.05 && x < MUELLE.x1 + 0.05 && z > 10.2 ? (z > MUELLE.z0 - 0.05 ? 0.12 : 0) : z > 10.2 ? -Math.min(0.62, (z - 10.2) * 0.13) : 0);
-export const FAROLES: [number, number][] = [[-4.35, 1.9], [4.35, 1.9], [-6.4, 8.6]];
 
 const ARCO = (x: number, z: number): Capsula[] => [[x, 0, z - 1.9, x, 2.8, z - 1.9, 0.16], [x, 0, z + 1.9, x, 2.8, z + 1.9, 0.16], [x, 2.5, z - 1.9, x, 2.5, z + 1.9, 0.3]];
 /** Un arco con letrero para pasar de un barrio a otro. Cruza la vía a lo largo de Z. */
@@ -146,7 +152,9 @@ export function barrio(): Forma {
 	f.tela(T.madera, 32, () => { for (let k = 0; k < 34; k++) { const x = -14 + k * 0.42; if ((x > -10.3 && x < -8) || x > -1) continue; f.caja(x, 0.24, 9.95, 0.11, 0.48, 0.05, CR, 0.03); } f.caja(-12.15, 0.3, 9.97, 3.7, 0.06, 0.04, CR, 0.008); f.caja(-4.6, 0.3, 9.97, 6.8, 0.06, 0.04, CR, 0.008); });
 	arco(f, 14.35, 3.1, 'CENTRO', 0xef3f6b);
 	// Banderines de lado a lado de la calle.
-	for (const x of [-4.35, 4.35]) { const n = 14, q = (k: number) => [x + Math.sign(x) * -(k / n) * 3.1, 2.62 - Math.sin((k / n) * Math.PI) * 0.4, 1.9 + (k / n) * 2.7]; for (let k = 0; k < n; k++) { const a = q(k), b = q(k + 1), c = [0xef3f6b, 0xffd98a, 0x35c3b8, 0xa57be8][k % 4]; f.palo(a, b, 0.008, CR, 4); const i = f.v.length / 16; for (const s of [1, -1]) for (const p of [a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.24, (a[2] + b[2]) / 2]]) f.vert(p[0] + s * 0.003, p[1], p[2], s, 0, s * 0.6, c); const v = x > 0 ? 0 : 3; f.i.push(i + v, i + v + 1, i + v + 2, i + 3 - v, i + 5 - v, i + 4 - v); } }
+	for (const [[x, z], [finX, finZ]] of TENDIDOS) {
+		const n = 14, q = (k: number) => [x + (finX - x) * k / n, 2.62 - Math.sin((k / n) * Math.PI) * 0.4, z + (finZ - z) * k / n];
+		for (let k = 0; k < n; k++) { const a = q(k), b = q(k + 1), c = [0xef3f6b, 0xffd98a, 0x35c3b8, 0xa57be8][k % 4]; f.palo(a, b, 0.008, CR, 4); const i = f.v.length / 16; for (const s of [1, -1]) for (const p of [a, b, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.24, (a[2] + b[2]) / 2]]) f.vert(p[0] + s * 0.003, p[1], p[2], s, 0, s * 0.6, c); const v = x > 0 ? 0 : 3; f.i.push(i + v, i + v + 1, i + v + 2, i + 3 - v, i + 5 - v, i + 4 - v); } }
 	return f;
 }
 /** La casa de quien juega: sus colores se cambian (tintas 1, 2 y 3). */
